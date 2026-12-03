@@ -131,7 +131,10 @@ main{position:relative}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(620px,100%);max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:12px}
 .card h2{margin:0;font-size:18px}.card h3{margin:0;font-size:13px;color:var(--mute);font-weight:600}.card label.blk{display:grid;gap:4px}.card input{width:100%}
 .card pre{background:#0e0f11;padding:10px;border-radius:8px;font-size:11px;overflow:auto;max-height:220px}
-.plist button{display:flex;justify-content:space-between;width:100%;margin-bottom:4px;text-align:left}
+.plist{display:grid;gap:6px}.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#18191c}
+.pr.cur{border-color:var(--acc)}.pr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr small{color:var(--mute)}.pr .pa{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.pr .pa button{min-height:32px;font-size:12px;padding:3px 9px}
+@media(max-width:520px){.pr{grid-template-columns:1fr}.pr .pa{justify-content:flex-start}}
+#cst{font-size:12px;min-height:30px;padding:3px 10px;border-radius:99px}#cst.ok{color:#9ff0df;border-color:#2a5f56}#cst.busy,#cst.dirty{color:#f5c542;border-color:#6b5a1f}#cst.err{color:#fff;background:#e8344a;border-color:#e8344a}#cst.none{color:var(--mute)}
 .krow{display:flex;flex-wrap:wrap;gap:4px}
 .fxc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;background:#18191c}.fxc.off{opacity:.5}
 .fxh{display:flex;gap:6px;align-items:center}.fxh b{flex:1}.fxh button{min-height:28px;padding:2px 8px;font-size:12px}
@@ -161,7 +164,7 @@ main{position:relative}
  <button id="midi" title="Connect a MIDI keyboard">MIDI</button>
  <span class="grow"></span>
  <input id="pname" value="Untitled" aria-label="Project name">
- <button id="save">Save</button><button id="open">Open</button>
+ <button id="cst" class="none" title="Cloud save status — tap to save now">Not saved</button><button id="projBtn">Projects</button>
  <button id="export" title="Render the song to a WAV file">Export WAV</button>
  <button id="cfgBtn" title="Settings">⚙</button>
 </header>
@@ -201,7 +204,7 @@ main{position:relative}
  <details><summary>Database setup SQL (already applied to Sample Boy)</summary><pre id="sql"></pre></details>
  <div class="gr"><span class="grow"></span><button id="cfgCancel">Cancel</button><button id="cfgSave" class="on">Save</button></div>
 </div></div>
-<div class="ov" id="openOv"><div class="card"><h2>Open project</h2><div class="plist" id="plist"></div><div class="gr"><span class="grow"></span><button id="openClose">Close</button></div></div></div>
+<div class="ov" id="openOv"><div class="card"><div class="gr"><h2 style="flex:1">Projects</h2><button id="openClose" class="on">Done</button></div><div class="gr"><button id="pNew">+ New blank project</button><button id="pDemo">+ New from demo</button></div><div class="plist" id="plist"></div></div></div>
 <div class="ov" id="fxOv"><div class="card" id="fxCard"></div></div>
 <div id="toast"></div>
 
@@ -346,7 +349,13 @@ const ser=()=>({v:2,id:S.projectId,name:S.name,bpm:S.bpm,bars:S.bars,loop:S.loop
 function applyProj(d){stop();for(const id of [...chains.keys()])dropChain(id);S.bpm=d.bpm||120;S.bars=d.bars||8;S.name=d.name||'Untitled';S.projectId=d.id||null;S.loop=d.loop??true;S.loopStart=d.loopStart??0;S.loopEnd=d.loopEnd??total();
  S.tracks=(d.tracks||[]).map((t,i)=>normT({...TDEF(),color:COLORS[i%COLORS.length],...t}));S.editSec=null;S.sel=S.tracks[0]?.id||null;S.pos=0;clearSel();$('#loop').classList.toggle('on',S.loop);renderAll();preload()}
 function normT(t){if(t.notes){if(t.notes.length&&!t.sections.length){const lo=Math.floor(Math.min(...t.notes.map(n=>n.step))/16)*16,hi=Math.ceil(Math.max(...t.notes.map(n=>n.step+n.len))/16)*16;t.sections.push({step:lo,len:hi-lo,notes:t.notes.map(n=>({...n,step:n.step-lo}))})}delete t.notes}return t}
-let svT;function save(){clearTimeout(svT);svT=setTimeout(()=>LS.set('sb.proj',ser()),400)}
+let svT,cloudT;function save(){clearTimeout(svT);svT=setTimeout(()=>LS.set('sb.proj',{...ser(),savedAt:Date.now()}),400);queueCloud()}
+function setCloud(st,txt){const el=$('#cst');el.className=st;el.textContent=txt}
+function queueCloud(){if(!db.on()){setCloud('none','On this device');return}if(!S.projectId){setCloud('none','Not saved · tap');return}setCloud('dirty','Unsaved…');clearTimeout(cloudT);cloudT=setTimeout(cloudSave,1500)}
+async function cloudSave(){clearTimeout(cloudT);if(!db.on()){openCfg();return toast('Connect the database in ⚙ to save projects to the cloud')}const first=!S.projectId;if(first)S.projectId=uuid();setCloud('busy','Saving…');
+ try{await db.q('projects',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:S.projectId,name:S.name,data:ser(),updated_at:new Date().toISOString()})});LS.set('sb.last',S.projectId);LS.set('sb.proj',{...ser(),savedAt:Date.now()});setCloud('ok','Saved ✓');
+  const local=S.tracks.filter(t=>t.sampleId?.startsWith('l:')).length;if(first)toast(local?`Saved — ${local} track${local>1?'s use':' uses'} a sound that only lives on this device`:'Project saved to the cloud — it autosaves from now on')}
+ catch(e){setCloud('err','Not saved · retry');toast('Cloud save failed: '+e.message)}}
 
 /* ---------- knobs (track params + fx params) ---------- */
 const dbf=v=>(v>0?'+':'')+Math.round(v);
@@ -685,13 +694,23 @@ $('#sql').textContent=SQL;
 function openCfg(){$('#cXi').value=cfg.xi;$('#cUrl').value=cfg.sbUrl;$('#cKey').value=cfg.sbKey;$('#cfgOv').classList.add('show')}
 $('#cfgBtn').onclick=openCfg;$('#cfgCancel').onclick=()=>$('#cfgOv').classList.remove('show');
 $('#cfgSave').onclick=()=>{cfg.xi=$('#cXi').value.trim();cfg.sbUrl=$('#cUrl').value.trim();cfg.sbKey=$('#cKey').value.trim();LS.set('sb.cfg',cfg);$('#cfgOv').classList.remove('show');toast('Saved');syncLib()};
-$('#save').onclick=async()=>{if(!db.on()){save();openCfg();return toast('Saved on this device. Connect a database to save across devices.')}
- const local=S.tracks.filter(t=>t.sampleId?.startsWith('l:')).length;S.projectId=S.projectId||uuid();
- try{await db.q('projects',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:S.projectId,name:S.name,data:ser(),updated_at:new Date().toISOString()})});save();
-  toast(local?`Saved — ${local} track${local>1?'s use':' uses'} a device-only sound that won’t load elsewhere`:'Saved to the cloud')}catch(e){toast('Save failed: '+e.message)}};
-$('#open').onclick=async()=>{if(!db.on()){openCfg();return toast('Connect a database to open saved projects')}
- try{const rows=await db.q('projects?select=id,name,updated_at&order=updated_at.desc&limit=100');$('#plist').innerHTML=rows.length?rows.map(r=>`<button data-id="${esc(r.id)}"><span>${esc(r.name)}</span><small>${esc(new Date(r.updated_at).toLocaleString())}</small></button>`).join(''):'<p class="hint">No saved projects yet.</p>';$('#openOv').classList.add('show')}catch(e){toast('Open failed: '+e.message)}};
-$('#plist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{const [r]=await db.q('projects?select=*&id=eq.'+encodeURIComponent(b.dataset.id));applyProj({...r.data,id:r.id,name:r.name});$('#openOv').classList.remove('show');toast('Opened '+r.name)}catch(err){toast('Open failed: '+err.message)}};
+$('#cst').onclick=()=>cloudSave();
+const ago=t=>{const d=(Date.now()-Date.parse(t))/1000;return d<60?'just now':d<3600?Math.round(d/60)+' min ago':d<86400?Math.round(d/3600)+' h ago':new Date(t).toLocaleDateString()};
+let delArm={};
+async function listProjects(){if(!db.on()){openCfg();return toast('Connect the database in ⚙ to keep multiple projects')}$('#openOv').classList.add('show');$('#plist').innerHTML='<p class="hint">Loading…</p>';
+ try{const rows=await db.q('projects?select=id,name,updated_at,data->tracks&order=updated_at.desc&limit=200');
+  $('#plist').innerHTML=rows.length?rows.map(r=>`<div class="pr ${r.id===S.projectId?'cur':''}" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${(r.tracks||[]).length} tracks · edited ${esc(ago(r.updated_at))}${r.id===S.projectId?' · open now':''}</small></div><div class="pa">${r.id===S.projectId?'':'<button data-a="open" class="on">Open</button>'}<button data-a="ren">Rename</button><button data-a="dup">Copy</button><button data-a="del" class="danger">Delete</button></div></div>`).join(''):'<p class="hint">No projects in the cloud yet. Start one above, or tap “Not saved” up top to save what you have open.</p>'}
+ catch(e){$('#plist').innerHTML=`<p class="hint">Couldn’t load projects: ${esc(e.message)}</p>`}}
+async function openProject(id){try{const [r]=await db.q('projects?select=*&id=eq.'+encodeURIComponent(id));if(!r)return toast('That project is gone');applyProj({...r.data,id:r.id,name:r.name});LS.set('sb.last',r.id);LS.set('sb.proj',{...ser(),savedAt:Date.parse(r.updated_at)});setCloud('ok','Saved ✓');$('#openOv').classList.remove('show');toast('Opened '+r.name)}catch(e){toast('Open failed: '+e.message)}}
+$('#projBtn').onclick=listProjects;
+$('#plist').onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const id=a.closest('.pr').dataset.id,k=a.dataset.a;
+ if(k==='open')return openProject(id);
+ try{if(k==='ren'){const cur=a.closest('.pr').querySelector('b').textContent,n=(prompt('Project name',cur)||'').trim();if(!n||n===cur)return;await db.q('projects?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:n})});if(id===S.projectId){S.name=n;$('#pname').value=n;LS.set('sb.proj',{...ser(),savedAt:Date.now()})}return listProjects()}
+  if(k==='dup'){const [r]=await db.q('projects?select=*&id=eq.'+id);const nid=uuid();await db.q('projects',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:nid,name:r.name+' copy',data:{...r.data,id:nid,name:r.name+' copy'},updated_at:new Date().toISOString()})});toast('Copied');return listProjects()}
+  if(k==='del'){if(!delArm[id]||Date.now()-delArm[id]>2500){delArm[id]=Date.now();a.textContent='Tap again';a.classList.add('arm');return}await db.q('projects?id=eq.'+id,{method:'DELETE'});if(id===S.projectId){S.projectId=null;LS.set('sb.last',null);LS.set('sb.proj',{...ser(),savedAt:Date.now()});queueCloud()}toast('Project deleted');return listProjects()}}
+ catch(err){toast('Failed: '+err.message)}};
+$('#pNew').onclick=()=>{applyProj({id:uuid(),name:'Untitled '+new Date().toLocaleDateString(),bpm:120,bars:8,loop:true,loopStart:0,loopEnd:128,tracks:[{...TDEF(),id:uid(),name:'Drums',sampleId:'b:kick',color:COLORS[0]},{...TDEF(),id:uid(),name:'Keys',mode:'keys',sampleId:'b:pluck',color:COLORS[2]}]});$('#openOv').classList.remove('show');cloudSave();setTimeout(()=>{$('#pname').focus();$('#pname').select()},50)};
+$('#pDemo').onclick=()=>{stop();for(const id of [...chains.keys()])dropChain(id);S.tracks=[];demo();S.projectId=uuid();S.name='Demo beat '+new Date().toLocaleDateString();clearSel();S.editSec=null;renderAll();$('#openOv').classList.remove('show');cloudSave()};
 $('#openClose').onclick=()=>$('#openOv').classList.remove('show');
 function wavBlob(b){const ch=b.numberOfChannels,n=b.length,sr=b.sampleRate,ab=new ArrayBuffer(44+n*ch*2),v=new DataView(ab),W=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  W(0,'RIFF');v.setUint32(4,36+n*ch*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*ch*2,true);
@@ -718,6 +737,9 @@ window.addEventListener('resize',()=>{hw=$('.th')?.offsetWidth||hw});
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()},{passive:true});
 
 const saved=LS.get('sb.proj',null);if(saved&&saved.tracks&&saved.tracks.length)applyProj(saved);else{demo();renderAll()}
+setCloud(S.projectId&&db.on()?'ok':'none',S.projectId&&db.on()?'Saved ✓':db.on()?'Not saved · tap':'On this device');
+(async()=>{const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
+ if(S.projectId!==last||Date.parse(r.updated_at)>(saved?.savedAt||0)+1000)openProject(last)}catch(e){setCloud('err','Offline')}})();
 $('#snap').value=String(S.snap);syncLib();requestAnimationFrame(frame);
 }
 </script>
