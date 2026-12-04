@@ -5,6 +5,8 @@ A sample-based music sketchpad that runs in the browser, on desktop and on a pho
 - Multitrack timeline with a tempo, bar grid and a draggable loop bar
 - **Audio tracks**: drop a sample on the grid, then draw a volume line on each clip
 - **Keys tracks**: play a sample across pitch from MIDI sections in a piano roll, with a MIDI keyboard or the computer keys
+- **Chords**: type a progression (`Am F C G`, `| C G | Am |`, `Dm7 G7 Cmaj7`) and it writes the voiced chords in a rhythm you pick, with an optional 808 bassline on another track
+- **Hum a melody**: hum or whistle over the loop and it writes the notes (pitch detection, snapped to the grid and optionally to a key)
 - **Vocal tracks**: record over the loop again and again, and each pass becomes a take you can switch between
 - Per-track effects (filter, drive, delay, reverb, compressor), EQ, volume and pan
 - Sound generation with the ElevenLabs sound-effects API
