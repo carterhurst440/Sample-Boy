@@ -214,6 +214,12 @@ aside#lib:not(.open){visibility:hidden;transition:transform .22s,visibility 0s .
 #play.on{background:var(--lime);color:var(--limeink)}
 #transport{padding:3px 18px}#transport .tb{width:36px;height:36px}#transport .tb svg{width:21px;height:21px}#rec svg{width:22px!important;height:22px!important}
 #play{width:44px!important;height:36px!important;border-radius:18px!important;font-size:17px!important}
+/* transport: a lime capsule that stands apart from the panels around it */
+#transport{margin:6px 10px;padding:3px 10px;border-radius:999px;border:1px solid #4c6a12;background:linear-gradient(180deg,#2a3514,#1a210c);box-shadow:0 0 0 1px #0007,0 6px 18px #0009,inset 0 1px 0 #d4f36b22;border-top:1px solid #6b8f1d}
+#transport .tb{color:#e7f7b0}#transport .tb.on{color:var(--lime);filter:drop-shadow(0 0 6px #d4f36b88)}
+#transport #rec{color:#ff6b6b}
+#play{box-shadow:0 0 0 3px #d4f36b33,0 2px 10px #d4f36b55}#play.on{animation:playglow 1.2s ease-in-out infinite}
+@keyframes playglow{50%{box-shadow:0 0 0 6px #d4f36b22,0 2px 16px #d4f36b99}}
 #tabs{display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 #tabs button{flex:1;display:grid;justify-items:center;gap:2px;background:transparent;border:0;color:var(--mute);font-size:12px;padding:4px 0;min-height:50px}
 #tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tabs button.on{color:var(--lime)}#tabs button[data-tab=record]{color:#ff6b6b}
