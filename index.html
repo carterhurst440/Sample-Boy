@@ -134,6 +134,7 @@ main{position:relative}
 .plist{display:grid;gap:6px}.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#18191c}
 .pr.cur{border-color:var(--acc)}.pr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr small{color:var(--mute)}.pr .pa{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.pr .pa button{min-height:32px;font-size:12px;padding:3px 9px}
 @media(max-width:520px){.pr{grid-template-columns:1fr}.pr .pa{justify-content:flex-start}}
+#authOv.gate{background:var(--bg);z-index:70}#authOv.gate #authClose{display:none}#authOv.gate .card{border:0;background:transparent;box-shadow:none}.gatelogo{font-weight:800;letter-spacing:-.03em;font-size:40px;margin:0 0 4px}.gatelogo i{color:var(--acc);font-style:normal}
 #authBtn.in{border-color:#2a5f56;color:#9ff0df}.codein{font-size:24px!important;letter-spacing:.3em;text-align:center}
 #cst{font-size:12px;min-height:30px;padding:3px 10px;border-radius:99px}#cst.ok{color:#9ff0df;border-color:#2a5f56}#cst.busy,#cst.dirty{color:#f5c542;border-color:#6b5a1f}#cst.err{color:#fff;background:#e8344a;border-color:#e8344a}#cst.none{color:var(--mute)}
 .krow{display:flex;flex-wrap:wrap;gap:4px}
@@ -330,7 +331,7 @@ const auth={sess:LS.get('sb.sess',null),
  set(x){auth.sess=x?{access_token:x.access_token,refresh_token:x.refresh_token,expires_at:x.expires_at||Math.floor(Date.now()/1000)+(+x.expires_in||3600),user:x.user||auth.sess?.user}:null;LS.set('sb.sess',auth.sess);paintAuth()},
  async call(path,body,tok){const h={apikey:cfg.sbKey,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;const r=await fetch(db.base()+'/auth/v1/'+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});const tx=await r.text();const j=tx?JSON.parse(tx):{};if(!r.ok)throw new Error(j.msg||j.error_description||j.message||r.status);return j},
  async fresh(){if(!auth.sess)return null;if(auth.sess.expires_at-60>Date.now()/1000)return auth.sess.access_token;
-  try{auth.set(await auth.call('token?grant_type=refresh_token',{refresh_token:auth.sess.refresh_token}))}catch(e){auth.set(null);toast('Signed out — please sign in again');return null}return auth.sess.access_token},
+  try{auth.set(await auth.call('token?grant_type=refresh_token',{refresh_token:auth.sess.refresh_token}))}catch(e){auth.set(null);showGate();toast('Your sign-in expired — please sign in again');return null}return auth.sess.access_token},
  async fromHash(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_description')){toast('Sign-in link: '+h.get('error_description').replace(/\+/g,' '));history.replaceState(null,'',location.pathname+location.search);return}
   if(!h.get('access_token'))return;history.replaceState(null,'',location.pathname+location.search);const x={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:+h.get('expires_at'),expires_in:+h.get('expires_in')};
   try{x.user=await auth.call('user',null,x.access_token);auth.set(x);toast('Signed in as '+x.user.email);return true}catch(e){toast('Sign-in failed: '+e.message)}}};
@@ -750,31 +751,36 @@ function frame(){const p=curPos(),x=p*S.pps;$('#ph').style.transform=`translateX
 window.addEventListener('resize',()=>{hw=$('.th')?.offsetWidth||hw});
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()},{passive:true});
 
-const saved=LS.get('sb.proj',null);if(saved&&saved.tracks&&saved.tracks.length)applyProj(saved);else{demo();renderAll()}
+const saved=auth.sess?LS.get('sb.proj',null):null;if(saved&&saved.tracks)applyProj(saved);else renderAll();
 setCloud(S.projectId&&db.on()?'ok':'none',S.projectId&&db.on()?'Saved ✓':db.on()?'Not saved · tap':'On this device');
+async function newBlank(){applyProj({id:uuid(),name:'Untitled '+new Date().toLocaleDateString(),bpm:120,bars:8,loop:true,loopStart:0,loopEnd:128,tracks:[{...TDEF(),id:uid(),name:'Drums',sampleId:'b:kick',color:COLORS[0]},{...TDEF(),id:uid(),name:'Keys',mode:'keys',sampleId:'b:pluck',color:COLORS[2]}]});await cloudSave()}
+async function enterApp(){paintAuth();await syncLib();const last=LS.get('sb.last',null);
+ try{if(last){const [r]=await db.q('projects?select=id&id=eq.'+encodeURIComponent(last));if(r)return resumeLast()}
+  const [m]=await db.q('projects?select=id&order=updated_at.desc&limit=1');if(m)return openProject(m.id);await newBlank();toast('Welcome — here’s a blank project. It autosaves.')}catch(e){setCloud('err','Offline');toast('Couldn’t reach the cloud: '+e.message)}}
+function showGate(){$('#authOv').classList.add('gate');openAuth()}
 async function resumeLast(){const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
  const sv=LS.get('sb.proj',null);if(S.projectId!==last||Date.parse(r.updated_at)>(sv?.savedAt||0)+1000)openProject(last);else setCloud('ok','Saved ✓')}catch(e){setCloud('err','Offline')}}
 function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.email||'Account').split('@')[0]:'Sign in';b.classList.toggle('in',!!u)}
 let authEmail=LS.get('sb.email','');
-function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');
+function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');if(!u&&$('#authOv').classList.contains('gate'))msg=null;
  if(u){$('#authH').textContent='Account';body.innerHTML=`<p class="hint">Signed in as <b style="color:var(--ink)">${esc(u.email)}</b>. Your projects, sounds and vocal takes sync to every device where you sign in.</p><div class="gr"><span class="grow"></span><button id="aOut" class="danger">Sign out</button></div>`;return}
- $('#authH').textContent='Sign in';body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label><button id="aSend" class="on">Email me a sign-in link</button>
+ $('#authH').innerHTML=$('#authOv').classList.contains('gate')?'<p class="gatelogo">Sample<i>Boy</i></p>Sign in':'Sign in';body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label><button id="aSend" class="on">Email me a sign-in link</button>
  <div id="aStep2" hidden><p class="hint">Check your email and tap the link — it opens Sample Boy signed in. Or, if the email shows a 6-digit code, enter it here:</p><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><div class="gr" style="margin-top:8px"><button id="aResend">Resend</button><span class="grow"></span><button id="aVerify" class="on">Sign in with code</button></div></div>
- <p class="hint" style="font-size:12px">No password. Signed out, Sample Boy still works on this device — it just doesn't sync.</p>`;setTimeout(()=>$('#aEmail')?.focus(),50)}
+ <p class="hint" style="font-size:12px">No password needed. Your projects, sounds and vocal takes live in your account and follow you to any device.</p>`;setTimeout(()=>$('#aEmail')?.focus(),50)}
 async function sendLink(){const em=$('#aEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email');authEmail=em;LS.set('sb.email',em);const b=$('#aSend');b.disabled=true;b.textContent='Sending…';
  try{const r=await fetch(db.base()+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:cfg.sbKey,'Content-Type':'application/json'},body:JSON.stringify({email:em,create_user:true})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||r.status)}
   $('#aStep2').hidden=false;b.textContent='Link sent ✓';toast('Sign-in email sent to '+em)}catch(e){b.disabled=false;b.textContent='Email me a sign-in link';toast('Couldn’t send: '+e.message)}}
-async function afterSignIn(){$('#authOv').classList.remove('show');paintAuth();await syncLib();if(LS.get('sb.last',null))resumeLast();else{S.projectId=null;queueCloud()}}
+async function afterSignIn(){$('#authOv').classList.remove('show','gate');await enterApp()}
 $('#authBtn').onclick=()=>openAuth();$('#authClose').onclick=()=>$('#authOv').classList.remove('show');
 $('#authBody').addEventListener('click',async e=>{const id=e.target.id;
  if(id==='aSend'||id==='aResend')return sendLink();
  if(id==='aVerify'){const code=$('#aCode').value.replace(/\D/g,'');if(code.length<6)return toast('Enter the code from the email');
   try{const x=await auth.call('verify',{type:'email',email:authEmail,token:code});auth.set(x);toast('Signed in as '+authEmail);afterSignIn()}catch(err){toast('Code didn’t work: '+err.message)}}
- if(id==='aOut'){try{await auth.call('logout',{},auth.sess?.access_token)}catch(err){}auth.set(null);for(const [k,v] of [...lib])if(v.source==='db')lib.delete(k);S.projectId=null;LS.set('sb.last',null);LS.set('sb.proj',{...ser(),savedAt:Date.now()});renderLib();queueCloud();$('#authOv').classList.remove('show');toast('Signed out')}});
+ if(id==='aOut'){try{await auth.call('logout',{},auth.sess?.access_token)}catch(err){}auth.set(null);for(const [k,v] of [...lib])if(v.source==='db'||v.source==='local')lib.delete(k);LS.set('sb.last',null);LS.set('sb.proj',null);applyProj({name:'',tracks:[]});renderLib();showGate()}});
 $('#authBody').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='aEmail')sendLink();if(e.target.id==='aCode')$('#aVerify').click()}});
 $('#snap').value=String(S.snap);requestAnimationFrame(frame);
 addEventListener('hashchange',async()=>{if(await auth.fromHash())afterSignIn()});
-(async()=>{const fresh=await auth.fromHash();paintAuth();if(db.on()){syncLib();resumeLast();if(fresh&&!S.projectId)queueCloud()}else queueCloud()})();
+(async()=>{await auth.fromHash();paintAuth();if(db.on())enterApp();else showGate()})();
 }
 </script>
 </body></html>
