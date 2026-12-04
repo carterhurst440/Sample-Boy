@@ -492,6 +492,56 @@ body.padmel #itools{flex-direction:column;gap:8px;padding:8px 12px 10px;height:a
 .mtools>button svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}.mtools>button.on{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
 .msep{flex:none;width:1px;height:32px;background:#3a404c}
 .msnap{flex:none;display:flex;align-items:center;gap:6px;height:46px;padding:0 10px;border-radius:12px;background:#181b20;border:1px solid #3a404c;font-size:14px;color:var(--ink)}.msnap select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font-size:15px;font-weight:600;min-height:0;height:30px;padding:0 2px}
+/* ===== tabs ===== */
+#tabs{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabs button{gap:3px;font-size:11px;font-weight:600;min-height:52px;color:#8a909a}
+#tabs svg{width:26px;height:26px;padding:3px 14px;border-radius:14px;box-sizing:content-box;stroke-width:1.9}
+#tabs button.on{color:var(--lime)}#tabs button.on svg{background:#d4f36b24}
+.pgh{display:flex;align-items:center;gap:8px}.pgx{flex:none}
+/* ===== section ===== */
+#secPg{top:var(--hdrB,64px);bottom:var(--dockB,140px);overflow-y:auto;gap:10px;padding:8px 12px 16px}
+.sctl{grid-template-columns:1fr 52px}.mpillsel{position:relative;display:flex;align-items:center;height:40px;border-radius:12px;background:#181b20;border:1px solid #3a404c;padding:0 12px}
+.mpillsel select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font-size:16px;font-weight:600;width:100%;min-height:0;height:36px;padding:0}
+.mpillsel::after{content:"⌄";position:absolute;right:12px;top:7px;font-size:15px;pointer-events:none}
+.sfold{height:40px;min-height:40px;width:52px}
+.slayers{display:flex;flex-direction:column;gap:10px}.sempty{padding:18px 6px;text-align:center}
+.sl{border-radius:14px;background:#181b20;border:1px solid #3a404c;padding:8px;display:flex;flex-direction:column;gap:6px}.sl.muted{opacity:.5}
+.slh{display:flex;align-items:center;gap:8px}.sk{font-size:20px;flex:none}.sn{flex:1;min-width:0;background:transparent;border:0;text-align:left;padding:0;display:flex;flex-direction:column}.sn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn small{font-size:12px;color:var(--mute)}
+.sl .msb{width:32px;height:30px;min-height:30px}
+.sprev{position:relative;height:40px;border-radius:9px;background:#111317;overflow:hidden}.sprev svg{width:100%;height:100%}.sprev rect{fill:var(--c)}.sprev line{stroke:#2a2e36;stroke-width:.25}
+.sph{position:absolute;top:0;bottom:0;width:2px;background:var(--lime);left:-10%}
+.sadd{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sadd button{min-height:50px;border-radius:14px;border-style:dashed;font-size:16px;font-weight:700}
+.lmi .mini.on{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
+
+/* ===== slim top (v2) ===== */
+header#tp{padding:5px 10px 4px}
+#melPg{gap:6px;padding:4px 10px 6px}
+.mname{height:36px;font-size:16px;border-radius:10px;padding:0 10px}
+#melPg .libbar .mini,#melPg .libbar .psend,#secPg .libbar .mini,#secPg .libbar .psend{min-height:36px;height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.mpill{height:36px;min-height:36px;padding:0 10px;gap:8px;border-radius:10px}.mpill b{font-size:15px}.mpill svg{width:18px;height:18px}
+.mnav{height:36px;min-height:36px;width:24px;font-size:24px}
+.mfold{width:44px;height:36px;min-height:36px;border-radius:10px}.mfold svg{width:20px;height:20px}
+.mctl{grid-template-columns:1.05fr .95fr 1.3fr 40px;gap:6px}
+.mbox{flex-direction:row;align-items:center;gap:6px;padding:0 8px;height:34px;border-radius:10px}
+.mbox small{font-size:10px;text-transform:uppercase;letter-spacing:.04em;flex:none}
+.mbox select{font-size:14px;height:32px;padding-right:12px}
+.mbox::after{bottom:auto;top:7px;right:7px;font-size:13px}
+.mshuf{height:34px;border-radius:10px}.mshuf svg{width:20px;height:20px}
+#itools{gap:0;padding:5px 10px 5px}
+.mtools{gap:5px}
+.mtools>button{flex:1;height:36px;min-height:36px;border-radius:10px;padding:0}
+.mtools>button.addch{flex:1.6;width:auto;height:36px;min-height:36px;border-radius:10px;font-size:14px;gap:6px;border-width:1.5px}
+.addch svg{width:18px;height:18px}
+.msep{height:22px;margin:0 1px}
+.msnap{height:36px;padding:0 6px 0 8px;gap:4px;border-radius:10px}.msnap svg{width:16px;height:16px;stroke:var(--mute);stroke-width:2;fill:none}.msnap select{font-size:14px}
+#pchords.edit{height:40px}
+#pchords .shtog{height:24px;margin-top:2px}
+#pchords .shtog svg{width:16px;height:16px}
+#pchords .cc{top:2px;height:24px;font-size:13px;border-radius:6px}
+#pchords .bnum{top:27px;font-size:10px;line-height:12px;padding-left:4px;color:#8a909a}
+#secPg{gap:8px;padding:4px 10px 12px}
+.sctl{grid-template-columns:1fr 44px}.mpillsel{height:34px;border-radius:10px}.mpillsel select{height:32px;font-size:14px}.mpillsel::after{top:6px}.sfold{height:34px;min-height:34px;width:44px}
+.mbox small{display:none}.mbox{padding:0 6px 0 10px}
 </style></head><body>
 
 <header id="tp">
@@ -529,7 +579,7 @@ body.padmel #itools{flex-direction:column;gap:8px;padding:8px 12px 10px;height:a
 <div id="split" title="Drag to resize · double-click to collapse/expand" role="separator" aria-orientation="horizontal"><i></i></div>
 <section id="insp"><div id="ibar"></div><div id="ibody"></div><div id="itools"></div></section>
 <div id="abar" hidden></div>
-<div id="melPg" class="padpg"></div><div id="rhyPg" class="padpg"></div>
+<div id="melPg" class="padpg"></div><div id="rhyPg" class="padpg"></div><div id="secPg" class="padpg"></div>
 <div id="transport">
  <button id="rewBtn" class="tb" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 6l-10 6 10 6z" fill="currentColor"/></svg></button>
  <button id="rec" class="tb" aria-label="Record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
@@ -538,16 +588,15 @@ body.padmel #itools{flex-direction:column;gap:8px;padding:8px 12px 10px;height:a
  <button id="clickBtn" class="tb" aria-label="Metronome"><svg viewBox="0 0 24 24"><path d="M8 21h8L13.5 4h-3z"/><path d="M12 15l6-9"/></svg></button>
 </div>
 <nav id="tabs">
- <button data-tab="melody"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Melody</button>
- <button data-tab="rhythm"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="4" width="5" height="5" rx="1"/><rect x="17" y="4" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="15" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1"/></svg>Rhythm</button>
- <button data-tab="studio" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="10" rx="2"/><path d="M6 9V6h12v3M7 14h10"/></svg>Studio</button>
- <button data-tab="sounds" id="libBtn"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 15.5a2 2 0 1 1 0-.1V8.5l6-1.5v7"/></svg>Sounds</button>
- <button data-tab="mixer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#111318"/><circle cx="15" cy="12" r="2" fill="#111318"/><circle cx="8" cy="17" r="2" fill="#111318"/></svg>Mixer</button>
- <button data-tab="project"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Project</button>
+ <button data-tab="melody"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Melody</button>
+ <button data-tab="rhythm"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Rhythm</button>
+ <button data-tab="section"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="11" height="4" rx="1.5"/><rect x="3" y="16" width="15" height="4" rx="1.5"/></svg>Section</button>
+ <button data-tab="studio" class="on"><svg viewBox="0 0 24 24"><path d="M3 6h6M12 6h9M3 12h3M9 12h12M3 18h9M15 18h6"/><path d="M10.5 3v18" stroke-width="2.2"/></svg>Studio</button>
+ <button data-tab="sounds" id="libBtn"><svg viewBox="0 0 24 24"><path d="M3 12h1.5M6.5 8v8M10 5v14M13.5 9v6M17 6.5v11M20.5 10.5v3"/></svg>Sounds</button>
 </nav>
 
 <div class="page" id="songOv"><div class="pg">
- <div class="pgh"><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Project</b><span id="pgCloud" class="hint"></span></div>
+ <div class="pgh"><button class="ib pgx" data-pgx aria-label="Close">✕</button><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Project</b><span id="pgCloud" class="hint"></span></div>
  <button id="pListen" class="plisten"><svg viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 1 11 0c0 2.6-1.6 3.7-2.6 4.8-.9 1-1.1 1.7-1.4 3.2A2.4 2.4 0 0 1 11 19.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.3"/></svg><span><b>Listen &amp; build</b><small>Play a song nearby — get its tempo, chords, drums and melody as a sketch</small></span></button>
  <h4>Project name</h4><input id="pname" value="Untitled" aria-label="Project name">
  <h4>Tempo</h4><div class="box"><div class="tempo"><button id="bpmDn" aria-label="Slower">−</button><div class="tv"><input id="bpm" type="number" min="40" max="240" value="120" inputmode="numeric" aria-label="Tempo"><small>BPM</small></div><button id="bpmUp" aria-label="Faster">+</button></div><input id="bpmSl" class="lime" type="range" min="40" max="240" value="120" aria-label="Tempo slider"></div>
@@ -560,7 +609,7 @@ body.padmel #itools{flex-direction:column;gap:8px;padding:8px 12px 10px;height:a
   <div class="srow"><span>Count-in</span><select id="pCin"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option></select></div>
   <div class="srow"><span>Default snap</span><select id="snap"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="16">Bar</option></select></div></div>
 </div></div>
-<div class="page" id="mixOv"><div class="pg" style="max-width:1100px"><div class="pgh"><b><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mixer</b></div><div class="mix" id="mixBody"></div></div></div>
+<div class="page" id="mixOv"><div class="pg" style="max-width:1100px"><div class="pgh"><button class="ib pgx" data-pgx aria-label="Close">✕</button><b><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mixer</b></div><div class="mix" id="mixBody"></div></div></div>
 
 <div class="ctx" id="ctx" hidden></div>
 
@@ -588,7 +637,7 @@ body.padmel #itools{flex-direction:column;gap:8px;padding:8px 12px 10px;height:a
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="authBtn">Sign in</button><button id="multiM">Multi-select</button>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -746,8 +795,8 @@ function demo(){S.bpm=94;S.bars=8;S.loopStart=0;S.loopEnd=128;S.name='Demo beat'
 }
  for(const st of [0,64]){const bs={step:st,len:64,notes:[]},ks={step:st,len:64,notes:[]};for(let bar=0;bar<4;bar++){const o=bar*16,c=prog[bar];bs.notes.push({step:o,len:6,note:c[0]-12,vel:1},{step:o+10,len:4,note:c[0]-12,vel:.85});for(const n of c.slice(1))ks.notes.push({step:o,len:3,note:n,vel:.8},{step:o+6,len:2,note:n,vel:.55})}b.sections.push(bs);ky.sections.push(ks)}
  h.clips[1].env=[{x:0,y:.35},{x:1,y:.35}];h.clips[3].env=[{x:0,y:.35},{x:1,y:.35}];S.sel=b.id}
-const ser=()=>({tsig:S.tsig,swing:S.swing,key:S.key,countBars:S.countBars,v:2,id:S.projectId,name:S.name,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,tracks:S.tracks});
-function applyProj(d){stop();for(const id of [...chains.keys()])dropChain(id);S.bpm=d.bpm||120;S.bars=d.bars||8;S.name=d.name||'Untitled';S.projectId=d.id||null;S.loop=d.loop??true;S.tsig=d.tsig||'4/4';S.swing=d.swing||0;S.key=d.key||'auto';S.countBars=d.countBars??1;S.loopStart=d.loopStart??0;S.loopEnd=d.loopEnd??total();
+const ser=()=>({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,countBars:S.countBars,v:2,id:S.projectId,name:S.name,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,tracks:S.tracks});
+function applyProj(d){stop();for(const id of [...chains.keys()])dropChain(id);S.bpm=d.bpm||120;S.bars=d.bars||8;S.name=d.name||'Untitled';S.projectId=d.id||null;S.loop=d.loop??true;S.tsig=d.tsig||'4/4';S.swing=d.swing||0;S.key=d.key||'auto';S.countBars=d.countBars??1;S.loopStart=d.loopStart??0;S.loopEnd=d.loopEnd??total();S.sec=d.sec||null;
  S.tracks=(d.tracks||[]).map((t,i)=>normT({...TDEF(),color:COLORS[i%COLORS.length],...t}));S.editSec=null;S.sel=visT()[0]?.id||null;S.pos=0;clearSel();PADP=null;PADST=null;document.body.classList.remove('padmel','padrhy');$('#melPg')?.classList.remove('show');$('#rhyPg')?.classList.remove('show');$('#loop').classList.toggle('on',S.loop);renderAll();preload();resetHist()}
 function normT(t){if(t.notes){if(t.notes.length&&!t.sections.length){const lo=Math.floor(Math.min(...t.notes.map(n=>n.step))/16)*16,hi=Math.ceil(Math.max(...t.notes.map(n=>n.step+n.len))/16)*16;t.sections.push({step:lo,len:hi-lo,notes:t.notes.map(n=>({...n,step:n.step-lo}))})}delete t.notes}return t}
 let svT,cloudT;function save(){pushHist();clearTimeout(svT);svT=setTimeout(()=>LS.set('sb.proj',{...ser(),savedAt:Date.now()}),400);queueCloud()}
@@ -1515,15 +1564,16 @@ function padTrack(k){let t=S.tracks.find(x=>x.pad===k);if(t)return t;
  S.tracks.push(t);return t}
 const padSec=()=>{const t=padTrack('mel');if(!t.sections.length)t.sections.push({step:0,len:BAR()*2,notes:[]});const sc=t.sections[0];sc.step=0;return sc};
 const padLenOf=t=>t.pad==='mel'?(t.sections[0]?.len||BAR()):(t.plen||BAR());
-const padSet=()=>PADP==='mel'?['mel']:PADP==='rhy'?(PADO.withMel?['rhy','mel']:['rhy']):[];
+const padSet=()=>PADP==='sec'?['sec']:PADP==='mel'?['mel']:PADP==='rhy'?(PADO.withMel?['rhy','mel']:['rhy']):[];
 const PT=()=>PADP?S.tracks.filter(t=>t.pad&&padSet().includes(t.pad)):S.tracks.filter(t=>!t.pad);
-const padLoopLen=()=>Math.max(BAR(),...PT().map(padLenOf));
+const padLoopLen=()=>PADP==='sec'?secMeta().len:Math.max(BAR(),...PT().map(padLenOf));
 if(location.protocol==='file:')window.__dbg=()=>({all:S.tracks.length,vis:visT().length,names:S.tracks.map(t=>t.name+(t.pad?'*':''))});
 function padEnter(k){layoutDrawer();if(S.playing)stop();if(!PADST)PADST={sel:S.sel,editSec:S.editSec,editClip:S.editClip,trackEd:S.trackEd,sel2:[...S.selSet]};PADP=k;padTrack('mel');padTrack('rhy');renderTitle();
- document.body.classList.toggle('padmel',k==='mel');document.body.classList.toggle('padrhy',k==='rhy');
+ document.body.classList.toggle('padmel',k==='mel');document.body.classList.toggle('padrhy',k==='rhy');document.body.classList.toggle('padsec',k==='sec');
  if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=ms;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
+ else if(k==='sec'){S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#secPg').classList.add('show');renderInsp();renderSec()}
  else{S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#rhyPg').classList.add('show');renderInsp();renderRhy()}}
-function padLeave(){if(!PADP)return;if(S.playing)stop();PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}document.body.classList.remove('padmel','padrhy');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');
+function padLeave(){if(!PADP)return;if(S.playing)stop();PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}document.body.classList.remove('padmel','padrhy','padsec');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
  const st=PADST;PADST=null;if(st){const t=S.tracks.find(x=>x.id===st.sel&&!x.pad);S.sel=t?.id||visT()[0]?.id||null;S.editSec=t&&t.sections.includes(st.editSec)?st.editSec:null;S.editClip=t&&t.clips.includes(st.editClip)?st.editClip:null;S.trackEd=false;S.selSet=new Set(st.sel2.filter(o=>trackOf(o)&&!trackOf(o).pad))}
  renderTitle();renderArr();renderInsp();updSelbar()}
 function padLayout(){const pg=PADP==='mel'?$('#melPg'):null;if(!pg)return;document.documentElement.style.setProperty('--padTop',Math.round(pg.getBoundingClientRect().bottom)+'px')}
@@ -1545,8 +1595,8 @@ function paintMel(){const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),ba
  $('#melPg').innerHTML=`<div class="libbar"><input id="mName" class="mname" value="${esc(t.libName||'')}" placeholder="Untitled Melody" maxlength="60" aria-label="Melody name">${dirty?'<i class="mdirty" title="Unsaved changes"></i>':''}<button class="mini" data-msave>Save</button><button class="psend" data-msend>＋ Song</button></div>
  <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold" data-mlib aria-label="Your melodies"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
-  <label class="mbox"><small>Bars</small><select id="mBars">${[1,2,4,8].map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b}</option>`).join('')}</select></label>
-  <label class="mbox mprog"><small>Progression</small><select id="mProg"><option value="" ${cur===''?'selected':''}>None</option>${progs.map(p=>`<option value="${p[0]}" ${cur===p[0]?'selected':''}>${p[0]}</option>`).join('')}${cur==='Custom'?'<option value="Custom" selected>Custom</option>':''}</select></label>
+  <label class="mbox"><small>Bars</small><select id="mBars">${[1,2,4,8].map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label>
+  <label class="mbox mprog"><small>Prog</small><select id="mProg"><option value="" ${cur===''?'selected':''}>None</option>${progs.map(p=>`<option value="${p[0]}" ${cur===p[0]?'selected':''}>${p[0]}</option>`).join('')}${cur==='Custom'?'<option value="Custom" selected>Custom</option>':''}</select></label>
   <button class="mshuf" data-mshuf aria-label="Try another progression"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>`}
 function melNew(){const t=padTrack('mel'),sc=padSec();if(sc.notes.length&&(!t.libId||t.libSnap!==melSnap(t,sc))&&!confirm('Start a new melody? Unsaved notes will be cleared (undo can bring them back).'))return;sc.notes=[];delete sc.chords;sc.prog=null;sc.gen=undefined;t.libId=null;t.libName=null;S.selSet=new Set();touched();paintMel();renderInsp()}
 function melStep(d){const t=padTrack('mel'),L=tonalList();if(!L.length)return;let i=L.findIndex(s=>s.id===t.sampleId);i=(i+d+L.length)%L.length;const s=L[i];loadInto(t,s,true);paintMel();if(!S.playing){loadSample(s).then(()=>preview(s))}}
@@ -1569,9 +1619,8 @@ $('#ibody').addEventListener('pointermove',e=>{if(mErase)mEraseAt(e)},true);
 addEventListener('pointerup',()=>{if(mErase){const n=mErase.n;mErase=null;if(n){S.selSet=new Set();touched();paintNotes()}}});
 function mEraseAt(e){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.nt');if(!el)return;const sc=S.editSec,n=sc?.notes[+el.dataset.i];if(!n)return;sc.notes.splice(sc.notes.indexOf(n),1);mErase.n++;paintNotes()}
 function melTools(tl){const sn=S.snap>=4?4:S.snap>=2?2:1;
- tl.innerHTML=`<button class="addch" data-addch><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Add Chord</button>
- <div class="mtools"><button data-mt="draw" class="${S.draw&&!S.erase&&!S.psel?'on':''}"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Draw</button><button data-mt="select" class="${S.psel?'on':''}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/></svg>Select</button><button data-mt="erase" class="${S.erase?'on':''}"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-9 9H7l-3-3z"/><path d="M11 9l5 5M7 18h13"/></svg>Erase</button><i class="msep"></i>
- <label class="msnap">Snap<select id="mSnap"><option value="4" ${sn===4?'selected':''}>1/4</option><option value="2" ${sn===2?'selected':''}>1/8</option><option value="1" ${sn===1?'selected':''}>1/16</option></select></label></div>`}
+ tl.innerHTML=`<div class="mtools"><button class="addch" data-addch aria-label="Add chord"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Chord</button><i class="msep"></i><button data-mt="draw" aria-label="Draw" class="${S.draw&&!S.erase&&!S.psel?'on':''}"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button><button data-mt="select" aria-label="Select" class="${S.psel?'on':''}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/></svg></button><button data-mt="erase" aria-label="Erase" class="${S.erase?'on':''}"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-9 9H7l-3-3z"/><path d="M11 9l5 5M7 18h13"/></svg></button><i class="msep"></i>
+ <label class="msnap" aria-label="Snap"><svg viewBox="0 0 24 24"><path d="M4 4v16M10 4v16M16 4v16M22 4v16" stroke-dasharray="2 2"/></svg><select id="mSnap"><option value="4" ${sn===4?'selected':''}>1/4</option><option value="2" ${sn===2?'selected':''}>1/8</option><option value="1" ${sn===1?'selected':''}>1/16</option></select></label></div>`}
 $('#itools').addEventListener('click',e=>{if(PADP!=='mel')return;const b=e.target.closest('[data-mt],[data-addch]');if(!b)return;e.stopPropagation();const sc=padSec();
  if(b.dataset.addch!=null){const B=BAR(),cells=melChordCells(sc),c=cells.find(x=>!x.name)||cells.find(x=>x.step<=Math.floor(curPos())%sc.len&&x.step+x.len>Math.floor(curPos())%sc.len)||cells[0];return melChordPick(c)}
  const m=b.dataset.mt;S.draw=m==='draw';S.psel=m==='select';S.erase=m==='erase';renderInsp()},true);
@@ -1662,10 +1711,52 @@ function melChordPick(cell){const t=padTrack('mel'),sc=padSec(),B=BAR(),barStart
    else{toast('Bar split — tap each half to set its chord')}sc.chords.sort((x,y)=>x.step-y.step);touched();closeSheet();renderInsp()}}}
 function tapChord(name){const p=parseChord(name);if(!p)return;const t=padTrack('mel'),s=lib.get(t.sampleId);if(!s||S.playing)return;loadSample(s).then(()=>{ensureCtx();ctx.resume();const now=ctx.currentTime;for(const i of p.ints){const K=keyArgs(t,s,60+((p.root+i)%12)+(p.root+i>=12?0:0));voice(ctx,chainFor(t).input,s.buffer,now,{off:K.off,rate:K.rate,dur:Math.min(1.2,K.max),vel:.55,atk:K.atk,rel:.2})}})}
 
+/* ---------- Section: a loop built from layered melodies + rhythms ---------- */
+function secMeta(){if(!S.sec)S.sec={name:null,len:BAR()*4,libId:null};return S.sec}
+const secTracks=()=>S.tracks.filter(t=>t.pad==='sec');
+function layerFromRec(kind,r){if(kind==='mel'){const len=r.len||32;return normT({...TDEF(),id:uid(),name:r.name||'Melody',mode:'keys',sampleId:r.sample_id&&lib.get(r.sample_id)?r.sample_id:'b:bell',color:'#a78bfa',pad:'sec',plen:len,lay:{kind,libId:r.id||null},sections:[{step:0,len,notes:(r.notes||[]).map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v??.9})),...(r.chords?{chords:JSON.parse(JSON.stringify(r.chords))}:{})}]})}
+ const pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:null);return normT({...TDEF(),id:uid(),name:r.name||'Rhythm',mode:'audio',sampleId:pads.find(Boolean)||'b:kick',color:'#f0733f',pad:'sec',plen:r.len||64,pads,res:r.res||2,lay:{kind,libId:r.id||null},clips:(r.hits||[]).filter(h=>pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:pads[h.p]}))})}
+function recFromLayer(t){if(t.lay.kind==='mel'){const sc=t.sections[0];return {name:t.name,sample_id:t.sampleId,len:sc.len,notes:sc.notes.map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,id:t.lay.libId}}return {name:t.name,pads:t.pads,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,id:t.lay.libId}}
+const secData=()=>{const m=secMeta();return {name:m.name||'Section',len:m.len,layers:secTracks().map(t=>({kind:t.lay.kind,mute:!!t.mute,rec:recFromLayer(t)}))}};
+const secSnap=()=>JSON.stringify(secData());
+function addLayer(kind,r){const t=layerFromRec(kind,r);S.tracks.push(t);const m=secMeta();if(t.plen>m.len)m.len=Math.min(BAR()*16,Math.ceil(t.plen/BAR())*BAR());touched();renderSec();toast(`Added “${t.name}”`);if(S.playing){stop();play()}}
+function layerSvg(t,len){const reps=Math.max(1,Math.ceil(len/t.plen));let h='';
+ if(t.lay.kind==='mel'){const ns=t.sections[0].notes;if(!ns.length)return '';const lo=Math.min(...ns.map(n=>n.note)),hi=Math.max(...ns.map(n=>n.note)),rg=Math.max(6,hi-lo+1);
+  for(let r=0;r<reps;r++)for(const n of ns){const x=r*t.plen+n.step;if(x>=len)continue;h+=`<rect x="${x}" y="${(hi-n.note)/rg*20+1}" width="${Math.max(.6,Math.min(n.len,len-x)-.3)}" height="${Math.max(1.4,20/rg-.4)}" rx=".5"/>`}}
+ else{const used=[...new Set(t.clips.map(c=>c.pad))].sort((a,b)=>a-b),rows=Math.max(1,used.length);for(let r=0;r<reps;r++)for(const c of t.clips){const x=r*t.plen+c.step;if(x>=len)continue;h+=`<rect x="${x}" y="${used.indexOf(c.pad)/rows*20+1}" width=".8" height="${Math.max(1.2,20/rows-.6)}" rx=".3"/>`}}
+ const bars=range(1,len/BAR(),1).map(b=>`<line x1="${b*BAR()}" x2="${b*BAR()}" y1="0" y2="22"/>`).join('');return `<svg viewBox="0 0 ${len} 22" preserveAspectRatio="none">${bars}${h}</svg>`}
+function renderSec(){const m=secMeta(),L=secTracks(),dirty=m.libId&&m.snap!==secSnap();
+ $('#secPg').innerHTML=`<div class="libbar"><input id="sName" class="mname" value="${esc(m.name||'')}" placeholder="Untitled Section" maxlength="60" aria-label="Section name">${dirty?'<i class="mdirty"></i>':''}<button class="mini" data-ssave>Save</button><button class="psend" data-ssend>＋ Song</button></div>
+ <div class="mctl sctl"><label class="mpillsel"><select id="sLen">${[1,2,4,8,16].map(b=>`<option value="${b}" ${m.len===b*BAR()?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label><button class="mfold sfold" data-slib aria-label="Your sections"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
+ <div class="slayers">${L.length?L.map((t,i)=>`<div class="sl ${t.mute?'muted':''}" data-i="${i}" style="--c:${t.lay.kind==='mel'?'#a78bfa':'#f0733f'}"><div class="slh"><span class="sk">${t.lay.kind==='mel'?'🎹':'🥁'}</span><button class="sn" data-sopen><b>${esc(t.name)}</b><small>${t.lay.kind==='mel'?esc(lib.get(t.sampleId)?.name||'')+' · ':(t.pads.filter(Boolean).length+' pads · ')}${t.plen/BAR()} bar${t.plen/BAR()>1?'s':''}${t.plen<m.len?' · repeats':''}</small></button><button class="msb m ${t.mute?'on':''}" data-smute aria-label="Mute">M</button><button class="rx" data-sx aria-label="Remove layer">✕</button></div><div class="sprev">${layerSvg(t,m.len)}<i class="sph"></i></div></div>`).join(''):'<p class="hint sempty">A section is a loop of layers. Add a saved melody and a rhythm to start — shorter layers repeat to fill it.</p>'}</div>
+ <div class="sadd"><button data-sadd="mel">＋ Melody</button><button data-sadd="rhy">＋ Rhythm</button></div>`}
+$('#secPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=secMeta(),row=b.closest('.sl'),t=row?secTracks()[+row.dataset.i]:null;
+ if(b.dataset.sadd)return openLibM(b.dataset.sadd,r=>addLayer(b.dataset.sadd,r));
+ if(b.dataset.smute!=null&&t){t.mute=!t.mute;syncChains();touched();return renderSec()}
+ if(b.dataset.sx!=null&&t){S.tracks=S.tracks.filter(x=>x!==t);dropChain(t.id);touched();return renderSec()}
+ if(b.dataset.sopen!=null&&t){const r=recFromLayer(t);return showCtx(b.getBoundingClientRect().left+20,b.getBoundingClientRect().bottom+4,[{label:`Edit in the ${t.lay.kind==='mel'?'Melody':'Rhythm'} tab`,fn:()=>t.lay.kind==='mel'?loadMelRec({...r,id:r.id||null}):loadRhyRec({...r,id:r.id||null})},{label:'Duplicate layer',fn:()=>{const c=layerFromRec(t.lay.kind,r);c.name=t.name;S.tracks.push(c);touched();renderSec()}}])}
+ if(b.dataset.slib!=null)return openLibM('sec');if(b.dataset.ssave!=null)return saveSec();
+ if(b.dataset.ssend!=null)return insertSection(secData())};
+$('#secPg').onchange=e=>{const m=secMeta();if(e.target.id==='sName'){m.name=e.target.value.trim()||null;touched();return}if(e.target.id==='sLen'){m.len=+e.target.value*BAR();touched();renderSec();if(S.playing){stop();play()}}};
+$('#secPg').addEventListener('keydown',e=>{if(e.target.id==='sName'&&e.key==='Enter')e.target.blur()});
+(function secHead(){requestAnimationFrame(secHead);if(PADP!=='sec')return;const m=secMeta(),x=S.playing?(curPos()%m.len)/m.len*100:-10;$$('#secPg .sph').forEach(p=>p.style.left=x+'%')})();
+async function saveSec(){if(!db.on())return openAuth('Sign in to save sections');if(!secTracks().length)return toast('Add a melody or rhythm first');const m=secMeta(),name=m.name||('Section '+(LIBM.sec.length+1));
+ try{const body={...secData(),name,bpm:S.bpm,project_id:S.projectId,updated_at:new Date().toISOString()};const rows=m.libId?await db.q(`sections?id=eq.${m.libId}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}):await db.q('sections',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
+  const r=rows[0];m.libId=r.id;m.name=name;const k=LIBM.sec.findIndex(x=>x.id===r.id);if(k>=0)LIBM.sec.splice(k,1);LIBM.sec.unshift(r);m.snap=secSnap();touched();renderSec();toast(`Saved “${name}” to your sections`)}catch(err){toast('Couldn’t save: '+String(err.message).slice(0,100))}}
+function loadSecRec(r){for(const t of secTracks())dropChain(t.id);S.tracks=S.tracks.filter(t=>t.pad!=='sec');for(const l of (r.layers||[])){const t=layerFromRec(l.kind,l.rec||{});t.mute=!!l.mute;S.tracks.push(t)}S.sec={name:r.name,len:r.len||BAR()*4,libId:r.id||null};S.sec.snap=secSnap();touched();if(PADP!=='sec')openPage('section');else renderSec();toast(`Opened “${r.name}”`)}
+function insertSection(d){const L=d.layers.filter(l=>!l.mute);if(!L.length)return toast('Add an unmuted layer first');const at=insAt(),len=Math.min(d.len,total()-at);if(len<=0)return toast('No room at the end of the song');
+ for(const l of L){const r=l.rec;if(l.kind==='mel'){const s=lib.get(r.sample_id),tt=newTrack({name:(r.name||'Melody').slice(0,18),mode:'keys',sampleId:s?r.sample_id:'b:bell',color:'#a78bfa'});const notes=[],chords=[];
+   for(let o=0;o<len;o+=r.len){for(const n of r.notes)if(o+n.s<len)notes.push({step:o+n.s,len:Math.min(n.l,len-o-n.s),note:n.n,vel:n.v??.9});for(const c of (r.chords||[]))if(o+c.step<len)chords.push({...c,step:o+c.step})}
+   tt.sections.push({step:at,len,notes,...(chords.length?{chords}:{})})}
+  else{for(const pi of [...new Set(r.hits.map(h=>h.p))]){const sid=r.pads[pi];if(!sid)continue;const s=lib.get(sid);let tt=visT().find(x=>x.mode==='audio'&&x.sampleId===sid)||newTrack({name:(s?.name||'Drum').slice(0,18),mode:'audio',sampleId:sid});
+   tt.clips=tt.clips.filter(c=>!((c.sampleId||tt.sampleId)===sid&&c.step>=at&&c.step<at+len));for(let o=0;o<len;o+=r.len)for(const h of r.hits)if(h.p===pi&&o+h.s<len)tt.clips.push({step:at+o+h.s,sampleId:sid})}}}
+ if(at+len>S.loopEnd||!S.loop){S.loop=true;S.loopStart=at;S.loopEnd=at+len;$('#loop').classList.add('on')}
+ touched();if(PADP)padLeave();closeSheet();openPage('studio');renderArr();toast(`“${d.name}” placed at bar ${at/BAR()+1} (${L.length} layer${L.length>1?'s':''})`)}
+
 /* ---------- melody & rhythm library (user-level, any project) ---------- */
 let LIBAT=null;const insAt=()=>{const a=LIBAT;LIBAT=null;return a!=null?a:S.loop&&S.loopEnd>S.loopStart?S.loopStart:Math.floor(S.pos/BAR())*BAR()};
-const LIBM={mel:[],rhy:[],loaded:false,proj:LS.get('sb.libproj',false)};
-async function loadLibM(){if(!db.on())return;try{const [m,r]=await Promise.all([db.q('melodies?select=*&order=updated_at.desc&limit=500'),db.q('rhythms?select=*&order=updated_at.desc&limit=500')]);LIBM.mel=m||[];LIBM.rhy=r||[];LIBM.loaded=true}catch(e){console.warn(e)}}
+const LIBM={mel:[],rhy:[],sec:[],loaded:false,proj:LS.get('sb.libproj',false)};
+async function loadLibM(){if(!db.on())return;try{const [m,r,sx]=await Promise.all([db.q('melodies?select=*&order=updated_at.desc&limit=500'),db.q('rhythms?select=*&order=updated_at.desc&limit=500'),db.q('sections?select=*&order=updated_at.desc&limit=500').catch(()=>[])]);LIBM.mel=m||[];LIBM.rhy=r||[];LIBM.sec=sx||[];LIBM.loaded=true}catch(e){console.warn(e)}}
 const melSnap=(t,sc)=>JSON.stringify({s:t.sampleId,l:sc.len,n:sc.notes.map(n=>[n.step,n.len,n.note])});
 const melData=()=>{const t=padTrack('mel'),sc=padSec();return {name:t.libName||'Melody',sample_id:t.sampleId,len:sc.len,notes:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,key:keyTxtFor(sc),bpm:S.bpm,prompt:sc.gen?.prompt||null}};
 function nameSheet(kind,asNew){const t=padTrack(kind),isM=kind==='mel',def=t.libName||(isM?(padSec().gen?.title||lib.get(t.sampleId)?.name+' melody'):'Rhythm '+(LIBM.rhy.length+1));
@@ -1688,17 +1779,20 @@ function insertMelody(r,btn){if(!r.notes?.length)return toast('That melody is em
  const put=tt=>{const len=Math.min(r.len,total()-at);tt.sections=tt.sections.filter(q=>!(q.step<at+len&&q.step+q.len>at));const c={step:at,len,notes:r.notes.filter(n=>n.s<len).map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v??.9}))};if(r.chords)c.chords=JSON.parse(JSON.stringify(r.chords));tt.sections.push(c);touched();if(PADP)padLeave();closeSheet();openPage('studio');S.sel=tt.id;S.selSet=new Set([c]);renderArr();renderInsp();updSelbar();toast(`“${r.name}” placed on ${tt.name} at bar ${at/BAR()+1} — ⧉ to repeat it`)};
  showCtx(Math.max(8,rr.right-240),Math.max(60,rr.top-260),[{html:`<label>Add “${esc(r.name)}” at bar ${at/BAR()+1}</label>`},{label:`＋ New track with ${s?.name||'its sound'}`,fn:()=>put(newTrack({name:(r.name||s?.name||'Melody').slice(0,18),mode:'keys',sampleId:r.sample_id&&lib.get(r.sample_id)?r.sample_id:'b:bell',color:'#a78bfa'}))},
   ...visT().filter(x=>x.mode==='keys').map(x=>({label:`${x.name} (keeps ${lib.get(x.sampleId)?.name||'its sound'})`,fn:()=>put(x)}))])}
-async function openLibM(kind){kind=kind||'mel';if(!db.on())return openAuth('Sign in to use your library');const draw=()=>{const L=LIBM[kind].filter(r=>!LIBM.proj||r.project_id===S.projectId),isM=kind==='mel';
-  $('#lmBody').innerHTML=L.length?L.map(r=>{const meta=isM?`${lib.get(r.sample_id)?.name||'sound missing'} · ${(r.len||32)/BAR()} bar${r.len/BAR()>1?'s':''}${r.key&&r.key!=='unknown'?' · '+esc(r.key):''} · ${r.notes?.length||0} notes`:`${(r.pads||[]).filter(Boolean).length} pads · ${(r.len||64)/BAR()} bars · ${r.hits?.length||0} hits`;
-   return `<div class="lmi" data-id="${r.id}"><button class="lmo" data-lo><b>${esc(r.name)}</b><small>${meta}</small></button><button class="mini" data-ladd>＋ Song</button><button class="ib" data-lmore aria-label="More">⋯</button></div>`}).join(''):`<p class="hint" style="padding:16px 4px">No ${isM?'melodies':'rhythms'} saved${LIBM.proj?' in this project':''} yet. Make one in the ${isM?'Melody':'Rhythm'} tab and tap Save.</p>`;
+async function openLibM(kind,pick){kind=kind||'mel';if(!db.on())return openAuth('Sign in to use your library');const draw=()=>{const L=LIBM[kind].filter(r=>!LIBM.proj||r.project_id===S.projectId),isM=kind==='mel',isS=kind==='sec',curOK=pick&&(kind==='mel'?padSec().notes.length:padTrack('rhy').clips.length);
+  $('#lmBody').innerHTML=L.length?L.map(r=>{const meta=isS?`${(r.layers||[]).length} layer${(r.layers||[]).length===1?'':'s'} · ${(r.len||64)/BAR()} bars`:isM?`${lib.get(r.sample_id)?.name||'sound missing'} · ${(r.len||32)/BAR()} bar${r.len/BAR()>1?'s':''}${r.key&&r.key!=='unknown'?' · '+esc(r.key):''} · ${r.notes?.length||0} notes`:`${(r.pads||[]).filter(Boolean).length} pads · ${(r.len||64)/BAR()} bars · ${r.hits?.length||0} hits`;
+   return pick?`<div class="lmi" data-id="${r.id}"><button class="lmo" data-lpick><b>${esc(r.name)}</b><small>${meta}</small></button><button class="mini on" data-lpick>Add</button></div>`:`<div class="lmi" data-id="${r.id}"><button class="lmo" data-lo><b>${esc(r.name)}</b><small>${meta}</small></button><button class="mini" data-ladd>＋ Song</button><button class="ib" data-lmore aria-label="More">⋯</button></div>`}).join(''):`<p class="hint" style="padding:16px 4px">No ${isS?'sections':isM?'melodies':'rhythms'} saved${LIBM.proj?' in this project':''} yet. Make one in the ${isS?'Section':isM?'Melody':'Rhythm'} tab and tap Save.</p>`;
+  if(curOK)$('#lmBody').insertAdjacentHTML('afterbegin',`<div class="lmi"><button class="lmo" data-lcur><b>Current ${kind==='mel'?'Melody':'Rhythm'} tab</b><small>${esc((kind==='mel'?padTrack('mel').libName:padTrack('rhy').libName)||'unsaved')} — what you’re working on now</small></button><button class="mini on" data-lcur>Add</button></div>`);
   $$('#lmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));$$('#lmScope button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='proj')===LIBM.proj))};
- sheet('Library','book',`<div class="prm">${PADP==='mel'?'<div class="improw2"><button class="mini" data-lnew style="flex:1;min-height:40px">＋ New melody</button><button class="mini" data-lclr style="flex:1;min-height:40px">Clear notes</button></div>':''}<div class="improw2"><div class="seg" id="lmSeg"><button data-k="mel">🎹 Melodies</button><button data-k="rhy">🥁 Rhythms</button></div><div class="seg" id="lmScope"><button data-s="all">All</button><button data-s="proj">This project</button></div></div><div id="lmBody"><p class="hint">Loading…</p></div></div>`);
+ sheet('Library','book',`<div class="prm">${PADP==='mel'?'<div class="improw2"><button class="mini" data-lnew style="flex:1;min-height:40px">＋ New melody</button><button class="mini" data-lclr style="flex:1;min-height:40px">Clear notes</button></div>':''}<div class="improw2">${pick?`<b style="flex:1">Add a ${kind==='mel'?'melody':'rhythm'} layer</b>`:'<div class="seg" id="lmSeg"><button data-k="mel">🎹 Melodies</button><button data-k="rhy">🥁 Rhythms</button><button data-k="sec">🧩 Sections</button></div>'}<div class="seg" id="lmScope"><button data-s="all">All</button><button data-s="proj">This project</button></div></div><div id="lmBody"><p class="hint">Loading…</p></div></div>`);
  $('#genCard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();if(b.dataset.k){kind=b.dataset.k;return draw()}if(b.dataset.s){LIBM.proj=b.dataset.s==='proj';LS.set('sb.libproj',LIBM.proj);return draw()}
   if(b.dataset.lnew!=null){closeSheet();return melNew()}if(b.dataset.lclr!=null){const sc=padSec();closeSheet();if(!sc.notes.length)return;sc.notes=[];S.selSet=new Set();touched();renderInsp();return toast('Notes cleared — undo brings them back')}
+  if(b.dataset.lcur!=null){closeSheet();const t=padTrack(kind);return pick(kind==='mel'?{...melData(),name:t.libName||'Melody',id:t.libId||null}:{...rhyData(rhyNorm(t)),name:t.libName||'Rhythm',id:t.libId||null})}
   const it=b.closest('.lmi'),r=it&&LIBM[kind].find(x=>x.id===it.dataset.id);if(!r)return;
-  if(b.dataset.lo!=null){closeSheet();return kind==='mel'?loadMelRec(r):loadRhyRec(r)}
-  if(b.dataset.ladd!=null){if(kind==='mel')return insertMelody(r,b);closeSheet();return insertRhythm({name:r.name,pads:r.pads,hits:r.hits||[],len:r.len||64})}
-  if(b.dataset.lmore!=null){const rr=b.getBoundingClientRect(),tbl=kind==='mel'?'melodies':'rhythms';showCtx(rr.right-200,rr.bottom+4,[{label:'Rename…',fn:async()=>{const n=(prompt('Name',r.name)||'').trim();if(!n)return;try{await db.q(`${tbl}?id=eq.${r.id}`,{method:'PATCH',body:JSON.stringify({name:n,updated_at:new Date().toISOString()})});r.name=n;for(const k of ['mel','rhy']){const t=padTrack(k);if(t.libId===r.id)t.libName=n}draw()}catch(err){toast('Rename failed')}}},
+  if(b.dataset.lpick!=null){closeSheet();return pick(r)}
+  if(b.dataset.lo!=null){closeSheet();return kind==='sec'?loadSecRec(r):kind==='mel'?loadMelRec(r):loadRhyRec(r)}
+  if(b.dataset.ladd!=null){if(kind==='sec'){closeSheet();return insertSection({name:r.name,len:r.len||64,layers:r.layers||[]})}if(kind==='mel')return insertMelody(r,b);closeSheet();return insertRhythm({name:r.name,pads:r.pads,hits:r.hits||[],len:r.len||64})}
+  if(b.dataset.lmore!=null){const rr=b.getBoundingClientRect(),tbl=kind==='mel'?'melodies':kind==='sec'?'sections':'rhythms';showCtx(rr.right-200,rr.bottom+4,[{label:'Rename…',fn:async()=>{const n=(prompt('Name',r.name)||'').trim();if(!n)return;try{await db.q(`${tbl}?id=eq.${r.id}`,{method:'PATCH',body:JSON.stringify({name:n,updated_at:new Date().toISOString()})});r.name=n;for(const k of ['mel','rhy']){const t=padTrack(k);if(t.libId===r.id)t.libName=n}if(S.sec?.libId===r.id)S.sec.name=n;draw()}catch(err){toast('Rename failed')}}},
    {label:'Delete',danger:1,fn:async()=>{if(!confirm(`Delete “${r.name}”?`))return;try{await db.q(`${tbl}?id=eq.${r.id}`,{method:'DELETE'});LIBM[kind]=LIBM[kind].filter(x=>x!==r);for(const k of ['mel','rhy']){const t=padTrack(k);if(t.libId===r.id){t.libId=null}}draw();toast('Deleted')}catch(err){toast('Delete failed')}}}])}};
  draw();if(!LIBM.loaded){await loadLibM()}else loadLibM().then(draw);draw()}
 /* new project: choose where to start */
@@ -1788,7 +1882,7 @@ function transcribe(all,srIn,t0,songT0,len,sd,o){const dsN=Math.max(1,Math.round
 
 /* ---------- redesign: actions, menus, tabs, undo ---------- */
 function revBuf(s){if(s._rev)return s._rev;const b=s.buffer,r=new AudioBuffer({length:b.length,numberOfChannels:b.numberOfChannels,sampleRate:b.sampleRate});for(let ch=0;ch<b.numberOfChannels;ch++){const a=b.getChannelData(ch),d=r.getChannelData(ch);for(let i=0,n=a.length;i<n;i++)d[i]=a[n-1-i]}return s._rev=r}
-function renderTitle(){$('#ttlName').textContent=PADP==='mel'?'Melody':PADP==='rhy'?'Rhythm':(S.name||'Untitled');$('#ttlSub').textContent=`${S.bpm} BPM · ${S.tsig}`}
+function renderTitle(){$('#ttlName').textContent=PADP==='mel'?'Melody':PADP==='rhy'?'Rhythm':PADP==='sec'?'Section':(S.name||'Untitled');$('#ttlSub').textContent=`${S.bpm} BPM · ${S.tsig}`}
 const CLOUD='<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.2 4.5 4.5 0 0 0 7 18z"/>';
 function setCloud(st,txt){const el=$('#cst');el.className='ib '+st;el.title=txt;el.setAttribute('aria-label','Cloud: '+txt);
  el.innerHTML=CLOUD+(st==='ok'?'<path d="M9.5 13.5l2 2 3.5-3.5"/>':st==='err'?'<path d="M12 10v3M12 15.5v.1"/>':st==='busy'||st==='dirty'?'<path d="M9 14h.1M12 14h.1M15 14h.1"/>':'<path d="M12 11v5M10 14l2 2 2-2"/>')+'</svg>'}
@@ -1895,12 +1989,12 @@ function longPress(el,x,y){const row=el.closest('.row');
 function addTrackMenu(x,y){showCtx(x,y,[{label:'Audio — drop samples on the grid',fn:()=>addT('audio')},{label:'Keys — play a sample across pitch',fn:()=>addT('keys')},{label:'Vocal — record takes',fn:()=>addT('vocal')}])}
 function addT(mode){const n=newTrack(mode==='vocal'?{mode,name:'Vocal '+(S.tracks.filter(x=>x.mode==='vocal').length+1),expand:true}:mode==='keys'?{mode,name:'Keys',sampleId:'b:bell'}:{mode,name:'Audio',sampleId:'b:clap'});S.sel=n.id;clearSel();S.editSec=null;touched();renderInsp();$('#arr').scrollTop=1e6}
 // ----- undo / redo -----
-let hist=[],hix=-1,restoring=false;const snapState=()=>JSON.stringify({tsig:S.tsig,swing:S.swing,key:S.key,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,name:S.name,tracks:S.tracks});
+let hist=[],hix=-1,restoring=false;const snapState=()=>JSON.stringify({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,name:S.name,tracks:S.tracks});
 function pushHist(){if(restoring)return;const sn=snapState();if(sn===hist[hix])return;hist=hist.slice(0,hix+1);hist.push(sn);if(hist.length>80)hist.shift();hix=hist.length-1;paintUndo()}
 function resetHist(){hist=[snapState()];hix=0;paintUndo()}
 const paintUndo=()=>{$('#undoBtn').disabled=hix<=0;$('#redoBtn').disabled=hix>=hist.length-1};
 function restoreHist(i){if(i<0||i>=hist.length)return;hix=i;const d=JSON.parse(hist[i]),secAt=S.editSec?.step,selT=S.sel;restoring=true;stop();for(const id of [...chains.keys()])dropChain(id);
- Object.assign(S,{tsig:d.tsig||'4/4',swing:d.swing||0,key:d.key||'auto',bpm:d.bpm,bars:d.bars,loop:d.loop,loopStart:d.loopStart,loopEnd:d.loopEnd,name:d.name});S.tracks=d.tracks;clearSel();const t=S.tracks.find(x=>x.id===selT);S.sel=t?.id||S.tracks[0]?.id||null;S.editSec=t?.sections.find(x=>x.step===secAt)||null;
+ Object.assign(S,{sec:d.sec||null,tsig:d.tsig||'4/4',swing:d.swing||0,key:d.key||'auto',bpm:d.bpm,bars:d.bars,loop:d.loop,loopStart:d.loopStart,loopEnd:d.loopEnd,name:d.name});S.tracks=d.tracks;clearSel();const t=S.tracks.find(x=>x.id===selT);S.sel=t?.id||S.tracks[0]?.id||null;S.editSec=t?.sections.find(x=>x.step===secAt)||null;
  renderAll();save();restoring=false;paintUndo()}
 $('#undoBtn').onclick=()=>restoreHist(hix-1);$('#redoBtn').onclick=()=>restoreHist(hix+1);
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea')){e.preventDefault();e.shiftKey?restoreHist(hix+1):restoreHist(hix-1)}});
@@ -1913,17 +2007,19 @@ $('#clickBtn').onclick=()=>{S.click=!S.click;$('#clickBtn').classList.toggle('on
 $('#songBtn').onclick=()=>$('#songOv').classList.add('show');
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)openPage('studio')});
 
-function setTab(k){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k))}
+let LASTTAB='studio';function setTab(k){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k))}
 function renderMix(){$('#mixBody').innerHTML=visT().map(t=>`<div class="strip" data-t="${t.id}"><b><i style="background:${t.color}"></i>${esc(t.name)}</b><div class="krow">${knob(t,'vol')}${knob(t,'pan')}</div><div class="krow">${knob(t,'low')}${knob(t,'mid')}${knob(t,'high')}</div><div class="ms"><button class="m ${t.mute?'on':''}" data-a="m">Mute</button><button class="s ${t.solo?'on':''}" data-a="s">Solo</button></div><button data-a="fx">Effects${t.fx.length?' · '+t.fx.length:''}</button></div>`).join('')||'<p class="hint">No tracks yet.</p>'}
 $('#mixBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=S.tracks.find(x=>x.id===a.closest('.strip').dataset.t);if(a.dataset.a==='m')t.mute=!t.mute;if(a.dataset.a==='s')t.solo=!t.solo;if(a.dataset.a==='fx'){openPage('studio');return openFx(t)}syncChains();touched();renderMix()});
-function closePages(){if(PADP){$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show')}$('#lib').classList.remove('open');$('#mixOv').classList.remove('show');$('#songOv').classList.remove('show')}
-function openPage(k){if(PADP&&k!=='melody'&&k!=='rhythm')padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(k==='melody'||k==='rhythm'){padEnter(k==='melody'?'mel':'rhy');setTab(k);return}if(k==='sounds')$('#lib').classList.add('open');if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
+function closePages(){if(PADP){$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show')}$('#lib').classList.remove('open');$('#mixOv').classList.remove('show');$('#songOv').classList.remove('show')}
+function openPage(k){if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','section','studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds')$('#lib').classList.add('open');if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pgx]'))openPage(LASTTAB||'studio')});
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)openPage(b.dataset.tab)};
 $('#songBtn').onclick=()=>openPage('project');
 const navH=()=>document.documentElement.style.setProperty('--navH',$('#tabs').offsetHeight+'px');navH();addEventListener('resize',navH);
 function paintProject(){$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;$('#pTs').value=S.tsig;$('#pSw').value=S.swing;$('#pSwV').textContent=Math.round(S.swing)+'%';$('#pCin').value=String(S.countBars);$('#snap').value=String(S.snap);$('#pname').value=S.name;$('#bars').value=S.bars;
  const det=projectKey(),opts=[['auto','Auto'+(det?' ('+KEYN(det)+')':'')]];for(const q of ['min','maj'])for(let pc=0;pc<12;pc++)opts.push([pc+q,NOTE[pc]+(q==='maj'?' major':' minor')]);$('#pKey').innerHTML=opts.map(([v,n])=>`<option value="${v}" ${v===S.key?'selected':''}>${n}</option>`).join('');$('#pgCloud').textContent=$('#cst').title}
 const setBpm=v=>{S.bpm=clamp(Math.round(v)||120,40,240);$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;for(const t of S.tracks)if(t.fx.some(f=>f.type==='delay'))dropChain(t.id);renderArr();save()};
+$('#projM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('project')};$('#mixM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('mixer')};
 $('#pListen').onclick=()=>openListen();$('#listenM').onclick=()=>{$('#moreMenu').classList.remove('show');openListen()};
 $('#bpmDn').onclick=()=>setBpm(S.bpm-1);$('#bpmUp').onclick=()=>setBpm(S.bpm+1);$('#bpmSl').oninput=e=>{$('#bpm').value=e.target.value};$('#bpmSl').onchange=e=>setBpm(+e.target.value);
 $('#pTs').onchange=e=>{S.tsig=e.target.value;S.loopStart=0;S.loopEnd=total();renderAll();save();toast(S.tsig==='4/4'?'4/4':'Bars are now '+(S.tsig==='3/4'?'3 beats':'two dotted-quarter beats (6/8)')+' long')};
