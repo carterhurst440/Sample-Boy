@@ -37,7 +37,7 @@ aside#lib{width:290px;flex:none;background:var(--panel);border-right:1px solid v
 .chips{display:flex;gap:4px;flex-wrap:wrap}.chips button{min-height:26px;padding:2px 8px;font-size:12px;border-radius:99px;color:var(--mute)}
 .lt{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.lt input{flex:1;width:0}
 #libList{overflow:auto;flex:1;padding:4px}
-.li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 6px;border-radius:8px;cursor:grab}
+.li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 6px;border-radius:8px;cursor:grab}
 .li:hover{background:var(--p2)}.li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .li small{color:var(--mute);font-size:12px}.li button{min-height:30px;padding:2px 8px;font-size:12px}
 .src{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;background:#30343a;margin-right:4px}
@@ -284,6 +284,7 @@ aside#lib.open{display:flex}aside#lib:not(.open){visibility:visible}
 
 #songOv #pname{width:100%}#songOv #bpm{width:170px}.mseg button{padding:2px 9px;font-size:12px;min-height:30px}
 @media(max-width:760px){.ihead [data-a=lay]{display:none}.ihead{gap:4px}.ihead b{font-size:17px}.ihead .sub{font-size:14px;min-width:0}}
+.ldb{border-color:var(--lime);color:var(--lime);min-width:64px}
 </style></head><body>
 
 <header id="tp">
@@ -627,7 +628,7 @@ function renderArr(){renderTitle();const tl=$('#tl');tl.style.setProperty('--lw'
  $('#rows').innerHTML=`<div class="stick"><div class="row loopr"><div class="th">Loop <button data-a="loopAll">Whole song</button></div><div class="lane" id="ll"><div id="loopreg" class="${loopOn()?'':'off'}" style="left:${P(S.loopStart)};width:${P(Math.max(1,S.loopEnd-S.loopStart))}"><i class="lh l"></i><b>${lw>70?(S.loopEnd-S.loopStart<=BAR()&&S.loopStart%BAR()===0?`Loop ${S.loopStart/BAR()+1}`:`Loop ${bf(S.loopStart/BAR()+1)} – ${bf(S.loopEnd/BAR())}`):''}</b><i class="lh r"></i></div></div></div><div class="row ruler"><div class="th">${S.tracks.length} track${S.tracks.length===1?'':'s'}</div><div class="lane" id="rl">${marks}</div></div></div>${rows}<div class="row addrow"><div class="th"><button class="addt" data-a="addMenu">＋ Track</button></div><div class="lane"></div></div>`;
  hw=$('.th')?.offsetWidth||hw}
 function renderLib(){const q=$('#lq').value.trim().toLowerCase();const list=[...lib.values()].filter(s=>s.kind!=='take'&&(!q||s.name.toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
- $('#libList').innerHTML=list.map(s=>`<div class="li" draggable="true" data-s="${esc(s.id)}"><button data-a="pv" aria-label="Preview">▶</button><div><b>${esc(s.name)}</b><small><span class="src ${s.source}">${{built:'built-in',db:'cloud',gen:'11labs',local:'local'}[s.source]}</span>${s.tonal?'root '+nn(s.root):'one-shot'}</small></div><button data-a="ld" title="Load on the selected track">Load</button><button data-a="nt" title="New track with this sound">+Trk</button></div>`).join('')||'<p class="hint" style="padding:10px">No sounds match.</p>'}
+ $('#libList').innerHTML=list.map(s=>`<div class="li" draggable="true" data-s="${esc(s.id)}"><button data-a="pv" aria-label="Preview">▶</button><div><b>${esc(s.name)}</b><small><span class="src ${s.source}">${{built:'built-in',db:'cloud',gen:'11labs',local:'local'}[s.source]}</span>${s.tonal?'root '+nn(s.root):'one-shot'}</small></div><button data-a="ld" class="ldb" title="Choose a track for this sound">Load</button></div>`).join('')||'<p class="hint" style="padding:10px">No sounds match.</p>'}
 const IC={draw:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',chords:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M6.5 5v5h3V5M14.5 5v5h3V5"/>',hum:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
  remix:'<path d="M3 7h3c4 0 5 10 9 10h6"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3c1.5 0 2.5-1.3 3.4-3"/><path d="M14.6 10c.9-1.7 1.9-3 3.4-3h3"/><path d="M18 4l3 3-3 3"/>',trim:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5L20 20M8.5 15.5L20 4"/>',
  split:'<rect x="3" y="6" width="7" height="12" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/><path d="M12 3v18"/>',fade:'<path d="M3 19L9 6h6l6 13"/>',pitch:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -858,7 +859,11 @@ function onMidi(e){const [st,d1,d2]=e.data,c=st&0xf0;if(c===0x90&&d2>0)noteOn(d1
 /* ---------- library + generation ---------- */
 $('#libList').addEventListener('click',e=>{const a=e.target.closest('[data-a]');const li=e.target.closest('.li');if(!a||!li)return;const s=lib.get(li.dataset.s);
  if(a.dataset.a==='pv')return preview(s);loadSample(s);
- let t=a.dataset.a==='ld'?cur():null;if(!t)t=newTrack({name:s.name.slice(0,18),mode:s.tonal&&s.source==='built'?'keys':'audio'});t.sampleId=s.id;S.sel=t.id;renderArr();renderInsp();save();$('#lib').classList.remove('open');toast(`“${s.name}” → ${t.name}`)});
+ const r=a.getBoundingClientRect(),put=t=>{const was=lib.get(t.sampleId);t.sampleId=s.id;if(t.mode==='keys'&&s.buffer&&!s.tonal){const rt=detectRoot(s.buffer);if(rt!=null)setRoot(s,rt)}S.sel=t.id;S.editClip=null;openPage('studio');touched();renderInsp();toast(`“${s.name}” loaded on ${t.name}${was&&was!==s?' (was '+was.name+')':''}`)};
+ const tracks=S.tracks.filter(t=>t.mode!=='vocal');
+ showCtx(r.right-120,Math.max(60,r.top-Math.min(380,(tracks.length+3)*44)),[{html:`<label style="padding:8px 12px 4px">Load “${esc(s.name)}” into…</label>`},
+  ...tracks.map(t=>({label:`${t.name} · ${t.mode==='keys'?'MIDI':'Sample'}${t.sampleId===s.id?' ✓':''}`,fn:()=>put(t)})),'-',
+  {label:'＋ New Sample track',fn:()=>put(newTrack({name:s.name.slice(0,18),mode:'audio'}))},{label:'＋ New MIDI track',fn:()=>put(newTrack({name:s.name.slice(0,18),mode:'keys'}))}])});
 $('#lq').oninput=renderLib;$('#imp').onclick=()=>$('#file').click();
 async function importFiles(files){ensureCtx();for(const f of files){if(!f.type.startsWith('audio')&&!/\.(wav|mp3|aif|aiff|ogg|flac|m4a)$/i.test(f.name))continue;try{const s=await addSample({name:f.name.replace(/\.[^.]+$/,''),bytes:await f.arrayBuffer(),mime:f.type||'audio/wav',ext:(f.name.split('.').pop()||'wav').toLowerCase()});toast('Added '+s.name)}catch(err){toast('Couldn’t decode '+f.name)}}}
 $('#file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
