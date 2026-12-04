@@ -326,6 +326,7 @@ body.tooling main,body.tooling #split,body.toolfull #insp{display:none!important
 #lsOpts{display:flex;flex-direction:column;gap:8px}#lsDest{display:flex;margin-top:4px}#lsDest button{flex:1}
 .lsbuild{width:100%;height:50px;border-radius:14px;margin-top:8px;background:var(--lime);border-color:var(--lime);color:#141517;font-weight:800;font-size:16px}
 #prs.selmode #pgrid{touch-action:none;cursor:default}.mq{position:absolute;border:1.5px dashed var(--lime);background:#d4f36b1f;border-radius:3px;pointer-events:none;z-index:5}
+.gpw{position:relative}.gpw #gp{width:100%;padding-right:46px}#gpX{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:#34383e;border:0;color:var(--ink);font-size:15px;line-height:1}
 </style></head><body>
 
 <header id="tp">
@@ -349,7 +350,7 @@ body.tooling main,body.tooling #split,body.toolfull #insp{display:none!important
  <aside id="lib">
   <div class="libh"><b>Sounds</b><button class="ib" id="libClose" aria-label="Close">✕</button></div>
   <div class="gen">
-   <textarea id="gp" placeholder="Describe a sound… punchy 808 kick, dusty vinyl snare, warm Rhodes chord in C"></textarea>
+   <div class="gpw"><textarea id="gp" placeholder="Describe a sound… punchy 808 kick, dusty vinyl snare, warm Rhodes chord in C"></textarea><button id="gpX" type="button" aria-label="Clear prompt" hidden>✕</button></div>
    <div class="chips" id="chips"></div>
    <div class="gr"><select id="gd" aria-label="Length"><option value="">Auto length</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option><option value="15">15 s</option><option value="30">30 s</option></select>
     <label><input type="checkbox" id="gl"> Loop</label><button id="gg" class="on">Generate</button></div>
@@ -922,7 +923,8 @@ window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')
 window.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();importFiles([...e.dataTransfer.files])});
 const SFX_FN='https://jfqdjqhqumoqcoivjwbi.supabase.co/functions/v1/sampleboy-sfx';
 const IDEAS=['punchy 808 kick','dusty vinyl snare','warm Rhodes chord in C','vocal chop "hey"','analog brass stab in C'];
-$('#chips').innerHTML=IDEAS.map(i=>`<button>${esc(i)}</button>`).join('');$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON')$('#gp').value=e.target.textContent};
+const gpSync=()=>{$('#gpX').hidden=!$('#gp').value};$('#gp').addEventListener('input',gpSync);$('#gpX').onclick=()=>{$('#gp').value='';gpSync();$('#gp').focus()};
+$('#chips').innerHTML=IDEAS.map(i=>`<button>${esc(i)}</button>`).join('');$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#gp').value=e.target.textContent;gpSync()}};
 $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toast('Describe a sound first');const tok=cfg.xi?null:await auth.fresh();if(!cfg.xi&&!tok)return openAuth('Sign in to generate sounds')
  const body={text,prompt_influence:.3};const d=parseFloat($('#gd').value);if(d)body.duration_seconds=d;if($('#gl').checked){body.loop=true;body.model='v2'}if(cfg.xi)body.model_id=body.loop?'eleven_text_to_sound_v2':'eleven_text_to_sound_v3'
  const b=$('#gg');b.disabled=true;b.textContent='Generating…';ensureCtx();
