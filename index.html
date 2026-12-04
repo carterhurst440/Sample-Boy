@@ -285,6 +285,7 @@ aside#lib.open{display:flex}aside#lib:not(.open){visibility:visible}
 #songOv #pname{width:100%}#songOv #bpm{width:170px}.mseg button{padding:2px 9px;font-size:12px;min-height:30px}
 @media(max-width:760px){.ihead [data-a=lay]{display:none}.ihead{gap:4px}.ihead b{font-size:17px}.ihead .sub{font-size:14px;min-width:0}}
 .ldb{border-color:var(--lime);color:var(--lime);min-width:64px}
+body.tooling main,body.tooling #split{display:none!important}#genOv.top.show{position:relative;inset:auto;grid-row:3;display:block;height:auto;min-height:0;background:transparent;z-index:5;padding:0;overflow:hidden}#genOv.top .card{height:100%;max-height:none;overflow:auto;border-radius:0;box-shadow:none;padding-top:8px;border-bottom:2px solid var(--line)}
 </style></head><body>
 
 <header id="tp">
@@ -940,8 +941,8 @@ function genChordNotes(items,o){const notes=[];let pv=null;
  return notes}
 const STY={block:['Block','<rect x="4" y="3" width="32" height="4" rx="2"/><rect x="4" y="10" width="32" height="4" rx="2"/><rect x="4" y="17" width="32" height="4" rx="2"/>'],strum:['Strum','<rect x="4" y="3" width="30" height="3.5" rx="1.7"/><rect x="8" y="9.5" width="26" height="3.5" rx="1.7"/><rect x="12" y="16" width="22" height="3.5" rx="1.7"/>'],
  arp:['Arpeggio','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="11" width="8" height="3.5" rx="1.7"/><rect x="20" y="6" width="8" height="3.5" rx="1.7"/><rect x="29" y="2" width="8" height="3.5" rx="1.7"/>'],broken:['Broken','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="4" width="8" height="3.5" rx="1.7"/><rect x="20" y="10" width="8" height="3.5" rx="1.7"/><rect x="29" y="4" width="8" height="3.5" rx="1.7"/>']};
-function sheet(title,icon,inner){const ov=$('#genOv');ov.classList.add('top');ov.style.setProperty('--topH',Math.max(260,$('#split').getBoundingClientRect().top)+'px');$('#genCard').innerHTML=`<div class="sh"><button class="ib" data-a="x" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${ico(icon)}${title}</b><button class="ib" data-a="x" aria-label="Close">✕</button></div>${inner}`;$('#genOv').classList.add('show');$('#genCard').scrollTop=0;S.toolOpen=icon;$$('#itools .tool').forEach(b=>b.classList.toggle('on',b.dataset.a===icon||(b.dataset.a==='draw'&&S.draw&&false)))}
-const closeSheet=()=>{$('#genOv').classList.remove('show');S.toolOpen=null;if($('#itools'))renderInsp()};
+let preToolH=null;function sheet(title,icon,inner){const ov=$('#genOv');ov.classList.add('top');if(!document.body.classList.contains('tooling')){const tot=shared();preToolH=ins.classList.contains('min')?null:ins.offsetHeight;setInsH(tot*.46,tot);document.body.classList.add('tooling')}$('#genCard').innerHTML=`<div class="sh"><button class="ib" data-a="x" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${ico(icon)}${title}</b><button class="ib" data-a="x" aria-label="Close">✕</button></div>${inner}`;$('#genOv').classList.add('show');$('#genCard').scrollTop=0;S.toolOpen=icon;$$('#itools .tool').forEach(b=>b.classList.toggle('on',b.dataset.a===icon||(b.dataset.a==='draw'&&S.draw&&false)))}
+const closeSheet=()=>{$('#genOv').classList.remove('show');document.body.classList.remove('tooling');if(preToolH!=null)setInsH(preToolH);preToolH=null;S.toolOpen=null;dispatchEvent(new Event('resize'));if($('#itools'))renderInsp()};
 function openChords(t){const keysT=S.tracks.filter(x=>x.mode==='keys'&&x!==t),guess=keysT.find(x=>/bass|808|sub/i.test(x.name))||keysT[0];if(!CH.bassT||!S.tracks.some(x=>x.id===CH.bassT&&x!==t))CH.bassT=guess?guess.id:'new';
  const open=S.editSec&&t.sections.includes(S.editSec)?S.editSec:null,at=open?open.step:Math.floor(curPos()/BAR())*BAR();
  sheet('Chords','chords',`<input class="prog" id="cProg" value="${esc(open?.gen?.prog||CH.prog)}" placeholder="Am7 Fmaj7 C G" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -964,7 +965,7 @@ function writeChords(t,at){const txt=$('#cProg').value.trim();Object.assign(CH,{
  if(at+len>total()){S.bars=Math.min(64,Math.ceil((at+len)/BAR()));$('#bars').value=S.bars}
  const sc=writeSection(t,at,len,notes);sc.chords=r.items.map(i=>({name:i.c.name,step:i.step,len:i.len}));sc.gen={prog:txt,dpc:CH.dpc,voicing:CH.voicing,style:CH.style,reg:CH.reg};sc.key=detectKey([...notes,{note:r.items[0].c.root,len:notes.reduce((a,n)=>a+n.len,0)*.35},{note:(r.items[0].c.root+r.items[0].c.ints[2]%12)%12,len:notes.reduce((a,n)=>a+n.len,0)*.15}]);
  if(bn.length){let bt=S.tracks.find(x=>x.id===CH.bassT&&x!==t);if(!bt){bt=newTrack({name:'808',mode:'keys',sampleId:'b:808'});CH.bassT=bt.id;LS.set('sb.chords2',CH)}const bs=writeSection(bt,at,len,bn);bs.chords=sc.chords;bs.key=sc.key}
- S.loop=true;$('#loop').classList.add('on');S.loopStart=at;S.loopEnd=at+len;S.pos=at;S.sel=t.id;S.editSec=sc;S.selSet=new Set();closeSheet();touched();renderInsp();updSelbar();toast(`Inserted ${r.items.length} chord${r.items.length>1?'s':''}${bn.length?' + bassline':''} — press ▶`)}
+ S.loop=true;$('#loop').classList.add('on');S.loopStart=at;S.loopEnd=at+len;S.pos=at;S.sel=t.id;S.editSec=sc;S.selSet=new Set();touched();renderInsp();updSelbar();toast(`Inserted ${r.items.length} chord${r.items.length>1?'s':''}${bn.length?' + bassline':''} — press ▶ · ✕ to close`)}
 
 /* ---------- remix ---------- */
 let rmx=null;
@@ -1045,7 +1046,7 @@ function transcribe(all,srIn,t0,songT0,len,sd,o){const dsN=Math.max(1,Math.round
  for(let i=notes.length-2;i>=1;i--){const a=notes[i-1],b=notes[i],c=notes[i+1];if(b.len<=Q&&Q===1&&a.step+a.len===b.step){a.len+=b.len;notes.splice(i,1);if(c&&a.note===c.note&&a.step+a.len===c.step){a.len+=c.len;notes.splice(i,1)}}}
  return notes}
 
-$('#genOv').addEventListener('click',e=>{if(e.target.id==='genOv')$('#genOv').classList.remove('show')});
+
 
 /* ---------- redesign: actions, menus, tabs, undo ---------- */
 function revBuf(s){if(s._rev)return s._rev;const b=s.buffer,r=new AudioBuffer({length:b.length,numberOfChannels:b.numberOfChannels,sampleRate:b.sampleRate});for(let ch=0;ch<b.numberOfChannels;ch++){const a=b.getChannelData(ch),d=r.getChannelData(ch);for(let i=0,n=a.length;i<n;i++)d[i]=a[n-1-i]}return s._rev=r}
@@ -1085,7 +1086,7 @@ function splitClip(t,c){const L=clipLen(t,c),p=curPos();let s=p>c.step&&p<c.step
 function splitSection(t,sc){const p=curPos();let s=p>sc.step&&p<sc.step+sc.len?Math.round((p-sc.step)/S.snap)*S.snap:Math.round(sc.len/2/BAR())*BAR()||Math.round(sc.len/2);if(s<=0||s>=sc.len)return toast('Section too short to split');
  const b={step:sc.step+s,len:sc.len-s,notes:sc.notes.filter(n=>n.step>=s).map(n=>({...n,step:n.step-s}))};sc.notes=sc.notes.filter(n=>n.step<s).map(n=>({...n,len:Math.min(n.len,s-n.step)}));sc.len=s;delete sc.chords;delete sc.gen;t.sections.push(b);touched();renderInsp();toast('Split')}
 $('#itools').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=cur();if(!t)return;const k=a.dataset.a,c=S.editClip&&t.clips.includes(S.editClip)?S.editClip:null,r=a.getBoundingClientRect();
- if(k==='draw'){S.draw=!S.draw;toast(S.draw?'Draw on — tap the grid to add notes':'Draw off — taps on the grid just select');return renderInsp()}
+ if(k==='draw'){if(S.toolOpen){if(hum)stopHum();closeSheet();S.draw=true;return renderInsp()}S.draw=!S.draw;toast(S.draw?'Draw on — tap the grid to add notes':'Draw off — taps on the grid just select');return renderInsp()}
  if(k==='chords')return openChords(t);if(k==='hum')return hum?stopHum():openHum(t);if(k==='remix')return openRemix(t);
  if(k==='vrec')return vox?stopVox():startVox(t);if(k==='takes'){t.expand=!t.expand;touched();return renderInsp()}if(k==='cin'){S.countBars=S.countBars?0:1;save();paintProject();return renderInsp()}
  if(t.mode==='vocal'&&k==='vol'){S.vTab=S.vTab==='env'?'takes':'env';return renderInsp()}
