@@ -245,8 +245,8 @@ aside#lib:not(.open){visibility:hidden;transition:transform .22s,visibility 0s .
 .checks{display:grid;gap:8px}.checks div{display:flex;gap:10px;align-items:center;font-size:14px}.checks i{width:18px;height:18px;border-radius:50%;background:#a4cf2f;display:grid;place-items:center;color:#111;font-style:normal;font-size:11px;font-weight:900;flex:none}
 #rmxPrev{width:100%;height:110px;background:#111318;border-radius:12px;display:block}
 .ctx[hidden],.menu:not(.show){display:none!important}
-.ctx{position:fixed;z-index:80;background:#1f232c;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 40px #000c;display:grid;min-width:200px}
-.ctx button{background:transparent;border:0;text-align:left;padding:10px 12px;font-size:15px;border-radius:9px}.ctx button:hover{background:#2a2f3a}.ctx button.danger{color:#ff6b6b}.ctx hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.ctx{position:fixed;z-index:80;background:#1f232c;border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 14px 40px #000c;display:grid;min-width:200px;max-width:260px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.ctx button{background:transparent;border:0;text-align:left;padding:8px 12px;min-height:36px;font-size:14px;border-radius:9px}.ctx button:hover{background:#2a2f3a}.ctx button.danger{color:#ff6b6b}.ctx hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .ctx label{display:grid;gap:4px;padding:6px 12px;color:var(--mute);font-size:12px}.ctx select{width:100%}
 .inst{display:grid;gap:10px;padding:6px 14px 10px;overflow:auto}.iwave{position:relative;height:92px;border-radius:12px;background:#111318;border:1px solid var(--line)}
 .iwave svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.iplay{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;min-height:0;padding:0}
@@ -340,7 +340,7 @@ body.tooling main,body.tooling #split,body.toolfull #insp{display:none!important
 .row.muted .lane{opacity:.38}.row.muted .th .tl>b,.row.muted .th .tl>small{opacity:.55}
 .libcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 12px 4px;flex:none}.libcats button{flex:none;border-radius:999px;padding:5px 11px;font-size:13px;min-height:30px}.libcats button small{color:var(--mute);margin-left:3px}.libcats button.on{background:#2a3312;border-color:var(--lime);color:var(--lime)}.libcats button.on small{color:var(--lime)}
 .lcat{margin:14px 12px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.nudge4{display:inline-flex;gap:3px;margin-right:4px}.nudge4 button{width:30px;height:28px;min-height:28px;padding:0;font-size:11px;border-radius:7px}
+.nudge4{display:inline-flex;gap:3px;margin-right:4px}.nudge4[hidden],#dnBtn[hidden]{display:none!important}.nudge4 button{width:30px;height:28px;min-height:28px;padding:0;font-size:11px;border-radius:7px}
 </style></head><body>
 
 <header id="tp">
@@ -1273,13 +1273,18 @@ function showCtx(x,y,items){const m=$('#ctx');m.innerHTML=items.map((it,i)=>it==
 const hideCtx=()=>{const m=$('#ctx');m.hidden=true;m.innerHTML=''};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))hideCtx()},true);
 // ----- track menu (⋯ in the editor header, or long-press a track name) -----
+function regionMenu(t,sc,x,y){const close=()=>{S.editSec=null;clearSel();renderArr();renderInsp();updSelbar()};
+ showCtx(x,y,[{html:`<label>Region · ${barsTxt(sc.step,sc.len)}</label>`},
+  {label:'Duplicate after',fn:()=>{const c=JSON.parse(JSON.stringify(sc));c.step=sc.step+sc.len;if(c.step+c.len>total())S.bars=Math.min(64,Math.ceil((c.step+c.len)/BAR()));t.sections.push(c);S.editSec=c;S.selSet=new Set();touched();renderInsp();toast('Region duplicated')}},
+  {label:'One bar longer',fn:()=>{sc.len=clamp(sc.len+BAR(),4,total()-sc.step);touched();renderInsp()}},{label:'One bar shorter',fn:()=>{sc.len=clamp(sc.len-BAR(),4,total()-sc.step);touched();renderInsp()}},
+  {label:'Select all notes',fn:()=>{S.selSet=new Set(sc.notes);paintNotes();updSelbar()}},{label:'Split at playhead',fn:()=>splitSection(t,sc)},'-',
+  {label:'Track options…',fn:()=>setTimeout(()=>trackMenu(t,x,y),0)},{label:'Delete region',danger:1,fn:()=>{t.sections=t.sections.filter(o=>o!==sc);close();touched();toast('Region deleted')}}])}
 function trackMenu(t,x,y){const smp=lib.get(t.sampleId),sc=t.mode==='keys'&&S.editSec&&t.sections.includes(S.editSec)?S.editSec:null;
  const opts=[...lib.values()].filter(s=>s.kind!=='take').sort((a,b)=>b.t-a.t).map(s=>`<option value="${esc(s.id)}" ${s.id===t.sampleId?'selected':''}>${esc(s.name)}</option>`).join('');
  const items=[];
  if(t.mode!=='vocal')items.push({html:`<label>Sample<select id="tmSmp"><option value="">— none —</option>${opts}</select></label>`},{label:'▶ Preview sample',keep:1,fn:()=>smp&&preview(smp)},
   {label:t.mode==='keys'?'Switch to Sample (drop clips)':'Switch to MIDI (play across pitch)',fn:()=>{t.mode=t.mode==='keys'?'audio':'keys';clearSel();S.editSec=null;touched();renderInsp();updSelbar()}});
  if(t.mode==='keys')items.push({label:'Detect root note',fn:()=>{if(!smp?.buffer)return;const r=detectRoot(smp.buffer);if(r==null)return toast('No clear pitch found');setRoot(smp,r);toast('Root: '+nn(r))}});
- if(sc)items.push('-',{label:'Section: one bar longer',fn:()=>{sc.len=clamp(sc.len+BAR(),4,total()-sc.step);touched();renderInsp()}},{label:'Section: one bar shorter',fn:()=>{sc.len=clamp(sc.len-BAR(),4,total()-sc.step);touched();renderInsp()}},{label:'Close section',fn:()=>{S.editSec=null;clearSel();renderArr();renderInsp();updSelbar()}});
  const ti=S.tracks.indexOf(t),mv=d=>{const j=ti+d;if(j<0||j>=S.tracks.length)return;S.tracks.splice(ti,1);S.tracks.splice(j,0,t);touched()};
  items.push('-',{label:'Effects & EQ…',fn:()=>openFx(t)},...(ti>0?[{label:'Move up',fn:()=>mv(-1)}]:[]),...(ti<S.tracks.length-1?[{label:'Move down',fn:()=>mv(1)}]:[]),{label:t.mute?'Unmute':'Mute',fn:()=>{t.mute=!t.mute;syncChains();touched()}},{label:t.solo?'Unsolo':'Solo',fn:()=>{t.solo=!t.solo;syncChains();touched()}},
   {label:'Rename…',fn:()=>{const n=(prompt('Track name',t.name)||'').trim();if(n){t.name=n;touched();renderInsp()}}},{label:'Select everything on track',fn:()=>selectTrack(t)},
@@ -1292,7 +1297,7 @@ function noteAct(k){const sc=S.editSec;if(!sc)return;const sel=sc.notes.filter(n
 $('#ibar').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=cur();if(!t)return;const r=a.getBoundingClientRect();
  if(['nl','nr','nu','nd','dn'].includes(a.dataset.a))return noteAct(a.dataset.a);
  if(a.dataset.a==='closeEd'){S.editSec=null;S.editClip=null;clearSel();renderArr();renderInsp();updSelbar();return}
- if(a.dataset.a==='tmenu')return trackMenu(t,r.left+r.width/2-80,r.bottom+4);
+ if(a.dataset.a==='tmenu')return S.editSec&&t.sections.includes(S.editSec)?regionMenu(t,S.editSec,r.left+r.width/2-80,r.bottom+4):trackMenu(t,r.left+r.width/2-80,r.bottom+4);
  if(a.dataset.a==='setmode'){const v=a.dataset.v;if(t.mode===v)return;t.mode=v;clearSel();S.editSec=null;S.editClip=null;const s=lib.get(t.sampleId);if(v==='keys'&&s?.buffer&&!s.tonal){const r=detectRoot(s.buffer);if(r!=null)setRoot(s,r)}touched();renderInsp();updSelbar();return toast(v==='keys'?'MIDI: tap the lane to add a section, or use Chords / Hum — the sample plays across pitch':'Sample: tap the lane to drop the sound as clips (your MIDI sections are kept if you switch back)')}if(a.dataset.a==='lay')return cycleLayout();
  if(a.dataset.a==='dn'&&S.editSec){S.editSec.notes=S.editSec.notes.filter(n=>!S.selSet.has(n));clearSel();touched();renderInsp();updSelbar()}});
 $('#ibody').addEventListener('change',e=>{const t=cur();if(t&&e.target.dataset.a==='root')setRoot(lib.get(t.sampleId),+e.target.value)});
