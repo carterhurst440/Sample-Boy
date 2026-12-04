@@ -622,7 +622,7 @@ function renderInsp(){const t=cur(),ib=$('#ibar'),bd=$('#ibody'),tl=$('#itools')
 function instHTML(t,smp){let roots='';for(let m=108;m>=12;m--)roots+=`<option value="${m}" ${smp&&smp.root===m?'selected':''}>${nn(m)}</option>`;
  return `<div class="inst"><div class="iwave"><svg id="iwSvg"></svg><button class="iplay" data-a="ipv" aria-label="Preview">▶</button></div>
  <div class="iknobs"><label class="field" style="width:96px">Root<select data-a="root" ${smp?'':'disabled'}>${roots}</select></label>${knob(t,'atk')}${knob(t,'rel')}${knob(t,'tune')}<button data-a="gate" class="gate ${t.gate?'on':''}">Gate</button></div>
- <p class="hint" style="font-size:13px">${t.sections.length?'<b>Double-tap a section</b> on the timeline to edit its notes, or':'Tap the lane to add a section, or'} use <b>Chords</b> / <b>Hum</b> below. Drag the green handles to set where the sample starts and ends.</p></div>`}
+ <p class="hint" style="font-size:13px">${t.sections.length?'<b>Tap a section</b> on the timeline to edit its notes, or':'Tap the lane to add a section, or'} use <b>Chords</b> / <b>Hum</b> below. Drag the green handles to set where the sample starts and ends.</p></div>`}
 function drawWaveInto(svg,b,a,z,col){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const N=Math.floor(W/3),pk=peaks(b,N);let p='';
  for(let i=0;i<N;i++){const h=Math.max(.6,pk[i]*(H/2-8)),x=(i+.5)*W/N;p+=`M${x.toFixed(1)} ${(H/2-h).toFixed(1)}V${(H/2+h).toFixed(1)}`}
  const xa=a*W,xz=z*W;svg.innerHTML=`<path d="${p}" stroke="${col}" stroke-width="2" opacity=".35"/><clipPath id="cw"><rect x="${xa}" y="0" width="${Math.max(0,xz-xa)}" height="${H}"/></clipPath><path d="${p}" stroke="${col}" stroke-width="2" clip-path="url(#cw)"/>
@@ -697,7 +697,7 @@ $('#rows').addEventListener('click',e=>{const a=e.target.closest('[data-a]');con
   if(!t)return;if(k==='edit')return openFx(t);if(k==='expand'){t.expand=!t.expand;S.sel=t.id;touched();renderInsp();return}if(k==='mode'){t.mode=t.mode==='keys'?'audio':'keys';clearSel();S.sel=t.id;renderInsp();updSelbar()}if(k==='mute')t.mute=!t.mute;if(k==='solo')t.solo=!t.solo;syncChains();touched();return}
  if(performance.now()-sup<250)return;
  if(e.target.closest('.sx')&&t){const el=e.target.closest('.sec'),sc=t.sections[+el.dataset.i];t.sections.splice(+el.dataset.i,1);S.selSet.delete(sc);if(S.editSec===sc){S.editSec=null;renderInsp()}touched();updSelbar();return toast('Section deleted')}
- const secEl=e.target.closest('.sec');if(secEl&&t){const sc=t.sections[+secEl.dataset.i],now=performance.now();if(lastTap.o===sc&&now-lastTap.t<450){lastTap={};return openSec(t,sc)}lastTap={o:sc,t:now};return pick(sc,t)}
+ const secEl=e.target.closest('.sec');if(secEl&&t){const sc=t.sections[+secEl.dataset.i];if(S.multi)return pick(sc,t);return openSec(t,sc)}
  const tk=e.target.closest('.take');if(tk&&t){const c=t.clips[+tk.dataset.ci];c.take=+tk.dataset.k;S.selSet=new Set([c]);S.editClip=c;S.sel=t.id;loadSample(clipSmp(t,c));touched();renderInsp();updSelbar();if(!S.playing){const s=clipSmp(t,c);if(s?.buffer){ensureCtx();ctx.resume();release(prevV);prevV=voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{env:c.env})}}return}
  const clip=e.target.closest('.clip');if(clip&&t)return pick(t.clips[+clip.dataset.i],t);
  if(e.target.id==='rl')return seek(lanePos(e,e.target));
@@ -708,7 +708,7 @@ $('#rows').addEventListener('click',e=>{const a=e.target.closest('[data-a]');con
   if(t.mode==='audio'){if(S.multi){renderArr();if(was!==t.id)renderInsp();return}if(!lib.get(t.sampleId)){renderArr();renderInsp();return toast('Pick a sample for this track first')}const c={step};t.clips.push(c);S.selSet=new Set([c]);S.editClip=c;auditionRaw(t);touched();renderInsp();updSelbar()}
   else{if(S.multi){renderArr();if(was!==t.id)renderInsp();return}const st=Math.floor(step/16)*16,len=Math.min(16,total()-st);
    if(t.sections.some(x=>st<x.step+x.len&&st+len>x.step)){renderArr();if(was!==t.id)renderInsp();return toast('That bar overlaps a section — drag or resize it instead')}
-   const sc={step:st,len,notes:[]};t.sections.push(sc);S.selSet=new Set([sc]);S.editClip=null;touched();updSelbar();if(was!==t.id)renderInsp();toast('Section added — double-tap it to write notes')}}});
+   const sc={step:st,len,notes:[]};t.sections.push(sc);S.selSet=new Set([sc]);S.editClip=null;touched();updSelbar();if(was!==t.id)renderInsp();toast('Section added — tap it to write notes')}}});
 $('#rows').addEventListener('change',e=>{if(!e.target.classList.contains('tname'))return;const t=S.tracks.find(x=>x.id===e.target.closest('.row').dataset.t);t.name=e.target.value.trim()||t.name;renderInsp();save()});
 $('#rows').addEventListener('focusin',e=>{if(e.target.classList.contains('tname'))selTrack(e.target.closest('.row').dataset.t)});
 $('#libList').addEventListener('dragstart',e=>{const li=e.target.closest('.li');if(li)e.dataTransfer.setData('text/sb-sample',li.dataset.s)});
