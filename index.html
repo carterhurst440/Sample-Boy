@@ -674,7 +674,7 @@ function renderArr(){renderTitle();const tl=$('#tl');tl.style.setProperty('--lw'
  hw=$('.th')?.offsetWidth||hw}
 function renderLib(){const q=$('#lq').value.trim().toLowerCase();const list=[...lib.values()].filter(s=>s.kind!=='take'&&(!q||s.name.toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
  $('#libList').innerHTML=list.map(s=>`<div class="li" draggable="true" data-s="${esc(s.id)}"><button data-a="pv" aria-label="Preview">▶</button><div><b>${esc(s.name)}</b><small><span class="src ${s.source}">${{built:'built-in',db:'cloud',gen:'11labs',local:'local'}[s.source]}</span>${s.tonal?'root '+nn(s.root):'one-shot'}</small></div><button data-a="ld" class="ldb" title="Choose a track for this sound">Load</button></div>`).join('')||'<p class="hint" style="padding:10px">No sounds match.</p>'}
-const IC={select:'<path d="M4 8V4h4M14 4h2M4 12v2M8 20H4v-4" stroke-dasharray="0"/><path d="M11 11l9 3.5-4 1.5-1.5 4z"/>',listen:'<path d="M6.5 9.5a5.5 5.5 0 1 1 11 0c0 2.6-1.6 3.7-2.6 4.8-.9 1-1.1 1.7-1.4 3.2A2.4 2.4 0 0 1 11 19.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.3M3 6l1.5 1M3 13l1.5-1"/>',draw:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',chords:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M6.5 5v5h3V5M14.5 5v5h3V5"/>',hum:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+const IC={mon:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',select:'<path d="M4 8V4h4M14 4h2M4 12v2M8 20H4v-4" stroke-dasharray="0"/><path d="M11 11l9 3.5-4 1.5-1.5 4z"/>',listen:'<path d="M6.5 9.5a5.5 5.5 0 1 1 11 0c0 2.6-1.6 3.7-2.6 4.8-.9 1-1.1 1.7-1.4 3.2A2.4 2.4 0 0 1 11 19.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.3M3 6l1.5 1M3 13l1.5-1"/>',draw:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',chords:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M6.5 5v5h3V5M14.5 5v5h3V5"/>',hum:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
  remix:'<path d="M3 7h3c4 0 5 10 9 10h6"/><path d="M18 14l3 3-3 3"/><path d="M3 17h3c1.5 0 2.5-1.3 3.4-3"/><path d="M14.6 10c.9-1.7 1.9-3 3.4-3h3"/><path d="M18 4l3 3-3 3"/>',trim:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5L20 20M8.5 15.5L20 4"/>',
  split:'<rect x="3" y="6" width="7" height="12" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/><path d="M12 3v18"/>',fade:'<path d="M3 19L9 6h6l6 13"/>',pitch:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  rev:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',vol:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/>',takes:'<path d="M4 6h16M4 12h16M4 18h10"/>',metro:'<path d="M8 21h8L13.5 4h-3z"/><path d="M12 15l6-9"/>',rec:'<circle cx="12" cy="12" r="7" fill="currentColor"/>',inst:'<path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/>'};
@@ -697,7 +697,7 @@ function renderInsp(){const t=cur(),ib=$('#ibar'),bd=$('#ibody'),tl=$('#itools')
  ib.innerHTML=`<div class="ihead"><i class="sq" style="background:${t.color}"></i><b>${esc(t.name)}</b><span class="sub">· ${where}</span><span class="grow"></span>${t.mode!=='vocal'?`<div class="seg mseg" role="group" aria-label="Instrument type"><button data-a="setmode" data-v="audio" class="${t.mode==='audio'?'on':''}" title="Sample: drop the sound as clips on the timeline">Sample</button><button data-a="setmode" data-v="keys" class="${t.mode==='keys'?'on k':''}" title="MIDI: play the sound across pitch from notes">MIDI</button></div>`:''}${sub?'':'<button class="ib" data-a="tmenu" aria-label="Track options">⋯</button>'}${sc||clip?'<button class="ib x" data-a="closeEd" aria-label="Close" title="Close">✕</button>':''}<button class="ib" data-a="lay" aria-label="Layout" title="Layout: split / more timeline / more editor"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>${sub}`;
  if(t.mode==='keys')tl.innerHTML=tool('draw','draw','Draw',S.draw&&!S.toolOpen?'on':'')+tool('select','select','Select',S.psel&&!S.toolOpen?'on':'')+tool('chords','chords','Chords',S.toolOpen==='chords'?'on':'')+tool('hum','hum','Hum',hum?'red on':S.toolOpen==='hum'?'on':'')+tool('remix','remix','Remix','lime'+(S.toolOpen==='remix'?' on':''));
  else if(t.mode==='audio')tl.innerHTML=tool('trim','trim','Trim',clip&&S.atool==='trim'?'on':'')+tool('split','split','Split')+tool('fade','fade','Fade',clip?.fade?'on':'')+tool('pitch','pitch','Pitch',clip&&S.atool==='pitch'?'on':'')+tool('rev','rev','Reverse',clip?.rev?'on':'')+tool('gain','vol','Gain',clip&&S.atool==='gain'?'on':'')+tool('vol','fade','Volume line',clip&&S.atool==='vol'?'on':'');
- else tl.innerHTML=tool('vrec','rec',vox?'Stop':'Record',vox?'red on':'red')+tool('takes','takes','Takes',t.expand?'on':'')+tool('cin','metro','Count-in',S.countBars?'on':'')+tool('vol','vol','Volume',S.vTab==='env'?'on':'');
+ else tl.innerHTML=tool('vrec','rec',vox?'Stop':'Record',vox?'red on':'red')+tool('mon','mon','Monitor',MON?'on':'')+tool('takes','takes','Takes',t.expand?'on':'')+tool('cin','metro','Count-in',S.countBars?'on':'')+tool('vol','vol','Volume',S.vTab==='env'?'on':'');
  if(t.mode==='vocal')return renderVoxInsp(t);
  if(t.mode==='keys'){
   if(!sc){bd.innerHTML=instHTML(t,smp);requestAnimationFrame(drawInst);return}
@@ -937,7 +937,9 @@ $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toas
 
 /* ---------- vocal recording (loop takes) ---------- */
 let mic=null,vox=null;
-async function getMic(){if(mic&&mic.active)return mic;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
+async function getMic(){const tr=mic?.getAudioTracks()[0];if(mic&&mic.active&&tr&&tr.readyState==='live'&&!tr.muted)return mic;try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(mic&&!vox&&!hum&&!lsn){try{mic.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}});
+let MON=LS.get('sb.mon',false);
 function micHelp(e){const framed=(()=>{try{return window.self!==window.top}catch(x){return true}})();
  const msg=!window.isSecureContext?'Mic needs a secure page — open Sample Boy from an https:// address (or the file directly in Chrome on a computer).'
   :framed?'This preview window blocks the mic. Open Sample Boy in its own browser tab.'
@@ -947,12 +949,20 @@ function micHelp(e){const framed=(()=>{try{return window.self!==window.top}catch
 async function startVox(t){ensureCtx();try{await ctx.resume()}catch(e){}
  try{await getMic()}catch(e){return micHelp(e)}
  if(S.playing)stop();if(!loopOn()){S.loop=true;$('#loop').classList.add('on')}
- const src=ctx.createMediaStreamSource(mic),proc=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain();z.gain.value=0;src.connect(proc);proc.connect(z);z.connect(ctx.destination);
- vox={t,src,proc,z,chunks:[],t0:null,ls:S.loopStart,le:S.loopEnd};proc.onaudioprocess=e=>{if(!vox)return;const d=e.inputBuffer.getChannelData(0);if(vox.t0==null)vox.t0=ctx.currentTime-d.length/ctx.sampleRate;vox.chunks.push(new Float32Array(d))};
+ try{await ctx.resume()}catch(e){}
+ const src=ctx.createMediaStreamSource(mic),proc=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain(),monG=ctx.createGain();z.gain.value=0;monG.gain.value=MON?1:0;src.connect(proc);proc.connect(z);z.connect(ctx.destination);src.connect(monG);monG.connect(ctx.destination);
+ vox={t,src,proc,z,monG,chunks:[],t0:null,ls:S.loopStart,le:S.loopEnd,mr:null,mrc:[],mrT0:null};
+ if(window.MediaRecorder){try{const mr=new MediaRecorder(mic);vox.mr=mr;mr.ondataavailable=e=>{if(e.data?.size)r0.mrc.push(e.data)};const r0=vox;mr.onstart=()=>{r0.mrT0=ctx.currentTime};mr.start(1000)}catch(e){vox.mr=null}}
+ setTimeout(()=>{if(vox&&vox.t0==null){ctx.resume?.();toast('Mic isn’t sending sound yet — keep going, a backup recorder is running')}},2500);proc.onaudioprocess=e=>{if(!vox)return;const d=e.inputBuffer.getChannelData(0);if(vox.t0==null)vox.t0=ctx.currentTime-d.length/ctx.sampleRate;vox.chunks.push(new Float32Array(d))};
  S.pos=S.loopStart;S.sel=t.id;await play({countIn:S.countBars});$('#rec').classList.add('vox');renderInsp();toast(S.countBars?'Count-in… then recording every pass of the loop':'Recording every pass of the loop')}
-function stopVox(){const r=vox;if(!r)return;r.ending=true;const endT=ctx.currentTime;stop();vox=null;try{r.proc.disconnect();r.src.disconnect();r.z.disconnect()}catch(e){}
+async function stopVox(){const r=vox;if(!r)return;r.ending=true;const endT=ctx.currentTime;stop();vox=null;try{r.proc.disconnect();r.src.disconnect();r.z.disconnect();r.monG.disconnect()}catch(e){}
  $('#rec').classList.remove('vox');
- const sr=ctx.sampleRate,n=r.chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(n);let o=0;for(const c of r.chunks){all.set(c,o);o+=c.length}
+ const sr=ctx.sampleRate;let n=r.chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(n);{let o=0;for(const c of r.chunks){all.set(c,o);o+=c.length}}
+ let pk=0;for(let i=0;i<n;i+=7)pk=Math.max(pk,Math.abs(all[i]));
+ if((r.t0==null||pk<2e-4)&&r.mr){try{if(r.mr.state!=='inactive'){const done=new Promise(res=>r.mr.onstop=res);r.mr.stop();await done}const blob=new Blob(r.mrc,{type:r.mr.mimeType||'audio/mp4'});
+   if(blob.size&&r.mrT0!=null){const b=await ctx.decodeAudioData(await blob.arrayBuffer());all=b.getChannelData(0);n=all.length;r.t0=r.mrT0;pk=0;for(let i=0;i<n;i+=7)pk=Math.max(pk,Math.abs(all[i]));toast('Used the backup recording')}}catch(e){}}
+ else if(r.mr&&r.mr.state!=='inactive'){try{r.mr.stop()}catch(e){}}
+ if(r.t0==null||pk<2e-4){renderInsp();return toast(r.t0==null?'The mic never sent any sound. Unplug/reconnect your earbuds or check Settings › Safari › Microphone, then try again.':'Only silence came in from the mic — check which microphone is selected and try again.')}
  const sd=stepDur(),L=(r.le-r.ls)*sd,nLen=Math.round(L*sr),lat=(ctx.outputLatency||ctx.baseLatency||.01)+(mic.getAudioTracks()[0]?.getSettings?.().latency||.01),bufs=[];
  if(r.t0!=null)for(let k=0;k<64;k++){const Tk=S.playT0+k*L;if(Tk>=endT)break;const cov=Math.min(L,endT-Tk);if(cov<4*sd||(k>0&&cov<L*.5))break;
   const st=Math.round((Tk+lat-r.t0)*sr),b=ctx.createBuffer(1,nLen,sr),d=b.getChannelData(0);for(let i=0;i<nLen;i++){const j=st+i;d[i]=j>=0&&j<n?all[j]:0}bufs.push(b)}
@@ -1268,7 +1278,7 @@ $('#itools').addEventListener('click',e=>{const a=e.target.closest('[data-a]');i
  if(k==='select'){if(S.toolOpen){if(hum)stopHum();closeSheet()}S.psel=!S.psel;if(S.psel)S.draw=false;toast(S.psel?'Select — drag on the grid to box-select notes, then drag them to move. Two fingers to scroll.':'Select off');return renderInsp()}
  if(k==='draw'){if(S.toolOpen){if(hum)stopHum();closeSheet();S.draw=true;S.psel=false;return renderInsp()}S.draw=!S.draw;if(S.draw)S.psel=false;toast(S.draw?'Draw on — tap the grid to add notes':'Draw off — taps on the grid just select');return renderInsp()}
  if(k==='chords')return openChords(t);if(k==='hum')return hum?stopHum():openHum(t);if(k==='remix')return openRemix(t);
- if(k==='vrec')return vox?stopVox():startVox(t);if(k==='takes'){t.expand=!t.expand;touched();return renderInsp()}if(k==='cin'){S.countBars=S.countBars?0:1;save();paintProject();return renderInsp()}
+ if(k==='vrec')return vox?stopVox():startVox(t);if(k==='mon'){MON=!MON;LS.set('sb.mon',MON);if(vox?.monG)vox.monG.gain.setTargetAtTime(MON?1:0,ctx.currentTime,.02);toast(MON?'Monitor on — you’ll hear yourself while recording. Use headphones (speakers will feed back).':'Monitor off');return renderInsp()}if(k==='takes'){t.expand=!t.expand;touched();return renderInsp()}if(k==='cin'){S.countBars=S.countBars?0:1;save();paintProject();return renderInsp()}
  if(t.mode==='vocal'&&k==='vol'){S.vTab=S.vTab==='env'?'takes':'env';return renderInsp()}
  if(!c)return toast('Tap a clip on this track first');
  if(k==='trim'||k==='vol'){S.atool=S.atool===k?'trim':k;return renderInsp()}
