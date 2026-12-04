@@ -286,6 +286,29 @@ aside#lib.open{display:flex}aside#lib:not(.open){visibility:visible}
 @media(max-width:760px){.ihead [data-a=lay]{display:none}.ihead{gap:4px}.ihead b{font-size:17px}.ihead .sub{font-size:14px;min-width:0}}
 .ldb{border-color:var(--lime);color:var(--lime);min-width:64px}
 body.tooling main,body.tooling #split{display:none!important}#genOv.top.show{position:relative;inset:auto;grid-row:3;display:block;height:auto;min-height:0;background:transparent;z-index:5;padding:0;overflow:hidden}#genOv.top .card{height:100%;max-height:none;overflow:auto;border-radius:0;box-shadow:none;padding-top:8px;border-bottom:2px solid var(--line)}
+
+#authOv.gate{background:radial-gradient(120% 70% at 50% 0%,#2a3312 0%,#141517 55%) ,var(--bg);place-items:stretch;padding:0;overflow:auto}
+#authOv.gate .card{width:100%!important;max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));gap:0}
+#authOv.gate .card>.gr:first-child{flex:1;align-items:stretch}#authOv.gate #authH{margin:0;font-weight:400;font-size:inherit}
+.gh{display:flex;flex-direction:column;height:100%;gap:22px}
+.gbrand{display:flex;align-items:center;gap:10px}.gmark{width:38px;height:38px;border-radius:11px;background:var(--lime);display:grid;place-items:center;box-shadow:0 0 24px #d4f36b55}.gmark svg{width:22px;height:22px;stroke:#141517;stroke-width:2.6;fill:none;stroke-linecap:round}
+.gname{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--ink)}.gname i{font-style:normal;color:var(--lime)}
+.gseq{margin-top:auto;position:relative;display:grid;grid-template-rows:repeat(4,1fr);gap:6px;padding:14px;border-radius:18px;background:#0f1012cc;border:1px solid var(--line);box-shadow:0 20px 60px #0008}
+.gseq .r{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}.gseq .r b{aspect-ratio:1;border-radius:4px;background:#25282c}.gseq .r b:nth-child(4n+1){background:#2d3036}
+.gseq .r b.on{background:var(--c);opacity:.45;animation:gp 2s linear infinite;animation-delay:var(--d)}
+@keyframes gp{0%{opacity:1;transform:scale(1.18);box-shadow:0 0 14px var(--c)}12%{opacity:.45;transform:none;box-shadow:none}100%{opacity:.45}}
+.gseq .ph{position:absolute;top:8px;bottom:8px;left:14px;width:2px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:gph 2s linear infinite}
+@keyframes gph{from{transform:translateX(0)}to{transform:translateX(calc(var(--gw) * 1px))}}
+.gtag{font-size:40px;line-height:1.02;font-weight:800;letter-spacing:-.035em;color:var(--ink);margin:0}.gtag em{font-style:normal;color:var(--lime)}
+.gsub{color:var(--mute);font-size:15px;margin:-8px 0 0;max-width:30ch}
+.gfeat{display:flex;gap:6px;flex-wrap:wrap}.gfeat span{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;background:#1c1e21;border:1px solid var(--line);color:var(--ink);font-size:13px}.gfeat svg{width:15px;height:15px;stroke:var(--lime);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#authOv.gate #authBody{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+#authOv.gate #authBody label.blk{font-size:0;gap:0}#authOv.gate #aEmail{height:54px;font-size:17px;border-radius:14px;padding:0 16px;background:#0f1012;width:100%}
+#authOv.gate #aSend{height:54px;border-radius:14px;font-size:16px;font-weight:700;background:var(--lime);border-color:var(--lime);color:#141517;width:100%}
+#authOv.gate #aSend:disabled{opacity:.7}
+#authOv.gate #aStep2{padding:14px;border-radius:14px;background:#1c1e21;border:1px solid var(--line)}#authOv.gate #aStep2 .hint{margin-top:0}#authOv.gate #aVerify{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
+#authOv.gate .gfine{text-align:center;font-size:12px;color:var(--mute);margin:4px 0 0}
+@media (prefers-reduced-motion:reduce){.gseq .r b.on,.gseq .ph{animation:none}}
 </style></head><body>
 
 <header id="tp">
@@ -356,8 +379,8 @@ body.tooling main,body.tooling #split{display:none!important}#genOv.top.show{pos
 
 <div class="ov" id="cfgOv"><div class="card">
  <h2>Settings</h2>
- <label class="blk">ElevenLabs API key <input id="cXi" type="password" autocomplete="off" placeholder="sk_…"></label>
- <p class="hint">Stored only in this browser. Generation calls ElevenLabs' sound-generation endpoint directly.</p>
+ <label class="blk">ElevenLabs API key <small>(optional)</small> <input id="cXi" type="password" autocomplete="off" placeholder="Leave blank to use the built-in key"></label>
+ <p class="hint">Sound generation uses your server-side ElevenLabs key automatically when you're signed in. Only paste a key here to override it on this device.</p>
  <label class="blk">Supabase project URL <input id="cUrl" placeholder="https://xxxx.supabase.co"></label>
  <label class="blk">Supabase anon / publishable key <input id="cKey" type="password" autocomplete="off"></label>
  <p class="hint">Pre-filled with your <b>Sample Boy</b> project. Sign in (top bar) and every sound, vocal take and project you make syncs to every device where you sign in.</p>
@@ -870,13 +893,15 @@ async function importFiles(files){ensureCtx();for(const f of files){if(!f.type.s
 $('#file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();importFiles([...e.dataTransfer.files])});
+const SFX_FN='https://jfqdjqhqumoqcoivjwbi.supabase.co/functions/v1/sampleboy-sfx';
 const IDEAS=['punchy 808 kick','dusty vinyl snare','warm Rhodes chord in C','vocal chop "hey"','analog brass stab in C'];
 $('#chips').innerHTML=IDEAS.map(i=>`<button>${esc(i)}</button>`).join('');$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON')$('#gp').value=e.target.textContent};
-$('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toast('Describe a sound first');if(!cfg.xi){openCfg();return toast('Add your ElevenLabs API key')}
+$('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toast('Describe a sound first');const tok=cfg.xi?null:await auth.fresh();if(!cfg.xi&&!tok)return openAuth('Sign in to generate sounds')
  const body={text,prompt_influence:.5};const d=parseFloat($('#gd').value);if(d)body.duration_seconds=d;if($('#gl').checked){body.loop=true;body.model_id='eleven_text_to_sound_v2'}
  const b=$('#gg');b.disabled=true;b.textContent='Generating…';ensureCtx();
- try{const r=await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.xi,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));const s=await addSample({name:text.slice(0,40),bytes:await r.arrayBuffer(),mime:'audio/mpeg',ext:'mp3',prompt:text});preview(s);toast(`Generated “${s.name}”${s.tonal?' · root '+nn(s.root):''}`)}
+ try{const r=cfg.xi?await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.xi,'Content-Type':'application/json'},body:JSON.stringify(body)})
+   :await fetch(SFX_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error||t}catch(_){}throw new Error((cfg.xi?r.status+' ':'')+m.slice(0,160))}const s=await addSample({name:text.slice(0,40),bytes:await r.arrayBuffer(),mime:'audio/mpeg',ext:'mp3',prompt:text});preview(s);toast(`Generated “${s.name}”${s.tonal?' · root '+nn(s.root):''}`)}
  catch(e){toast(e instanceof TypeError?'Couldn’t reach ElevenLabs (network or browser blocked it)':'ElevenLabs: '+e.message)}finally{b.disabled=false;b.textContent='Generate'}};
 
 /* ---------- vocal recording (loop takes) ---------- */
@@ -1236,6 +1261,13 @@ function blankTracks(){const k=[],sn=[],h=[];for(let b=0;b<8;b++){const o=b*16;[
 async function enterApp(){paintAuth();await syncLib();const last=LS.get('sb.last',null);
  try{if(last){const [r]=await db.q('projects?select=id&id=eq.'+encodeURIComponent(last));if(r)return resumeLast()}
   const [m]=await db.q('projects?select=id&order=updated_at.desc&limit=1');if(m)return openProject(m.id);await newBlank();toast('Welcome — here’s a blank project. It autosaves.')}catch(e){setCloud('err','Offline');toast('Couldn’t reach the cloud: '+e.message)}}
+function gateHero(){const P=[['#ff5a36',[0,3,8,10]],['#38c7b0',[4,12]],['#d4f36b',[0,2,4,6,8,10,12,14,15]],['#a78bfa',[0,6,11]]],ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+ return `<div class="gh"><div class="gbrand"><span class="gmark">${ic('<path d="M4 12h2M8 8v8M12 5v14M16 9v6M20 11v2"/>')}</span><span class="gname">Sample<i>Boy</i></span></div>
+ <div class="gseq" id="gseq"><i class="ph"></i>${P.map(([c,on])=>`<div class="r">${Array.from({length:16},(_,i)=>`<b${on.includes(i)?` class="on" style="--c:${c};--d:${(i*0.125).toFixed(3)}s"`:''}></b>`).join('')}</div>`).join('')}</div>
+ <p class="gtag">Make a beat<br>from a <em>sentence.</em></p><p class="gsub">Describe a sound, hum a melody or type some chords, then layer vocals on top. All on your phone.</p>
+ <div class="gfeat"><span>${ic('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')}Generate</span><span>${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>')}Hum</span><span>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9"/>')}Chords</span></div></div>`}
+function fitGate(){requestAnimationFrame(()=>{const g=$('#gseq');if(!g)return;const r=g.querySelector('.r');g.style.setProperty('--gw',r.offsetWidth-2)})}
+addEventListener('resize',()=>{if($('#authOv').classList.contains('gate'))fitGate()});
 function showGate(){$('#authOv').classList.add('gate');openAuth()}
 async function resumeLast(){const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
  const sv=LS.get('sb.proj',null);if(S.projectId!==last||Date.parse(r.updated_at)>(sv?.savedAt||0)+1000)openProject(last);else setCloud('ok','Saved ✓')}catch(e){setCloud('err','Offline')}}
@@ -1243,9 +1275,9 @@ function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.emai
 let authEmail=LS.get('sb.email','');
 function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');if(!u&&$('#authOv').classList.contains('gate'))msg=null;
  if(u){$('#authH').textContent='Account';body.innerHTML=`<p class="hint">Signed in as <b style="color:var(--ink)">${esc(u.email)}</b>. Your projects, sounds and vocal takes sync to every device where you sign in.</p><div class="gr"><span class="grow"></span><button id="aOut" class="danger">Sign out</button></div>`;return}
- $('#authH').innerHTML=$('#authOv').classList.contains('gate')?'<p class="gatelogo">Sample<i>Boy</i></p>Sign in':'Sign in';body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label><button id="aSend" class="on">Email me a sign-in link</button>
+ const gt=$('#authOv').classList.contains('gate');$('#authH').innerHTML=gt?gateHero():'Sign in';body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label><button id="aSend" class="on">${gt?'Continue with email':'Email me a sign-in link'}</button>
  <div id="aStep2" hidden><p class="hint">Check your email and tap the link — it opens Sample Boy signed in. Or, if the email shows a 6-digit code, enter it here:</p><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><div class="gr" style="margin-top:8px"><button id="aResend">Resend</button><span class="grow"></span><button id="aVerify" class="on">Sign in with code</button></div></div>
- <p class="hint" style="font-size:12px">No password needed. Your projects, sounds and vocal takes live in your account and follow you to any device.</p>`;setTimeout(()=>$('#aEmail')?.focus(),50)}
+ ${gt?'<p class="gfine">No password — we email you a link. Your projects follow you to any device.</p>':'<p class="hint" style="font-size:12px">No password needed. Your projects, sounds and vocal takes live in your account and follow you to any device.</p>'}`;if(gt)fitGate();setTimeout(()=>$('#aEmail')?.focus(),50)}
 async function sendLink(){const em=$('#aEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email');authEmail=em;LS.set('sb.email',em);const b=$('#aSend');b.disabled=true;b.textContent='Sending…';
  try{const r=await fetch(db.base()+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:cfg.sbKey,'Content-Type':'application/json'},body:JSON.stringify({email:em,create_user:true})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||r.status)}
   $('#aStep2').hidden=false;b.textContent='Link sent ✓';toast('Sign-in email sent to '+em)}catch(e){b.disabled=false;b.textContent='Email me a sign-in link';toast('Couldn’t send: '+e.message)}}
