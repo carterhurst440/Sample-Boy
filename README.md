@@ -11,7 +11,7 @@ A sample-based music sketchpad that runs in the browser, on desktop and on a pho
 - Sounds, takes and projects sync through Supabase (project: Sample Boy)
 - Export the song as a WAV file
 
-It's a single file, `index.html`: vanilla JS with no build step. Hosted on GitHub Pages.
+It's a single file, `index.html`: vanilla JS with no build step. Live at https://sampleboy.vercel.app (Vercel, deploys from `main`).
 
 ## Projects
 
@@ -22,8 +22,8 @@ Projects autosave to the cloud about 1.5 seconds after each change. The pill in 
 Sign-in uses an email link (or a 6-digit code) through Supabase Auth, with no passwords. Projects, sounds and vocal takes belong to the signed-in user, and row-level security makes sure each user sees only their own. Audio files are kept in a private storage bucket, under a folder named after each user's id. When you're signed out, the app still works, but only on that device.
 
 **Supabase Auth settings** (Authentication, then URL Configuration):
-- Site URL: `https://carterhurst440.github.io/sample-boy/`
-- Redirect URLs: `https://carterhurst440.github.io/sample-boy/**`
+- Site URL: `https://sampleboy.vercel.app/`
+- Redirect URLs: `https://sampleboy.vercel.app/**`
 
 ## Database
 
