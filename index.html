@@ -134,6 +134,7 @@ main{position:relative}
 .plist{display:grid;gap:6px}.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#18191c}
 .pr.cur{border-color:var(--acc)}.pr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr small{color:var(--mute)}.pr .pa{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.pr .pa button{min-height:32px;font-size:12px;padding:3px 9px}
 @media(max-width:520px){.pr{grid-template-columns:1fr}.pr .pa{justify-content:flex-start}}
+#authBtn.in{border-color:#2a5f56;color:#9ff0df}.codein{font-size:24px!important;letter-spacing:.3em;text-align:center}
 #cst{font-size:12px;min-height:30px;padding:3px 10px;border-radius:99px}#cst.ok{color:#9ff0df;border-color:#2a5f56}#cst.busy,#cst.dirty{color:#f5c542;border-color:#6b5a1f}#cst.err{color:#fff;background:#e8344a;border-color:#e8344a}#cst.none{color:var(--mute)}
 .krow{display:flex;flex-wrap:wrap;gap:4px}
 .fxc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;background:#18191c}.fxc.off{opacity:.5}
@@ -166,7 +167,7 @@ main{position:relative}
  <input id="pname" value="Untitled" aria-label="Project name">
  <button id="cst" class="none" title="Cloud save status — tap to save now">Not saved</button><button id="projBtn">Projects</button>
  <button id="export" title="Render the song to a WAV file">Export WAV</button>
- <button id="cfgBtn" title="Settings">⚙</button>
+ <button id="authBtn" title="Account">Sign in</button><button id="cfgBtn" title="Settings">⚙</button>
 </header>
 
 <div id="selbar">
@@ -200,10 +201,11 @@ main{position:relative}
  <p class="hint">Stored only in this browser. Generation calls ElevenLabs' sound-generation endpoint directly.</p>
  <label class="blk">Supabase project URL <input id="cUrl" placeholder="https://xxxx.supabase.co"></label>
  <label class="blk">Supabase anon / publishable key <input id="cKey" type="password" autocomplete="off"></label>
- <p class="hint">Pre-filled with your <b>Sample Boy</b> project. Every sound you generate or import uploads there, and projects save there, so the same library shows up on every device.</p>
+ <p class="hint">Pre-filled with your <b>Sample Boy</b> project. Sign in (top bar) and every sound, vocal take and project you make syncs to every device where you sign in.</p>
  <details><summary>Database setup SQL (already applied to Sample Boy)</summary><pre id="sql"></pre></details>
  <div class="gr"><span class="grow"></span><button id="cfgCancel">Cancel</button><button id="cfgSave" class="on">Save</button></div>
 </div></div>
+<div class="ov" id="authOv"><div class="card" style="width:min(440px,100%)"><div class="gr"><h2 style="flex:1" id="authH">Sign in</h2><button id="authClose">Close</button></div><div id="authBody"></div></div></div>
 <div class="ov" id="openOv"><div class="card"><div class="gr"><h2 style="flex:1">Projects</h2><button id="openClose" class="on">Done</button></div><div class="gr"><button id="pNew">+ New blank project</button><button id="pDemo">+ New from demo</button></div><div class="plist" id="plist"></div></div></div>
 <div class="ov" id="fxOv"><div class="card" id="fxCard"></div></div>
 <div id="toast"></div>
@@ -321,18 +323,29 @@ function detectRoot(buf){const d=buf.getChannelData(0),sr=buf.sampleRate,N=4096;
  if(!bl||c[bl]/(e0/N)<.35)return null;const a=c[bl-1],b=c[bl],cc=c[bl+1],sh=(a-cc)/(2*(a-2*b+cc))||0;const f=sr/(bl+sh);return clamp(Math.round(69+12*Math.log2(f/440)),12,108)}
 
 /* ---------- database (Supabase REST, no SDK) ---------- */
-const db={on:()=>!!(cfg.sbUrl&&cfg.sbKey),base:()=>cfg.sbUrl.trim().replace(/\/+$/,''),
- h(x={}){const h={apikey:cfg.sbKey,...x};if(cfg.sbKey.startsWith('eyJ'))h.Authorization='Bearer '+cfg.sbKey;return h},
- async q(path,o={}){const r=await fetch(db.base()+'/rest/v1/'+path,{...o,headers:db.h({'Content-Type':'application/json',...(o.headers||{})})});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));const tx=await r.text();return tx?JSON.parse(tx):null},
- pub:p=>db.base()+'/storage/v1/object/public/samples/'+p,
- async upload(path,bytes,type){const r=await fetch(db.base()+'/storage/v1/object/samples/'+path,{method:'POST',headers:db.h({'Content-Type':type||'application/octet-stream'}),body:bytes});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160))}};
+/* ---------- account (Supabase Auth, email link or code) ---------- */
+const auth={sess:LS.get('sb.sess',null),
+ user:()=>auth.sess?.user||null,
+ set(x){auth.sess=x?{access_token:x.access_token,refresh_token:x.refresh_token,expires_at:x.expires_at||Math.floor(Date.now()/1000)+(+x.expires_in||3600),user:x.user||auth.sess?.user}:null;LS.set('sb.sess',auth.sess);paintAuth()},
+ async call(path,body,tok){const h={apikey:cfg.sbKey,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;const r=await fetch(db.base()+'/auth/v1/'+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});const tx=await r.text();const j=tx?JSON.parse(tx):{};if(!r.ok)throw new Error(j.msg||j.error_description||j.message||r.status);return j},
+ async fresh(){if(!auth.sess)return null;if(auth.sess.expires_at-60>Date.now()/1000)return auth.sess.access_token;
+  try{auth.set(await auth.call('token?grant_type=refresh_token',{refresh_token:auth.sess.refresh_token}))}catch(e){auth.set(null);toast('Signed out — please sign in again');return null}return auth.sess.access_token},
+ async fromHash(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_description')){toast('Sign-in link: '+h.get('error_description').replace(/\+/g,' '));history.replaceState(null,'',location.pathname+location.search);return}
+  if(!h.get('access_token'))return;history.replaceState(null,'',location.pathname+location.search);const x={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_at:+h.get('expires_at'),expires_in:+h.get('expires_in')};
+  try{x.user=await auth.call('user',null,x.access_token);auth.set(x);toast('Signed in as '+x.user.email);return true}catch(e){toast('Sign-in failed: '+e.message)}}};
+const db={on:()=>!!(cfg.sbUrl&&cfg.sbKey&&auth.sess),base:()=>cfg.sbUrl.trim().replace(/\/+$/,''),
+ async h(x={}){const tok=await auth.fresh();return {apikey:cfg.sbKey,Authorization:'Bearer '+(tok||cfg.sbKey),...x}},
+ async q(path,o={}){const r=await fetch(db.base()+'/rest/v1/'+path,{...o,headers:await db.h({'Content-Type':'application/json',...(o.headers||{})})});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));const tx=await r.text();return tx?JSON.parse(tx):null},
+ async file(p){const r=await fetch(db.base()+'/storage/v1/object/authenticated/samples/'+p,{headers:await db.h()});if(!r.ok)throw new Error(r.status);return r.arrayBuffer()},
+ newPath:ext=>auth.user().id+'/'+uid()+uid()+'.'+ext,
+ async upload(path,bytes,type){const r=await fetch(db.base()+'/storage/v1/object/samples/'+path,{method:'POST',headers:await db.h({'Content-Type':type||'application/octet-stream'}),body:bytes});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160))}};
 async function syncLib(){if(!db.on())return;try{const rows=await db.q('samples?select=*&order=created_at.desc&limit=1000');for(const r of rows){const id='db:'+r.id;if(lib.has(id))continue;lib.set(id,{id,dbId:r.id,kind:r.kind,name:r.name,path:r.path,root:r.root_note??60,tonal:r.root_note!=null,source:'db',buffer:null,t:Date.parse(r.created_at)||1})}renderLib();renderArr();renderInsp();preload()}catch(e){toast('Database: '+e.message)}}
 function loadSample(s){if(!s||s.buffer)return Promise.resolve(s);if(s.loading)return s.loading;if(!s.path)return Promise.resolve(s);
- s.loading=fetch(db.pub(s.path)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(decode).then(b=>{s.buffer=b;s.wave=wavePath(b);renderArr();if(cur()?.sampleId===s.id||s.kind==='take')renderInsp();return s}).catch(()=>{s.loading=null;toast('Couldn’t load “'+s.name+'”');return s});return s.loading}
+ s.loading=db.file(s.path).then(decode).then(b=>{s.buffer=b;s.wave=wavePath(b);renderArr();if(cur()?.sampleId===s.id||s.kind==='take')renderInsp();return s}).catch(()=>{s.loading=null;toast('Couldn’t load “'+s.name+'”');return s});return s.loading}
 function preload(maxWait){const ids=new Set();for(const t of S.tracks){ids.add(t.sampleId);if(t.mode==='vocal')for(const c of t.clips)if(c.takes?.[c.take])ids.add(c.takes[c.take])}const ps=[...ids].map(id=>lib.get(id)).filter(s=>s&&!s.buffer).map(loadSample);if(!ps.length)return Promise.resolve();return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,maxWait||0))])}
 async function addSample({name,bytes,mime,ext,prompt}){const buffer=await decode(bytes.slice(0));const root=detectRoot(buffer);
  const s={id:'l:'+uid(),name,buffer,root:root??60,tonal:root!=null,source:prompt?'gen':'local',wave:wavePath(buffer),t:Date.now()};
- if(db.on()){try{const path=uid()+uid()+'.'+(ext||'bin');await db.upload(path,bytes,mime);const rows=await db.q('samples',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name,path,mime,root_note:root,prompt:prompt||null})});
+ if(db.on()){try{const path=db.newPath(ext||'bin');await db.upload(path,bytes,mime);const rows=await db.q('samples',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name,path,mime,root_note:root,prompt:prompt||null})});
   s.id='db:'+rows[0].id;s.dbId=rows[0].id;s.path=path;s.source='db'}catch(e){toast('Kept on this device only — upload failed: '+e.message)}}
  lib.set(s.id,s);renderLib();return s}
 
@@ -351,8 +364,8 @@ function applyProj(d){stop();for(const id of [...chains.keys()])dropChain(id);S.
 function normT(t){if(t.notes){if(t.notes.length&&!t.sections.length){const lo=Math.floor(Math.min(...t.notes.map(n=>n.step))/16)*16,hi=Math.ceil(Math.max(...t.notes.map(n=>n.step+n.len))/16)*16;t.sections.push({step:lo,len:hi-lo,notes:t.notes.map(n=>({...n,step:n.step-lo}))})}delete t.notes}return t}
 let svT,cloudT;function save(){clearTimeout(svT);svT=setTimeout(()=>LS.set('sb.proj',{...ser(),savedAt:Date.now()}),400);queueCloud()}
 function setCloud(st,txt){const el=$('#cst');el.className=st;el.textContent=txt}
-function queueCloud(){if(!db.on()){setCloud('none','On this device');return}if(!S.projectId){setCloud('none','Not saved · tap');return}setCloud('dirty','Unsaved…');clearTimeout(cloudT);cloudT=setTimeout(cloudSave,1500)}
-async function cloudSave(){clearTimeout(cloudT);if(!db.on()){openCfg();return toast('Connect the database in ⚙ to save projects to the cloud')}const first=!S.projectId;if(first)S.projectId=uuid();setCloud('busy','Saving…');
+function queueCloud(){if(!db.on()){setCloud('none',auth.sess?'On this device':'Sign in to sync');return}if(!S.projectId){setCloud('none','Not saved · tap');return}setCloud('dirty','Unsaved…');clearTimeout(cloudT);cloudT=setTimeout(cloudSave,1500)}
+async function cloudSave(){clearTimeout(cloudT);if(!db.on())return openAuth('Sign in to save projects to the cloud');const first=!S.projectId;if(first)S.projectId=uuid();setCloud('busy','Saving…');
  try{await db.q('projects',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:S.projectId,name:S.name,data:ser(),updated_at:new Date().toISOString()})});LS.set('sb.last',S.projectId);LS.set('sb.proj',{...ser(),savedAt:Date.now()});setCloud('ok','Saved ✓');
   const local=S.tracks.filter(t=>t.sampleId?.startsWith('l:')).length;if(first)toast(local?`Saved — ${local} track${local>1?'s use':' uses'} a sound that only lives on this device`:'Project saved to the cloud — it autosaves from now on')}
  catch(e){setCloud('err','Not saved · retry');toast('Cloud save failed: '+e.message)}}
@@ -660,7 +673,7 @@ function stopVox(){const r=vox;if(!r)return;r.ending=true;const endT=ctx.current
  const t=r.t,len=r.le-r.ls;let c=t.clips.find(x=>x.step===r.ls&&x.len===len);if(!c){c={step:r.ls,len,takes:[],take:0};t.clips.push(c)}
  const n0=c.takes.length;bufs.forEach((b,i)=>{const s={id:'r:'+uid(),name:`${t.name} take ${n0+i+1}`,buffer:b,root:60,source:'local',kind:'take',wave:wavePath(b),t:Date.now()};lib.set(s.id,s);c.takes.push(s.id);uploadTake(s)});
  c.take=c.takes.length-1;S.selSet=new Set([c]);S.editClip=c;S.vTab='takes';t.expand=true;touched();renderInsp();updSelbar();toast(`Kept ${bufs.length} take${bufs.length>1?'s':''} — using the last one. Tap a take to switch.`)}
-async function uploadTake(s){if(!db.on())return;try{const bytes=await wavBlob(s.buffer).arrayBuffer(),path=uid()+uid()+'.wav';await db.upload(path,bytes,'audio/wav');
+async function uploadTake(s){if(!db.on())return;try{const bytes=await wavBlob(s.buffer).arrayBuffer(),path=db.newPath('wav');await db.upload(path,bytes,'audio/wav');
  const rows=await db.q('samples',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name:s.name,path,mime:'audio/wav',kind:'take'})});const old=s.id;s.id='db:'+rows[0].id;s.dbId=rows[0].id;s.path=path;s.source='db';lib.delete(old);lib.set(s.id,s);
  for(const t of S.tracks)for(const c of t.clips)if(c.takes)c.takes=c.takes.map(x=>x===old?s.id:x);save()}catch(e){toast('Take kept on this device only — upload failed')}}
 
@@ -693,11 +706,11 @@ create policy "sd read" on storage.objects for select to anon using (bucket_id =
 $('#sql').textContent=SQL;
 function openCfg(){$('#cXi').value=cfg.xi;$('#cUrl').value=cfg.sbUrl;$('#cKey').value=cfg.sbKey;$('#cfgOv').classList.add('show')}
 $('#cfgBtn').onclick=openCfg;$('#cfgCancel').onclick=()=>$('#cfgOv').classList.remove('show');
-$('#cfgSave').onclick=()=>{cfg.xi=$('#cXi').value.trim();cfg.sbUrl=$('#cUrl').value.trim();cfg.sbKey=$('#cKey').value.trim();LS.set('sb.cfg',cfg);$('#cfgOv').classList.remove('show');toast('Saved');syncLib()};
+$('#cfgSave').onclick=()=>{cfg.xi=$('#cXi').value.trim();cfg.sbUrl=$('#cUrl').value.trim();cfg.sbKey=$('#cKey').value.trim();LS.set('sb.cfg',cfg);$('#cfgOv').classList.remove('show');toast('Saved');if(db.on())syncLib()};
 $('#cst').onclick=()=>cloudSave();
 const ago=t=>{const d=(Date.now()-Date.parse(t))/1000;return d<60?'just now':d<3600?Math.round(d/60)+' min ago':d<86400?Math.round(d/3600)+' h ago':new Date(t).toLocaleDateString()};
 let delArm={};
-async function listProjects(){if(!db.on()){openCfg();return toast('Connect the database in ⚙ to keep multiple projects')}$('#openOv').classList.add('show');$('#plist').innerHTML='<p class="hint">Loading…</p>';
+async function listProjects(){if(!db.on())return openAuth('Sign in to keep projects in the cloud');$('#openOv').classList.add('show');$('#plist').innerHTML='<p class="hint">Loading…</p>';
  try{const rows=await db.q('projects?select=id,name,updated_at,data->tracks&order=updated_at.desc&limit=200');
   $('#plist').innerHTML=rows.length?rows.map(r=>`<div class="pr ${r.id===S.projectId?'cur':''}" data-id="${esc(r.id)}"><div><b>${esc(r.name)}</b><small>${(r.tracks||[]).length} tracks · edited ${esc(ago(r.updated_at))}${r.id===S.projectId?' · open now':''}</small></div><div class="pa">${r.id===S.projectId?'':'<button data-a="open" class="on">Open</button>'}<button data-a="ren">Rename</button><button data-a="dup">Copy</button><button data-a="del" class="danger">Delete</button></div></div>`).join(''):'<p class="hint">No projects in the cloud yet. Start one above, or tap “Not saved” up top to save what you have open.</p>'}
  catch(e){$('#plist').innerHTML=`<p class="hint">Couldn’t load projects: ${esc(e.message)}</p>`}}
@@ -738,9 +751,29 @@ document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx
 
 const saved=LS.get('sb.proj',null);if(saved&&saved.tracks&&saved.tracks.length)applyProj(saved);else{demo();renderAll()}
 setCloud(S.projectId&&db.on()?'ok':'none',S.projectId&&db.on()?'Saved ✓':db.on()?'Not saved · tap':'On this device');
-(async()=>{const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
- if(S.projectId!==last||Date.parse(r.updated_at)>(saved?.savedAt||0)+1000)openProject(last)}catch(e){setCloud('err','Offline')}})();
-$('#snap').value=String(S.snap);syncLib();requestAnimationFrame(frame);
+async function resumeLast(){const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
+ const sv=LS.get('sb.proj',null);if(S.projectId!==last||Date.parse(r.updated_at)>(sv?.savedAt||0)+1000)openProject(last);else setCloud('ok','Saved ✓')}catch(e){setCloud('err','Offline')}}
+function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.email||'Account').split('@')[0]:'Sign in';b.classList.toggle('in',!!u)}
+let authEmail=LS.get('sb.email','');
+function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');
+ if(u){$('#authH').textContent='Account';body.innerHTML=`<p class="hint">Signed in as <b style="color:var(--ink)">${esc(u.email)}</b>. Your projects, sounds and vocal takes sync to every device where you sign in.</p><div class="gr"><span class="grow"></span><button id="aOut" class="danger">Sign out</button></div>`;return}
+ $('#authH').textContent='Sign in';body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label><button id="aSend" class="on">Email me a sign-in link</button>
+ <div id="aStep2" hidden><p class="hint">Check your email and tap the link — it opens Sample Boy signed in. Or, if the email shows a 6-digit code, enter it here:</p><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><div class="gr" style="margin-top:8px"><button id="aResend">Resend</button><span class="grow"></span><button id="aVerify" class="on">Sign in with code</button></div></div>
+ <p class="hint" style="font-size:12px">No password. Signed out, Sample Boy still works on this device — it just doesn't sync.</p>`;setTimeout(()=>$('#aEmail')?.focus(),50)}
+async function sendLink(){const em=$('#aEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email');authEmail=em;LS.set('sb.email',em);const b=$('#aSend');b.disabled=true;b.textContent='Sending…';
+ try{const r=await fetch(db.base()+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:cfg.sbKey,'Content-Type':'application/json'},body:JSON.stringify({email:em,create_user:true})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||r.status)}
+  $('#aStep2').hidden=false;b.textContent='Link sent ✓';toast('Sign-in email sent to '+em)}catch(e){b.disabled=false;b.textContent='Email me a sign-in link';toast('Couldn’t send: '+e.message)}}
+async function afterSignIn(){$('#authOv').classList.remove('show');paintAuth();await syncLib();if(LS.get('sb.last',null))resumeLast();else{S.projectId=null;queueCloud()}}
+$('#authBtn').onclick=()=>openAuth();$('#authClose').onclick=()=>$('#authOv').classList.remove('show');
+$('#authBody').addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='aSend'||id==='aResend')return sendLink();
+ if(id==='aVerify'){const code=$('#aCode').value.replace(/\D/g,'');if(code.length<6)return toast('Enter the code from the email');
+  try{const x=await auth.call('verify',{type:'email',email:authEmail,token:code});auth.set(x);toast('Signed in as '+authEmail);afterSignIn()}catch(err){toast('Code didn’t work: '+err.message)}}
+ if(id==='aOut'){try{await auth.call('logout',{},auth.sess?.access_token)}catch(err){}auth.set(null);for(const [k,v] of [...lib])if(v.source==='db')lib.delete(k);S.projectId=null;LS.set('sb.last',null);LS.set('sb.proj',{...ser(),savedAt:Date.now()});renderLib();queueCloud();$('#authOv').classList.remove('show');toast('Signed out')}});
+$('#authBody').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='aEmail')sendLink();if(e.target.id==='aCode')$('#aVerify').click()}});
+$('#snap').value=String(S.snap);requestAnimationFrame(frame);
+addEventListener('hashchange',async()=>{if(await auth.fromHash())afterSignIn()});
+(async()=>{const fresh=await auth.fromHash();paintAuth();if(db.on()){syncLib();resumeLast();if(fresh&&!S.projectId)queueCloud()}else queueCloud()})();
 }
 </script>
 </body></html>

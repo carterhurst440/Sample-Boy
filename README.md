@@ -17,6 +17,14 @@ It's a single file, `index.html`: vanilla JS with no build step. Hosted on GitHu
 
 Projects autosave to the cloud about 1.5 seconds after each change. The pill in the top bar shows whether the project is saved. **Projects** lists every project, and from there you can open, rename, copy or delete one, or start a new one. The app reopens your last project on any device.
 
+## Accounts
+
+Sign-in uses an email link (or a 6-digit code) through Supabase Auth, with no passwords. Projects, sounds and vocal takes belong to the signed-in user, and row-level security makes sure each user sees only their own. Audio files are kept in a private storage bucket, under a folder named after each user's id. When you're signed out, the app still works, but only on that device.
+
+**Supabase Auth settings** (Authentication, then URL Configuration):
+- Site URL: `https://carterhurst440.github.io/sample-boy/`
+- Redirect URLs: `https://carterhurst440.github.io/sample-boy/**`
+
 ## Database
 
-The schema is in `supabase/migrations/`. The anon key in `index.html` is public by design. The current policies let anyone holding it read and write, so add authentication before sharing the app.
+The schema is in `supabase/migrations/`.
