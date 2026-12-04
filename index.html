@@ -923,7 +923,7 @@ const SFX_FN='https://jfqdjqhqumoqcoivjwbi.supabase.co/functions/v1/sampleboy-sf
 const IDEAS=['punchy 808 kick','dusty vinyl snare','warm Rhodes chord in C','vocal chop "hey"','analog brass stab in C'];
 $('#chips').innerHTML=IDEAS.map(i=>`<button>${esc(i)}</button>`).join('');$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON')$('#gp').value=e.target.textContent};
 $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toast('Describe a sound first');const tok=cfg.xi?null:await auth.fresh();if(!cfg.xi&&!tok)return openAuth('Sign in to generate sounds')
- const body={text,prompt_influence:.5};const d=parseFloat($('#gd').value);if(d)body.duration_seconds=d;if($('#gl').checked){body.loop=true;body.model_id='eleven_text_to_sound_v2'}
+ const body={text,prompt_influence:.3};const d=parseFloat($('#gd').value);if(d)body.duration_seconds=d;if($('#gl').checked){body.loop=true;body.model='v2'}if(cfg.xi)body.model_id=body.loop?'eleven_text_to_sound_v2':'eleven_text_to_sound_v3'
  const b=$('#gg');b.disabled=true;b.textContent='Generating…';ensureCtx();
  try{const r=cfg.xi?await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.xi,'Content-Type':'application/json'},body:JSON.stringify(body)})
    :await fetch(SFX_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
