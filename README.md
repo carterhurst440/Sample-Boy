@@ -11,6 +11,9 @@ A sample-based music sketchpad that runs in the browser, on desktop and on a pho
 - Per-track effects (filter, drive, delay, reverb, compressor), EQ, volume and pan
 - Sound generation with the ElevenLabs sound-effects API
 - Sounds, takes and projects sync through Supabase (project: Sample Boy)
+- Remix a section: a new variation that keeps the key and the chords
+- Audio clip tools: trim, split, fade, pitch, reverse and a volume line; keys tracks are a sample instrument with start/end points, attack, release, pitch and gate
+- Long-press any clip, section, note or track name for duplicate, split, delete and more; undo and redo
 - Export the song as a WAV file
 
 It's a single file, `index.html`: vanilla JS with no build step. Live at https://sampleboy.vercel.app (Vercel, deploys from `main`).
