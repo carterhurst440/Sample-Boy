@@ -45,8 +45,6 @@ aside#lib{width:290px;flex:none;background:var(--panel);border-right:1px solid v
 
 #arr{flex:1;overflow:auto;position:relative;overscroll-behavior:contain;touch-action:pan-x pan-y}
 main{position:relative}
-#zpad{position:absolute;right:12px;bottom:12px;z-index:6;display:grid;grid-template-columns:auto auto auto;gap:4px;align-items:center;background:#1c1e21e6;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 20px #0008;backdrop-filter:blur(6px)}
-#zpad button{min-height:34px;min-width:38px;padding:2px 8px;font-size:15px}#zpad span{color:var(--mute);font-size:13px;text-align:center;padding:0 2px}#zpad #fit{grid-column:1/3;font-size:13px}#zpad #zt{font-size:12px;color:var(--mute)}#zpad.min{grid-template-columns:auto;padding:4px}#zpad.min>*:not(#zt){display:none}#zpad.min #zt{color:var(--ink)}
 .sec{position:absolute;top:4px;bottom:4px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,#17181b);border:1px solid color-mix(in srgb,var(--c) 70%,#000);touch-action:pan-x pan-y;cursor:pointer;overflow:hidden}
 .sec.sel{box-shadow:0 0 0 2px #fff;touch-action:none;cursor:grab;overflow:visible}.sec.open{background:color-mix(in srgb,var(--c) 38%,#17181b);border-style:dashed}
 .sec .mn{background:var(--c)}
@@ -89,6 +87,8 @@ main{position:relative}
 .tk.on{border-color:var(--acc)}.tk svg{height:32px;width:100%}.tk path{stroke:#8f939a;stroke-width:1;vector-effect:non-scaling-stroke}.tk.on path{stroke:var(--acc)}.tk button{min-height:30px;font-size:12px}
 .nudge{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}.nudge input{width:120px;min-height:0;padding:0}
 .recdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e8344a;margin-right:4px}
+.menu{position:fixed;z-index:45;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px #000a;display:none;gap:8px;width:250px}
+.menu.show{display:grid}.menu h4{margin:4px 0 0;font-size:11px;color:var(--mute);font-weight:600}.menu .mr{display:flex;gap:4px;align-items:center}.menu .mr span{flex:1;color:var(--mute);font-size:13px}.menu .mr button{min-width:38px}.menu>button{text-align:left}
 .mn{position:absolute;height:4px;border-radius:2px;background:var(--keys);pointer-events:none}
 .lane.miss::after{content:"no sample loaded — pick one below or drag one here";position:absolute;left:10px;top:calc(50% - 9px);color:var(--mute);font-size:12px;white-space:nowrap}
 .addrow .th{gap:6px}.addrow .lane{height:52px;background:transparent}
@@ -110,13 +110,14 @@ main{position:relative}
 .smpl{flex:1 1 200px}.smpl select{flex:1;width:100%}
 .danger.arm{background:#e8344a;border-color:#e8344a;color:#fff}
 #ibody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}#ibody>.hint{padding:12px;overflow:auto}
-#prs{flex:1;overflow:auto;overscroll-behavior:contain}
-#prin{display:flex;position:relative}
+#prs{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#prin{display:flex;position:relative;height:calc(var(--rh)*73)}
 #pkeys{position:sticky;left:0;z-index:3;width:46px;flex:none}
-.pk{height:14px;background:#d9d6cf;color:#333;border-bottom:1px solid #9a978f;font-size:9px;line-height:13px;padding-left:3px;cursor:pointer;touch-action:none;user-select:none}
-.pk.b{background:#222427;color:#888;border-bottom-color:#111}.pk.on{background:var(--keys)!important}
-#pgrid{position:relative;flex:none;cursor:crosshair}
-.nt{position:absolute;height:13px;border-radius:3px;background:var(--keys);border:1px solid #9ff0df;touch-action:pan-x pan-y;cursor:pointer}
+.pk{height:var(--rh);overflow:hidden;background:#d9d6cf;color:#333;border-bottom:1px solid #9a978f;font-size:9px;line-height:13px;padding-left:3px;cursor:pointer;touch-action:none;user-select:none}
+.tiny .pk{font-size:0}.pk.b{background:#222427;color:#888;border-bottom-color:#111}.pk.on{background:var(--keys)!important}
+#pgrid{position:relative;flex:none;cursor:crosshair;width:calc(var(--ppps)*var(--plen));height:calc(var(--rh)*73);
+ background:repeating-linear-gradient(90deg,#50555d 0 1px,transparent 1px calc(var(--ppps)*16)),repeating-linear-gradient(90deg,#30343a 0 1px,transparent 1px calc(var(--ppps)*4)),repeating-linear-gradient(90deg,#23262a 0 1px,transparent 1px var(--ppps)),repeating-linear-gradient(180deg,#26292d 0 1px,transparent 1px var(--rh)),var(--kbg) 0 0/100% calc(var(--rh)*12)}
+.nt{position:absolute;height:calc(var(--rh) - 1px);border-radius:3px;background:var(--keys);border:1px solid #9ff0df;touch-action:pan-x pan-y;cursor:pointer}
 .nt.sel{background:#fff;border-color:#fff;touch-action:none;cursor:grab}
 .nt .rs{display:none;position:absolute;right:-2px;top:-4px;bottom:-4px;width:14px;cursor:ew-resize}.nt.sel .rs{display:block}
 .nt .rs::after{content:"";position:absolute;right:5px;top:6px;bottom:6px;width:2px;border-radius:1px;background:#06201c}
@@ -151,7 +152,7 @@ main{position:relative}
  aside#lib.open{transform:none}
  #libBtn{display:inline-block}.logo,.hide-s,#tp .grow{display:none}#pname{width:110px}
  #insp{height:50vh}
- #authBtn{order:-3}#cst{order:-2}#projBtn{order:-1}#libBtn{order:-4}.loopr .th button{display:none}
+ #authBtn{order:-3}#cst{order:-2}#projBtn{order:-1}#libBtn{order:-4}#moreBtn{order:-1}.loopr .th button{display:none}
 }
 </style></head><body>
 
@@ -164,12 +165,10 @@ main{position:relative}
  <label>BPM <input id="bpm" type="number" min="40" max="240" value="120" inputmode="numeric"></label>
  <label>Bars <input id="bars" type="number" min="1" max="64" value="8" inputmode="numeric"></label>
  <label>Snap <select id="snap"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="16">Bar</option></select></label>
- <button id="midi" title="Connect a MIDI keyboard">MIDI</button>
- <span class="grow"></span>
+  <span class="grow"></span>
  <input id="pname" value="Untitled" aria-label="Project name">
  <button id="cst" class="none" title="Cloud save status — tap to save now">Not saved</button><button id="projBtn">Projects</button>
- <button id="export" title="Render the song to a WAV file">Export WAV</button>
- <button id="authBtn" title="Account">Sign in</button><button id="cfgBtn" title="Settings">⚙</button>
+ <button id="authBtn" title="Account">Sign in</button><button id="moreBtn" title="More: zoom, MIDI, export, settings" aria-haspopup="true">⋯</button>
 </header>
 
 <div id="selbar">
@@ -191,7 +190,6 @@ main{position:relative}
   <div id="libList"></div>
  </aside>
  <section id="arr"><div id="tl"><div id="rows"></div><div id="ph"></div></div></section>
- <div id="zpad" aria-label="Zoom"><button id="hzOut" title="Scrunch horizontally">−</button><span>↔</span><button id="hzIn" title="Stretch horizontally">+</button><button id="vzOut" title="Shorter tracks">−</button><span>↕</span><button id="vzIn" title="Taller tracks">+</button><button id="fit" title="Fit the whole song on screen">Fit all</button><button id="zt" title="Hide / show zoom controls">Hide</button></div>
 </main>
 
 <div id="split" title="Drag to resize · double-click to collapse/expand" role="separator" aria-orientation="horizontal"><i></i></div>
@@ -210,6 +208,17 @@ main{position:relative}
 <div class="ov" id="authOv"><div class="card" style="width:min(440px,100%)"><div class="gr"><h2 style="flex:1" id="authH">Sign in</h2><button id="authClose">Close</button></div><div id="authBody"></div></div></div>
 <div class="ov" id="openOv"><div class="card"><div class="gr"><h2 style="flex:1">Projects</h2><button id="openClose" class="on">Done</button></div><div class="gr"><button id="pNew">+ New blank project</button><button id="pDemo">+ New from demo</button></div><div class="plist" id="plist"></div></div></div>
 <div class="ov" id="fxOv"><div class="card" id="fxCard"></div></div>
+<div class="menu" id="moreMenu" role="menu">
+ <h4>Timeline zoom <small>(or pinch)</small></h4>
+ <div class="mr"><span>Width</span><button id="hzOut">−</button><button id="hzIn">+</button></div>
+ <div class="mr"><span>Track height</span><button id="vzOut">−</button><button id="vzIn">+</button></div>
+ <h4>Piano roll zoom <small>(or pinch)</small></h4>
+ <div class="mr"><span>Width</span><button id="phOut">−</button><button id="phIn">+</button></div>
+ <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
+ <button id="fit">Fit whole song on screen</button>
+ <h4>More</h4>
+ <button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -225,7 +234,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3200)};
 const narrow=()=>innerWidth<=760;
 
-const S={bpm:120,bars:8,loop:true,loopStart:0,loopEnd:64,rec:false,playing:false,pos:0,startPos:0,tracks:[],sel:null,pps:14,lh:narrow()?68:64,snap:1,noteLen:2,name:'Untitled',projectId:null,multi:false,selSet:new Set(),editClip:null,countIn:true,click:false,vTab:'takes'};
+const S={bpm:120,bars:8,loop:true,loopStart:0,loopEnd:64,rec:false,playing:false,pos:0,startPos:0,tracks:[],sel:null,pps:14,lh:narrow()?68:64,snap:1,noteLen:2,name:'Untitled',projectId:null,multi:false,selSet:new Set(),editClip:null,countIn:true,click:false,vTab:'takes',prPps:16,rh:14};
 const lib=new Map();
 const DEF_DB={sbUrl:'https://lbjpitxfrreqsvpycewq.supabase.co',sbKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxianBpdHhmcnJlcXN2cHljZXdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMzIwMjksImV4cCI6MjExMTkwODAyOX0.KlIoLHOu_G_-e3PfYWKo1jo_WipNjcoV7IdQvIsa2Uw'};
 const cfg=Object.assign({xi:''},DEF_DB,LS.get('sb.cfg',{}));if(!cfg.sbUrl){cfg.sbUrl=DEF_DB.sbUrl;cfg.sbKey=DEF_DB.sbKey}
@@ -406,35 +415,52 @@ $('#selTrack').onclick=()=>{const t=cur();if(!t)return toast('Pick a track first
 $('#dup').onclick=dupSel;$('#del').onclick=deleteSel;$('#clr').onclick=()=>{clearSel();renderArr();paintNotes();renderInsp();updSelbar()};
 
 /* ---------- zoom ---------- */
-function setZoom(pps,lh,live){S.pps=clamp(pps,2,60);S.lh=clamp(lh,28,180);renderArr();if(!live&&cur()?.mode==='keys')renderInsp()}
-$('#zt').onclick=()=>{const z=$('#zpad'),m=z.classList.toggle('min');$('#zt').textContent=m?'⤢ Zoom':'Hide';LS.set('sb.zmin',m)};if(LS.get('sb.zmin',false)){$('#zpad').classList.add('min');$('#zt').textContent='⤢ Zoom'}
-{const arr=$('#arr');let pz=null,raf=0,want=null;
- const apply=()=>{raf=0;if(!pz||!want)return;const r=arr.getBoundingClientRect(),ax=pz.mx-r.left-hw,ay=pz.my-r.top,sx=(pz.sl+ax)/pz.pps,sy=(pz.st+ay)/pz.lh;setZoom(want.pps,want.lh,true);arr.scrollLeft=sx*S.pps-ax;arr.scrollTop=sy*S.lh-ay};
- arr.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const [a,b]=e.touches;cd=null;ld=null;rz=null;pz={dx:Math.abs(a.clientX-b.clientX),dy:Math.abs(a.clientY-b.clientY),pps:S.pps,lh:S.lh,mx:(a.clientX+b.clientX)/2,my:(a.clientY+b.clientY)/2,sl:arr.scrollLeft,st:arr.scrollTop}},{passive:true});
- arr.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();const [a,b]=e.touches,dx=Math.abs(a.clientX-b.clientX),dy=Math.abs(a.clientY-b.clientY);
-  want={pps:pz.dx>50?pz.pps*Math.max(dx,20)/pz.dx:pz.pps,lh:pz.dy>50?pz.lh*Math.max(dy,20)/pz.dy:pz.lh};if(!raf)raf=requestAnimationFrame(apply)},{passive:false});
- const end=e=>{if(pz&&e.touches.length<2){pz=null;want=null;sup=performance.now();if(cur()?.mode==='keys')renderInsp()}};arr.addEventListener('touchend',end);arr.addEventListener('touchcancel',end)}
-$("#hzOut").onclick=()=>setZoom(S.pps/1.35,S.lh);$("#hzIn").onclick=()=>setZoom(S.pps*1.35,S.lh);
-$("#vzOut").onclick=()=>setZoom(S.pps,S.lh/1.25);$("#vzIn").onclick=()=>setZoom(S.pps,S.lh*1.25);
-$('#fit').onclick=()=>{const a=$('#arr'),stick=$('.stick')?.offsetHeight||50;setZoom((a.clientWidth-hw-10)/total(),(a.clientHeight-stick-56)/Math.max(1,S.tracks.length)-1);a.scrollLeft=0;a.scrollTop=0};
-$('#arr').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(S.pps*(e.deltaY<0?1.12:1/1.12),S.lh)},{passive:false});
+const P=n=>`calc(${+(+n).toFixed(3)}*var(--pps))`,PP=n=>`calc(${+(+n).toFixed(3)}*var(--ppps))`;
+function liveTl(){const tl=$('#tl');tl.style.setProperty('--pps',S.pps+'px');tl.style.setProperty('--lh',S.lh+'px')}
+function livePr(){const pr=$('#prin');if(pr){pr.style.setProperty('--ppps',S.prPps+'px');pr.style.setProperty('--rh',S.rh+'px');pr.classList.toggle('tiny',S.rh<10)}}
+function setZoom(pps,lh,live){S.pps=clamp(pps,2,80);S.lh=clamp(lh,24,200);if(live)liveTl();else{renderArr();LS.set('sb.zoom',[S.pps,S.lh,S.prPps,S.rh])}}
+function setPrZoom(x,y,live){S.prPps=clamp(x,4,120);S.rh=clamp(y,6,44);livePr();if(!live)LS.set('sb.zoom',[S.pps,S.lh,S.prPps,S.rh])}
+{const z=LS.get('sb.zoom',null);if(z){[S.pps,S.lh,S.prPps,S.rh]=z}}
+// smooth pinch / trackpad zoom with the content under your fingers staying put
+function pinchable(el,o){let pz=null,raf=0,want=null;
+ const apply=()=>{raf=0;if(!pz||!want)return;const r=el.getBoundingClientRect(),ax=pz.mx-r.left-o.offX(),ay=pz.my-r.top-o.offY(),cx=(pz.sl+ax)/pz.x,cy=(pz.st+ay)/pz.y;o.set(want.x,want.y,true);const z=o.get();el.scrollLeft=cx*z.x-ax;el.scrollTop=cy*z.y-ay};
+ const start=(mx,my,dx,dy)=>{const z=o.get();pz={mx,my,dx,dy,x:z.x,y:z.y,sl:el.scrollLeft,st:el.scrollTop};o.begin&&o.begin()};
+ el.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const [a,b]=e.touches;start((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.abs(a.clientX-b.clientX),Math.abs(a.clientY-b.clientY))},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();const [a,b]=e.touches,dx=Math.abs(a.clientX-b.clientX),dy=Math.abs(a.clientY-b.clientY);
+  // each axis follows the finger spread on that axis; a mostly-sideways pinch leaves height alone and vice versa
+  want={x:pz.dx>40?pz.x*Math.max(dx,12)/pz.dx:pz.x,y:pz.dy>40?pz.y*Math.max(dy,12)/pz.dy:pz.y};pz.mx=(a.clientX+b.clientX)/2;pz.my=(a.clientY+b.clientY)/2;if(!raf)raf=requestAnimationFrame(apply)},{passive:false});
+ const end=e=>{if(pz&&(!e.touches||e.touches.length<2)){pz=null;want=null;sup=performance.now();const z=o.get();o.set(z.x,z.y,false)}};el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
+ // trackpad pinch (ctrl+wheel): smooth; hold Alt to change height instead of width
+ let wt=0;el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const f=Math.exp(-e.deltaY*.01),z=o.get();start(e.clientX,e.clientY,1,1);want=e.altKey?{x:z.x,y:z.y*f}:{x:z.x*f,y:z.y};apply();pz=null;clearTimeout(wt);wt=setTimeout(()=>{const q=o.get();o.set(q.x,q.y,false)},200)},{passive:false});
+ // Safari desktop gesture events
+ let g0=null;el.addEventListener('gesturestart',e=>{e.preventDefault();g0=o.get();start(e.clientX,e.clientY,1,1)});el.addEventListener('gesturechange',e=>{e.preventDefault();if(!g0)return;want={x:g0.x*e.scale,y:g0.y};apply()});el.addEventListener('gestureend',e=>{e.preventDefault();g0=null;pz=null;const q=o.get();o.set(q.x,q.y,false)})}
+pinchable($('#arr'),{get:()=>({x:S.pps,y:S.lh}),set:(x,y,l)=>setZoom(x,y,l),offX:()=>hw,offY:()=>$('.stick')?.offsetHeight||50,begin:()=>{cd=null;ld=null;rz=null}});
+$('#hzOut').onclick=()=>setZoom(S.pps/1.3,S.lh);$('#hzIn').onclick=()=>setZoom(S.pps*1.3,S.lh);
+$('#vzOut').onclick=()=>setZoom(S.pps,S.lh/1.2);$('#vzIn').onclick=()=>setZoom(S.pps,S.lh*1.2);
+$('#phOut').onclick=()=>setPrZoom(S.prPps/1.3,S.rh);$('#phIn').onclick=()=>setPrZoom(S.prPps*1.3,S.rh);
+$('#pvOut').onclick=()=>setPrZoom(S.prPps,S.rh/1.2);$('#pvIn').onclick=()=>setPrZoom(S.prPps,S.rh*1.2);
+$('#fit').onclick=()=>{const a=$('#arr'),stick=$('.stick')?.offsetHeight||50;setZoom((a.clientWidth-hw-10)/total(),(a.clientHeight-stick-56)/Math.max(1,S.tracks.length)-1);a.scrollLeft=0;a.scrollTop=0;closeMore()};
+const closeMore=()=>$('#moreMenu').classList.remove('show');
+$('#moreBtn').onclick=e=>{e.stopPropagation();const m=$('#moreMenu');if(m.classList.contains('show'))return closeMore();const r=e.currentTarget.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(innerWidth-258,r.right-250))+'px';m.classList.add('show')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#moreMenu,#moreBtn'))closeMore()});
+$('#moreMenu').addEventListener('click',e=>{if(['midi','export','cfgBtn'].includes(e.target.id))closeMore()});
 
 /* ---------- rendering ---------- */
 let hw=300;const bf=v=>Number.isInteger(v)?v:v.toFixed(2);
-function renderArr(){const W=total()*S.pps;const tl=$('#tl');tl.style.setProperty('--lw',W+'px');tl.style.setProperty('--pps',S.pps+'px');tl.style.setProperty('--lh',S.lh+'px');const sd=stepDur();
- const every=S.pps*16<28?4:S.pps*16<50?2:1;let marks='';for(let b=0;b<S.bars;b+=every)marks+=`<span style="left:${b*16*S.pps}px">${b+1}</span>`;
+function renderArr(){const tl=$('#tl');tl.style.setProperty('--lw',`calc(var(--pps)*${total()})`);liveTl();const sd=stepDur();
+ const every=S.pps*16<28?4:S.pps*16<50?2:1;let marks='';for(let b=0;b<S.bars;b+=every)marks+=`<span style="left:${P(b*16)}">${b+1}</span>`;
  const rows=S.tracks.map(t=>{const smp=lib.get(t.sampleId);let inner='';
-  let rowH=S.lh;
-  if(t.mode==='vocal'){const mx=t.expand?Math.max(0,...t.clips.map(c=>c.takes.length)):0;rowH=S.lh+(mx?mx*32+4:0);
-   inner=t.clips.map((c,i)=>{const s=clipSmp(t,c),w=c.len*S.pps,env=c.env?`<polyline points="${c.env.map(p=>(p.x*160).toFixed(1)+','+(40-p.y*38).toFixed(1)).join(' ')}"/>`:'';
-    let h=`<div class="clip ${S.selSet.has(c)?'sel':''}" data-i="${i}" style="left:${c.step*S.pps}px;width:${w}px;--c:${t.color};bottom:auto;height:${S.lh-8}px"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${s?.wave||''}"/>${env}</svg><b>Take ${c.take+1}/${c.takes.length}</b></div>`;
-    if(t.expand)h+=c.takes.map((id,k)=>`<div class="take ${k===c.take?'on':''}" data-ci="${i}" data-k="${k}" style="left:${c.step*S.pps}px;width:${w}px;top:${S.lh+k*32}px;--c:${t.color}"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${lib.get(id)?.wave||''}"/></svg><b>${k===c.take?'● ':''}Take ${k+1}</b></div>`).join('');return h}).join('')}
-  else if(t.mode==='audio'){const L=smp?.buffer?smp.buffer.duration/sd:2;inner=t.clips.map((c,i)=>{const env=c.env?`<polyline points="${c.env.map(p=>(p.x*160).toFixed(1)+','+(40-p.y*38).toFixed(1)).join(' ')}"/>`:'';return `<div class="clip ${S.selSet.has(c)?'sel':''}" data-i="${i}" style="left:${c.step*S.pps}px;width:${Math.max(6,L*S.pps)}px;--c:${t.color}"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${smp?.wave||''}"/>${env}</svg><b>${esc(smp?.name||'?')}</b></div>`}).join('')}
+  let extra=0;
+  if(t.mode==='vocal'){const mx=t.expand?Math.max(0,...t.clips.map(c=>c.takes.length)):0;extra=mx?mx*32+4:0;
+   inner=t.clips.map((c,i)=>{const s=clipSmp(t,c),w=P(c.len),env=c.env?`<polyline points="${c.env.map(p=>(p.x*160).toFixed(1)+','+(40-p.y*38).toFixed(1)).join(' ')}"/>`:'';
+    let h=`<div class="clip ${S.selSet.has(c)?'sel':''}" data-i="${i}" style="left:${P(c.step)};width:${w};--c:${t.color};bottom:auto;height:calc(var(--lh) - 8px)"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${s?.wave||''}"/>${env}</svg><b>Take ${c.take+1}/${c.takes.length}</b></div>`;
+    if(t.expand)h+=c.takes.map((id,k)=>`<div class="take ${k===c.take?'on':''}" data-ci="${i}" data-k="${k}" style="left:${P(c.step)};width:${w};top:calc(var(--lh) + ${k*32}px);--c:${t.color}"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${lib.get(id)?.wave||''}"/></svg><b>${k===c.take?'● ':''}Take ${k+1}</b></div>`).join('');return h}).join('')}
+  else if(t.mode==='audio'){const L=smp?.buffer?smp.buffer.duration/sd:2;inner=t.clips.map((c,i)=>{const env=c.env?`<polyline points="${c.env.map(p=>(p.x*160).toFixed(1)+','+(40-p.y*38).toFixed(1)).join(' ')}"/>`:'';return `<div class="clip ${S.selSet.has(c)?'sel':''}" data-i="${i}" style="left:${P(c.step)};width:max(6px,${P(L)});--c:${t.color}"><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${smp?.wave||''}"/>${env}</svg><b>${esc(smp?.name||'?')}</b></div>`}).join('')}
   else inner=t.sections.map((sc,i)=>{const ns=sc.notes.map(n=>n.note),lo=ns.length?Math.min(...ns):60,hi=ns.length?Math.max(...ns):60,sp=Math.max(1,hi-lo),sel=S.selSet.has(sc);
-   return `<div class="sec ${sel?'sel':''} ${S.editSec===sc?'open':''}" data-i="${i}" style="left:${sc.step*S.pps}px;width:${Math.max(8,sc.len*S.pps)}px;--c:${t.color}">${sc.notes.filter(n=>n.step<sc.len).map(n=>`<i class="mn" style="left:${n.step*S.pps}px;width:${Math.max(2,Math.min(n.len,sc.len-n.step)*S.pps-1)}px;top:${3+(1-(n.note-lo)/sp)*Math.max(4,S.lh-22)}px"></i>`).join('')}${sel?'<button class="sx" aria-label="Delete section">×</button><i class="srs"></i>':''}</div>`}).join('');
-  return `<div class="row ${t.id===S.sel?'sel':''}" data-t="${t.id}" style="--c:${t.color}"><div class="th" ${rowH!==S.lh?`style="height:${rowH}px;align-items:flex-start"`:''}><span class="chip" style="background:${t.color}"></span><input class="tname" value="${esc(t.name)}" aria-label="Track name">${t.mode==='vocal'?`<button class="mb v" data-a="expand" title="Show / hide every take">VOX ${t.expand?'▴':'▾'}</button>`:`<button class="mb ${t.mode==='keys'?'k':''}" data-a="mode" title="Switch raw audio / across pitch">${t.mode==='keys'?'KEYS':'AUDIO'}</button>`}<button class="ms ${t.mute?'on':''}" data-a="mute">M</button><button class="ss ${t.solo?'on':''}" data-a="solo">S</button><button class="fxb ${t.fx.length?'has':''}" data-a="edit" title="Edit track: mixer + effects">FX${t.fx.length?' '+t.fx.length:''}</button>${knob(t,'vol')}</div><div class="lane ${smp||t.mode==='vocal'?'':'miss'}" data-t="${t.id}" ${rowH!==S.lh?`style="height:${rowH}px"`:''}>${inner}</div></div>`}).join('');
+   return `<div class="sec ${sel?'sel':''} ${S.editSec===sc?'open':''}" data-i="${i}" style="left:${P(sc.step)};width:${P(sc.len)};--c:${t.color}">${sc.notes.filter(n=>n.step<sc.len).map(n=>`<i class="mn" style="left:${P(n.step)};width:max(2px,calc(${Math.min(n.len,sc.len-n.step)}*var(--pps) - 1px));top:calc(3px + ${(1-(n.note-lo)/sp).toFixed(3)}*(100% - 10px))"></i>`).join('')}${sel?'<button class="sx" aria-label="Delete section">×</button><i class="srs"></i>':''}</div>`}).join('');
+  return `<div class="row ${t.id===S.sel?'sel':''}" data-t="${t.id}" style="--c:${t.color}"><div class="th" ${extra?`style="height:calc(var(--lh) + ${extra}px);align-items:flex-start"`:''}><span class="chip" style="background:${t.color}"></span><input class="tname" value="${esc(t.name)}" aria-label="Track name">${t.mode==='vocal'?`<button class="mb v" data-a="expand" title="Show / hide every take">VOX ${t.expand?'▴':'▾'}</button>`:`<button class="mb ${t.mode==='keys'?'k':''}" data-a="mode" title="Switch raw audio / across pitch">${t.mode==='keys'?'KEYS':'AUDIO'}</button>`}<button class="ms ${t.mute?'on':''}" data-a="mute">M</button><button class="ss ${t.solo?'on':''}" data-a="solo">S</button><button class="fxb ${t.fx.length?'has':''}" data-a="edit" title="Edit track: mixer + effects">FX${t.fx.length?' '+t.fx.length:''}</button>${knob(t,'vol')}</div><div class="lane ${smp||t.mode==='vocal'?'':'miss'}" data-t="${t.id}" ${extra?`style="height:calc(var(--lh) + ${extra}px)"`:''}>${inner}</div></div>`}).join('');
  const lw=Math.max(S.pps,(S.loopEnd-S.loopStart)*S.pps);
- $('#rows').innerHTML=`<div class="stick"><div class="row loopr"><div class="th">Loop <button data-a="loopAll">Whole song</button></div><div class="lane" id="ll"><div id="loopreg" class="${loopOn()?'':'off'}" style="left:${S.loopStart*S.pps}px;width:${lw}px"><i class="lh l"></i><b>${lw>70?(S.loopEnd-S.loopStart<=16&&S.loopStart%16===0?`Bar ${S.loopStart/16+1}`:`Bars ${bf(S.loopStart/16+1)}–${bf(S.loopEnd/16)}`):''}</b><i class="lh r"></i></div></div></div><div class="row ruler"><div class="th">${S.tracks.length} track${S.tracks.length===1?'':'s'} · ${S.bpm} BPM</div><div class="lane" id="rl">${marks}</div></div></div>${rows}<div class="row addrow"><div class="th"><button data-a="addA">+ Audio</button><button data-a="addK">+ Keys</button><button data-a="addV">+ Vocal</button></div><div class="lane"></div></div>`;
+ $('#rows').innerHTML=`<div class="stick"><div class="row loopr"><div class="th">Loop <button data-a="loopAll">Whole song</button></div><div class="lane" id="ll"><div id="loopreg" class="${loopOn()?'':'off'}" style="left:${P(S.loopStart)};width:${P(Math.max(1,S.loopEnd-S.loopStart))}"><i class="lh l"></i><b>${lw>70?(S.loopEnd-S.loopStart<=16&&S.loopStart%16===0?`Bar ${S.loopStart/16+1}`:`Bars ${bf(S.loopStart/16+1)}–${bf(S.loopEnd/16)}`):''}</b><i class="lh r"></i></div></div></div><div class="row ruler"><div class="th">${S.tracks.length} track${S.tracks.length===1?'':'s'} · ${S.bpm} BPM</div><div class="lane" id="rl">${marks}</div></div></div>${rows}<div class="row addrow"><div class="th"><button data-a="addA">+ Audio</button><button data-a="addK">+ Keys</button><button data-a="addV">+ Vocal</button></div><div class="lane"></div></div>`;
  hw=$('.th')?.offsetWidth||hw}
 function renderLib(){const q=$('#lq').value.trim().toLowerCase();const list=[...lib.values()].filter(s=>s.kind!=='take'&&(!q||s.name.toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
  $('#libList').innerHTML=list.map(s=>`<div class="li" draggable="true" data-s="${esc(s.id)}"><button data-a="pv" aria-label="Preview">▶</button><div><b>${esc(s.name)}</b><small><span class="src ${s.source}">${{built:'built-in',db:'cloud',gen:'11labs',local:'local'}[s.source]}</span>${s.tonal?'root '+nn(s.root):'one-shot'}</small></div><button data-a="ld" title="Load on the selected track">Load</button><button data-a="nt" title="New track with this sound">+Trk</button></div>`).join('')||'<p class="hint" style="padding:10px">No sounds match.</p>'}
@@ -449,12 +475,13 @@ function renderInsp(){const t=cur();if(!t){$('#ibar').innerHTML='<span class="hi
  ${t.mode==='keys'?`<label title="The note the sample plays at its original speed">Root <select data-a="root" ${smp?'':'disabled'}>${roots}</select></label><button data-a="detect">Detect</button><button data-a="gate" class="${t.gate?'on':''}" title="On: notes cut off at their length. Off: one-shot, rings out.">Gate</button>`:''}
  <span class="grow"></span><button data-a="del" class="danger">Delete track</button><button data-a="min" title="Collapse">${$('#insp').classList.contains('min')?'▴':'▾'}</button>`;
  if(t.mode==='keys'){let keys='';for(let m=HI;m>=LO;m--)keys+=`<div class="pk ${[1,3,6,8,10].includes(m%12)?'b':''}" data-m="${m}">${m%12===0?nn(m):''}</div>`;
-  const pat=[];for(let r=0;r<12;r++){const bl=[1,3,6,8,10].includes((12-r)%12);pat.push(`${bl?'#131416':'#1a1c1f'} ${r*RH}px ${(r+1)*RH}px`)}
-  const bg=`repeating-linear-gradient(90deg,#50555d 0 1px,transparent 1px ${S.pps*16}px),repeating-linear-gradient(90deg,#30343a 0 1px,transparent 1px ${S.pps*4}px),repeating-linear-gradient(90deg,#23262a 0 1px,transparent 1px ${S.pps}px),repeating-linear-gradient(180deg,#26292d 0 1px,transparent 1px ${RH}px),linear-gradient(180deg,${pat.join(',')}) 0 0/100% ${12*RH}px`;
+  const pat=[];for(let r=0;r<12;r++){const bl=[1,3,6,8,10].includes((12-r)%12);pat.push(`${bl?'#131416':'#1a1c1f'} calc(var(--rh)*${r}) calc(var(--rh)*${r+1})`)}
+  const kbg=`linear-gradient(180deg,${pat.join(',')})`;
   const sc=S.editSec&&t.sections.includes(S.editSec)?S.editSec:null;
   if(!sc){$('#ibody').innerHTML=`<p class="hint">This is a pitched track built from <b>MIDI sections</b>. Tap an empty spot on its lane to add a 1-bar section. Tap a section to select it — then drag it to move, drag its right edge to resize, or hit the red × to delete. <b>Double-tap a section</b> to open its notes here.${t.sections.length?'':' This track has no sections yet.'}</p>`;return}
-  $('#ibody').innerHTML=`<div class="envbar"><b>Section · bars ${bf(sc.step/16+1)}–${bf((sc.step+sc.len)/16)}</b><button data-a="sl-">− bar</button><button data-a="sl+">+ bar</button><span class="grow"></span><button data-a="dn" id="dnBtn" class="danger" disabled>Delete note</button><button data-a="scx">Close</button></div><div id="prs"><div id="prin" style="height:${(HI-LO+1)*RH}px"><div id="pkeys">${keys}</div><div id="pgrid" style="width:${sc.len*S.pps}px;height:${(HI-LO+1)*RH}px;background:${bg}"><div id="pnotes"></div><div id="pph"></div></div></div></div>`;
-  paintNotes();const ns=sc.notes.map(n=>n.note);const c=ns.length?ns.reduce((a,b)=>a+b)/ns.length:(smp?.root??60);const prs=$('#prs');prs.scrollTop=(HI-c)*RH-prs.clientHeight/2}
+  $('#ibody').innerHTML=`<div class="envbar"><b>Section · ${sc.len<=16&&sc.step%16===0?'bar '+(sc.step/16+1):'bars '+bf(sc.step/16+1)+'–'+bf((sc.step+sc.len)/16)}</b><button data-a="sl-">− bar</button><button data-a="sl+">+ bar</button><span class="grow"></span><button data-a="dn" id="dnBtn" class="danger" disabled>Delete note</button><button data-a="scx">Close</button></div><div id="prs"><div id="prin" style="--ppps:${S.prPps}px;--rh:${S.rh}px;--plen:${sc.len};--kbg:${kbg}"><div id="pkeys">${keys}</div><div id="pgrid"><div id="pnotes"></div><div id="pph"></div></div></div></div>`;
+  pinchable($('#prs'),{get:()=>({x:S.prPps,y:S.rh}),set:(x,y,l)=>setPrZoom(x,y,l),offX:()=>46,offY:()=>0,begin:()=>{nd=null;if(kh!=null){noteOff(kh);kh=null}}});
+  paintNotes();const ns=sc.notes.map(n=>n.note);const c=ns.length?ns.reduce((a,b)=>a+b)/ns.length:(smp?.root??60);const prs=$('#prs');prs.scrollTop=(HI-c)*S.rh-prs.clientHeight/2}
  else if(S.editClip&&t.clips.includes(S.editClip)&&smp){$('#ibody').innerHTML=`<div class="envbar"><b>Volume line</b><span class="hint">Drag across to draw · drag a dot to move it · tap a dot to remove</span><span class="grow"></span><button data-a="envPlay">▶ Clip</button><button data-a="envReset">Reset</button></div><div id="envBox"><svg id="envSvg"></svg></div>`;requestAnimationFrame(drawEnv)}
  else $('#ibody').innerHTML=`<p class="hint">Tap an empty spot on this track's lane to drop <b>${esc(smp?.name||'a sample')}</b> there. <b>Tap a clip to select it</b> — selected clips can be dragged, and the clip's waveform opens here so you can draw its volume line. Swap the sample above anytime; every clip on the track follows.</p>`}
 function renderVoxInsp(t){
@@ -469,7 +496,7 @@ function renderVoxInsp(t){
  <label class="nudge" title="Slide the recording earlier/later if it sounds out of time">Nudge <input type="range" min="-150" max="150" step="5" value="${c.nudge||0}" data-a="nudge"><em>${c.nudge||0} ms</em></label><span class="grow"></span>${S.vTab==='env'?'<button data-a="envPlay">▶ Clip</button><button data-a="envReset">Reset</button>':''}</div>
  ${S.vTab==='env'?'<div id="envBox"><svg id="envSvg"></svg></div>':`<div class="tks">${c.takes.map((id,k)=>`<div class="tk ${k===c.take?'on':''}" data-k="${k}"><button data-a="tkpv" aria-label="Play take">▶</button><svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="${lib.get(id)?.wave||''}"/></svg><button data-a="tkuse" class="${k===c.take?'on':''}">${k===c.take?'Using':'Use'} take ${k+1}</button><button data-a="tkdel" aria-label="Delete take">✕</button></div>`).join('')}</div>`}`;
  if(S.vTab==='env')requestAnimationFrame(drawEnv)}
-function paintNotes(){const sc=S.editSec,pn=$('#pnotes');if(!sc||!pn)return;const k=sc.notes.filter(n=>S.selSet.has(n)).length,db=$('#dnBtn');if(db){db.disabled=!k;db.textContent=k>1?`Delete ${k} notes`:'Delete note'}pn.innerHTML=sc.notes.map((n,i)=>`<div class="nt ${S.selSet.has(n)?'sel':''}" data-i="${i}" style="left:${n.step*S.pps}px;top:${(HI-n.note)*RH}px;width:${Math.max(6,n.len*S.pps-1)}px;opacity:${(.5+.5*(n.vel??1)).toFixed(2)}"><i class="rs"></i></div>`).join('')}
+function paintNotes(){const sc=S.editSec,pn=$('#pnotes');if(!sc||!pn)return;const k=sc.notes.filter(n=>S.selSet.has(n)).length,db=$('#dnBtn');if(db){db.disabled=!k;db.textContent=k>1?`Delete ${k} notes`:'Delete note'}pn.innerHTML=sc.notes.map((n,i)=>`<div class="nt ${S.selSet.has(n)?'sel':''}" data-i="${i}" style="left:${PP(n.step)};top:calc(var(--rh)*${HI-n.note});width:max(6px,calc(var(--ppps)*${n.len} - 1px));opacity:${(.5+.5*(n.vel??1)).toFixed(2)}"><i class="rs"></i></div>`).join('')}
 function renderAll(){$('#bpm').value=S.bpm;$('#bars').value=S.bars;$('#pname').value=S.name;renderArr();renderLib();renderInsp();updSelbar()}
 const touched=()=>{renderArr();save()};
 
@@ -594,8 +621,8 @@ $('#ibody').addEventListener('pointerdown',e=>{const t=cur();if(!t||t.mode!=='ke
  e.preventDefault();const els=[];for(const el of $$('.nt')){const o=sc.notes[+el.dataset.i];if(S.selSet.has(o))els.push({o,el,s0:o.step,n0:o.note,l0:o.len})}
  nd={t,sc,els,x:e.clientX,y:e.clientY,rs:!!e.target.closest('.rs'),moved:false,lo:Math.min(...els.map(x=>x.s0)),hi:Math.max(...els.map(x=>x.s0)),nlo:Math.min(...els.map(x=>x.n0)),nhi:Math.max(...els.map(x=>x.n0)),lastN:n.note,ref:n};nt.setPointerCapture(e.pointerId)});
 $('#ibody').addEventListener('pointermove',e=>{if(!nd)return;const dx=e.clientX-nd.x,dy=e.clientY-nd.y;if(Math.abs(dx)+Math.abs(dy)>4)nd.moved=true;if(!nd.moved)return;
- if(nd.rs){const d=Math.round(dx/(S.pps*S.snap))*S.snap;for(const x of nd.els){x.o.len=Math.max(S.snap,x.l0+d);x.el.style.width=Math.max(6,x.o.len*S.pps-1)+'px'}}
- else{const d=clamp(Math.round(dx/(S.pps*S.snap))*S.snap,-nd.lo,nd.sc.len-1-nd.hi),dn=clamp(-Math.round(dy/RH),LO-nd.nlo,HI-nd.nhi);for(const x of nd.els){x.o.step=x.s0+d;x.o.note=x.n0+dn;x.el.style.left=x.o.step*S.pps+'px';x.el.style.top=(HI-x.o.note)*RH+'px'}if(nd.ref.note!==nd.lastN){nd.lastN=nd.ref.note;tapNote(nd.lastN)}}});
+ if(nd.rs){const d=Math.round(dx/(S.prPps*S.snap))*S.snap;for(const x of nd.els){x.o.len=Math.max(S.snap,x.l0+d);x.el.style.width=Math.max(6,x.o.len*S.prPps-1)+'px'}}
+ else{const d=clamp(Math.round(dx/(S.prPps*S.snap))*S.snap,-nd.lo,nd.sc.len-1-nd.hi),dn=clamp(-Math.round(dy/S.rh),LO-nd.nlo,HI-nd.nhi);for(const x of nd.els){x.o.step=x.s0+d;x.o.note=x.n0+dn;x.el.style.left=x.o.step*S.prPps+'px';x.el.style.top=(HI-x.o.note)*S.rh+'px'}if(nd.ref.note!==nd.lastN){nd.lastN=nd.ref.note;tapNote(nd.lastN)}}});
 function endNd(){if(!nd)return;const {moved,rs,ref}=nd;nd=null;if(moved){sup=performance.now();if(rs)S.noteLen=ref.len;paintNotes();touched()}}
 $('#ibody').addEventListener('pointerup',()=>{if(kh!=null){noteOff(kh);kh=null}endNd()});
 $('#ibody').addEventListener('pointercancel',()=>{if(kh!=null){noteOff(kh);kh=null}endNd()});
@@ -606,7 +633,7 @@ $('#ibody').addEventListener('click',e=>{const t=cur(),sc=S.editSec;if(!t||t.mod
   if(k==='scx'){S.editSec=null;clearSel();renderInsp();renderArr();updSelbar()}return}
  const nt=e.target.closest('.nt');if(nt)return pick(sc.notes[+nt.dataset.i],t);
  if(e.target.id!=='pgrid'&&e.target.id!=='pnotes')return;if(S.multi)return;
- const r=$('#pgrid').getBoundingClientRect();const step=clamp(Math.floor((e.clientX-r.left)/S.pps/S.snap)*S.snap,0,sc.len-1),note=clamp(HI-Math.floor((e.clientY-r.top)/RH),LO,HI);
+ const r=$('#pgrid').getBoundingClientRect();const step=clamp(Math.floor((e.clientX-r.left)/S.prPps/S.snap)*S.snap,0,sc.len-1),note=clamp(HI-Math.floor((e.clientY-r.top)/S.rh),LO,HI);
  if(!lib.get(t.sampleId))return toast('Pick a sample for this track first');const n={step,len:S.noteLen,note,vel:.9};sc.notes.push(n);S.selSet=new Set([n]);S.editClip=null;tapNote(note);paintNotes();touched();updSelbar()});
 
 /* ---------- playing notes: mouse, computer keys, MIDI ---------- */
@@ -746,7 +773,7 @@ spl.addEventListener('pointerup',endSp);spl.addEventListener('pointercancel',end
 spl.addEventListener('dblclick',()=>{if(ins.classList.contains('min')){ins.classList.remove('min');const h=Math.round(innerHeight*.42);setInsH(h);LS.set('sb.insH',h)}else{ins.classList.add('min');LS.set('sb.insH',0)}renderInsp()});
 
 /* ---------- playhead loop ---------- */
-function frame(){const p=curPos(),x=p*S.pps;$('#ph').style.transform=`translateX(${hw+x}px)`;const pp=$('#pph');if(pp){const o=S.editSec?S.editSec.step:0;pp.style.transform=`translateX(${(p-o)*S.pps}px)`}
+function frame(){const p=curPos(),x=p*S.pps;$('#ph').style.transform=`translateX(${hw+x}px)`;const pp=$('#pph');if(pp){const o=S.editSec?S.editSec.step:0;pp.style.transform=`translateX(${(p-o)*S.prPps}px)`}
  if(S.playing){const a=$('#arr');if(hw+x>a.scrollLeft+a.clientWidth-30||x<a.scrollLeft)a.scrollLeft=Math.max(0,x-40)}requestAnimationFrame(frame)}
 window.addEventListener('resize',()=>{hw=$('.th')?.offsetWidth||hw});
 document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state==='suspended')ctx.resume()},{passive:true});
