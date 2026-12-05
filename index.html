@@ -667,6 +667,10 @@ body.rlist #rhyPg{overflow-y:auto;gap:10px;padding:8px 12px 16px}
 .bpad.hit{background:linear-gradient(160deg,#ff8a55,#e0602c)!important;box-shadow:0 0 18px #f0733f99,0 0 0 1px #ffb38f inset;transition:none}
 .bpad{transition:background .35s,box-shadow .45s}
 @media (prefers-reduced-motion:reduce){#bglow{display:none}}
+
+#bglow{transform-origin:50% 100%}
+#bglowT{position:fixed;left:0;right:0;top:0;height:40vh;pointer-events:none;z-index:33;opacity:0;background:radial-gradient(ellipse 80% 70% at 50% 0%,#ffffff14,#d4f36b0a 50%,transparent 75%)}
+@media (prefers-reduced-motion:reduce){#bglowT{display:none}}
 </style></head><body>
 
 <header id="tp">
@@ -1909,15 +1913,24 @@ function insertRhythm(d){if(!d.hits.length)return toast('Tap some dots first');c
  for(const h of t.clips)if(h.step===c){const p=g.querySelector(`.bpad[data-pad="${h.pad}"]`);if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),110)}}})();
 
 
-/* ---------- subtle beat lights ---------- */
-(function beatFx(){const glow=document.createElement('div');glow.id='bglow';document.body.appendChild(glow);let lastB=-1,lastS=-1;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- beat lights: kinetic pulse driven by the drums that are playing ---------- */
+const drumRole=s=>{const n=((s?.name||'')+' '+(s?.category||'')).toLowerCase();return /kick|\b808|\bbd\b|bass ?drum/.test(n)?'kick':/snare|clap|snap|rim/.test(n)?'snare':/hat|\bhh\b|cymbal|shaker|ride|tamb/.test(n)?'hat':'perc'};
+(function beatFx(){const mk=(id)=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d},glow=mk('bglow'),top=mk('bglowT');let lastB=-1,lastS=-1,lastHit=-1e9;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stage=()=>PADP==='mel'?[$('#insp')]:PADP==='rhy'?[$('#rhyPg .dgrid'),$('#rhyPg .bpads')]:PADP==='sec'?[$('#secPg .slayers')]:[$('#arr')];
+ const fire=role=>{if(calm)return;const now=performance.now();lastHit=now;
+  if(role==='kick'){glow.animate([{opacity:1,transform:'scaleY(1.12)'},{opacity:0,transform:'scaleY(1)'}],{duration:520,easing:'cubic-bezier(.15,.8,.3,1)'});for(const el of stage())el&&el.animate([{transform:'scale(1.006) translateY(-1px)'},{transform:'none'}],{duration:170,easing:'ease-out'});$('#transport').animate([{boxShadow:'0 0 30px #d4f36b77'},{boxShadow:'0 0 0 #0000'}],{duration:480,easing:'ease-out'})}
+  else if(role==='snare')top.animate([{opacity:.9},{opacity:0}],{duration:320,easing:'ease-out'});
+  else if(role==='hat')$('#transport').animate([{boxShadow:'0 0 10px #ffffff2e'},{boxShadow:'0 0 0 #0000'}],{duration:180,easing:'ease-out'});
+  else glow.animate([{opacity:.45},{opacity:0}],{duration:300,easing:'ease-out'})};
  (function tick(){requestAnimationFrame(tick);if(!S.playing){if(lastB!==-1){lastB=-1;lastS=-1;$$('.nt.ply,#pchords .cc.ply').forEach(x=>x.classList.remove('ply'))}return}
-  const L=PADP?Math.max(1,padLoopLen()):0,p=PADP?curPos()%L:curPos(),b=Math.floor(p/BEAT());
-  if(b!==lastB){lastB=b;const down=b%(BAR()/BEAT())===0;if(!calm){glow.animate([{opacity:down?1:.55},{opacity:0}],{duration:down?620:420,easing:'cubic-bezier(.2,.7,.3,1)'});
-   $('#transport').animate([{boxShadow:`0 0 ${down?28:18}px ${down?'#d4f36b70':'#d4f36b3a'}`},{boxShadow:'0 0 0 #0000'}],{duration:down?600:400,easing:'ease-out'})}}
-  const st=Math.floor(p);if(st===lastS||PADP!=='mel'||MELVIEW!=='edit')return;lastS=st;const sc=padSec();
-  $$('#pnotes .nt').forEach(el=>{const n=sc.notes[+el.dataset.i];el.classList.toggle('ply',!!n&&p>=n.step&&p<n.step+n.len)});
-  $$('#pchords .cc').forEach(el=>{const a=+el.dataset.cst,l=+el.dataset.cln;el.classList.toggle('ply',p>=a&&p<a+l&&el.classList.contains('on'))})})()})();
+  const L=PADP?Math.max(1,padLoopLen()):0,p=PADP?curPos()%L:curPos(),st=Math.floor(p);
+  if(st!==lastS){lastS=st;const roles=new Set();
+   for(const tr of (PADP?PT():visT())){if(tr.mode!=='audio'||tr.mute)continue;const ls=tr.pad?st%padLenOf(tr):st;
+    for(const c of tr.clips){if(c.step!==ls)continue;if(tr.pmute&&c.pad!=null&&(tr.pmute[c.pad]||(tr.psolo?.some(Boolean)&&!tr.psolo[c.pad])))continue;const sm=clipSmp(tr,c);if(sm&&(catOf(sm)==='drums'||tr.pad))roles.add(drumRole(sm))}}
+   for(const r of ['kick','snare','perc','hat'])if(roles.has(r)){fire(r);if(r==='kick'||r==='snare')break}
+   if(PADP==='mel'&&MELVIEW==='edit'){const sc=padSec();$$('#pnotes .nt').forEach(el=>{const n=sc.notes[+el.dataset.i];el.classList.toggle('ply',!!n&&p>=n.step&&p<n.step+n.len)});
+    $$('#pchords .cc').forEach(el=>{const a=+el.dataset.cst,l=+el.dataset.cln;el.classList.toggle('ply',p>=a&&p<a+l&&el.classList.contains('on'))})}}
+  const b=Math.floor(p/BEAT());if(b!==lastB){lastB=b;if(!calm&&performance.now()-lastHit>stepDur()*BAR()*1000){const down=b%(BAR()/BEAT())===0;glow.animate([{opacity:down?.8:.45},{opacity:0}],{duration:down?620:420,easing:'cubic-bezier(.2,.7,.3,1)'})}}})()})();
 
 /* ---- Melody tab: chord guide lane + shaded chord tones ---- */
 function melChordCells(sc){const B=BAR(),out=[],ch=(sc.chords||[]).slice().sort((a,b)=>a.step-b.step);
