@@ -565,6 +565,11 @@ header#tp{padding:5px 10px 4px}
 .pgi{flex:none;height:auto!important;white-space:normal}.pgl{max-height:56vh}
 .pgfoot button.on{background:transparent!important;border-color:var(--lime)!important;color:var(--lime)!important}.pgk{font-size:13px}
 .pgi.on{color:var(--ink)!important;background:#d4f36b14!important;border-color:var(--lime)!important}.pgi.on b{color:var(--lime)}
+
+.pgsty{margin-top:10px}.pgsty small{display:block;font-size:12px;color:var(--mute);margin-bottom:5px}.pgsty div{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.pgsty button{flex:none;min-height:36px;border-radius:10px;padding:0 11px;font-size:14px}.pgsty button.on{background:#5b2b86!important;border-color:#8a4fc4!important;color:#f1e6ff!important;font-weight:700}
+.pgfoot{grid-template-columns:1fr 1fr}
+.mhear.on svg{stroke:#c9a6ff}
 </style></head><body>
 
 <header id="tp">
@@ -738,7 +743,7 @@ function blip(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequen
 function scheduleStep(c,getCh,gstep,t){const sd=stepDur();for(const tr of PT()){const step=tr.pad?gstep%padLenOf(tr):gstep;
  if(tr.mode==='vocal'){if(vox&&vox.t===tr&&c===ctx)continue;for(const cl of tr.clips)if(cl.step===step){const s=clipSmp(tr,cl);if(s?.buffer){const nd=(cl.nudge||0)/1000;voice(c,getCh(tr).input,s.buffer,t+Math.max(0,nd),{off:Math.max(0,-nd),env:cl.env})}}continue}
  if(hum&&hum.t===tr&&c===ctx)continue;if(tr.mode==='audio'){const dest=getCh(tr).input;for(const cl of tr.clips)if(cl.step===step){const cs=clipSmp(tr,cl);if(!cs?.buffer)continue;const A=clipArgs(cs,cl);voice(c,dest,A.b,t,{off:A.off,rate:A.rate,dur:A.dur,env:cl.env,rel:.01,vel:10**((cl.gain||0)/20)})}continue}const smp=lib.get(tr.sampleId);if(!smp||!smp.buffer)continue;const dest=getCh(tr).input;
- for(const sc of tr.sections){const r=step-sc.step;if(r<0||r>=sc.len)continue;if(tr.pad==='mel'&&PADP==='mel'&&PADO.hearCh!==false&&sc.chords)for(const ch of sc.chords)if(ch.step===r)for(const note of chordVoicing(ch.name)){const K=keyArgs(tr,smp,note);voice(c,dest,smp.buffer,t,{off:K.off,rate:K.rate,dur:Math.min(ch.len*sd,K.max),vel:.32,atk:Math.max(K.atk,.012),rel:Math.max(K.rel,.12)})}
+ for(const sc of tr.sections){const r=step-sc.step;if(r<0||r>=sc.len)continue;if(tr.pad==='mel'&&PADP==='mel'&&PADO.hearCh!==false&&sc.chords)for(const ch of sc.chords){const o=r-ch.step;if(o<0||o>=ch.len)continue;for(const e of chordEvents(ch))if(e.o===o){const K=keyArgs(tr,smp,e.n);voice(c,dest,smp.buffer,t+(e.d||0)/1000,{off:K.off,rate:K.rate,dur:Math.min(e.l*sd,K.max),vel:e.v,atk:Math.max(K.atk,.008),rel:Math.max(K.rel,e.l>2?.12:.06)})}}
   for(const n of sc.notes)if(n.step===r){const K=keyArgs(tr,smp,n.note);voice(c,dest,smp.buffer,t+(n.d||0)/1000,{off:K.off,rate:K.rate,dur:tr.gate?Math.min(n.len*sd,K.max):K.max,vel:n.vel??1,atk:K.atk,rel:K.rel})}}}}
 function keyArgs(t,s,note){const D=s.buffer.duration,st=t.sStart||0,en=t.sEnd??1,rate=2**((note-s.root+(t.tune||0))/12);return {off:st*D,rate,max:(en-st)*D/rate,atk:(t.atk??2)/1000,rel:(t.rel??30)/1000}}
 const decode=ab=>{ensureCtx();return new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))};
@@ -1661,25 +1666,44 @@ const progFind=k=>PROGLIB.find(p=>p.n===k||p.r===k);
 function progNames(P,k){const N=keyFlats(k)?NOTEF:NOTE,off=P.m===k.q?0:k.q==='min'?3:9;return P.c.map(([d,q])=>N[(k.pc+off+d)%12]+q)}
 function applyProg(label){const sc=padSec(),k=melKey(),P=progFind(label);if(!P)return;const names=progNames(P,k),B=BAR(),bars=sc.len/B,n=names.length;
  let seq=names;if(n<bars&&bars%n===0)seq=Array.from({length:bars},(_,i)=>names[i%n]);const span=sc.len/seq.length;
- sc.chords=seq.map((name,i)=>({name,step:Math.round(i*span),len:Math.round((i+1)*span)-Math.round(i*span)}));sc.prog=P.n;touched();renderInsp()}
+ const sty=sc.chords?.[0]?.sty||PADO.cst||'long';sc.chords=seq.map((name,i)=>({name,step:Math.round(i*span),len:Math.round((i+1)*span)-Math.round(i*span),sty}));sc.prog=P.n;touched();renderInsp()}
 let PFILT=LS.get('sb.pgen','All'),PPREV=null;
 function progPreview(names){if(S.playing)return;clearTimeout(PPREV);let i=0;const go=()=>{if(i>=names.length||S.playing)return;tapChord(names[i++]);PPREV=setTimeout(go,520)};go()}
 function openProgs(){const k=melKey();
  const draw=()=>{const sc=padSec(),L=PROGLIB.filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===k.q?0:1)-(b.m===k.q?0:1));
   $('#genCard').querySelector('.pgl').innerHTML=L.map(p=>{const nm=progNames(p,k);return `<button class="pgi ${sc.prog===p.n?'on':''}" data-pg="${esc(p.n)}"><span class="pgt"><b>${esc(p.n)}</b><small>${p.m===k.q?esc(p.r)+' · ':''}${esc(p.d)}</small></span><span class="pgc">${nm.map(c=>`<i>${prettyCh(c)}</i>`).join('')}</span></button>`}).join('');
-  $$('#genCard .pgf button').forEach(b=>b.classList.toggle('on',b.dataset.f===PFILT))};
+  $$('#genCard .pgf button').forEach(b=>b.classList.toggle('on',b.dataset.f===PFILT));const cs=PADO.hearCh===false?'off':chStyle(sc);$$('#genCard [data-sty]').forEach(b=>b.classList.toggle('on',b.dataset.sty===cs))};
  sheet('Progressions','chords',`<p class="hint pgk">In ${kName(k)} · tap to try it. Press ▶ to hear it under your melody.</p>
   <div class="pgf">${PGEN.map(g=>`<button data-f="${g}">${g}</button>`).join('')}</div><div class="pgl"></div>
-  <div class="pgfoot"><button data-pgnone>No chords</button><button data-pghear class="${PADO.hearCh!==false?'on':''}">${PADO.hearCh!==false?'🔊 Chords audible':'🔇 Chords muted'}</button></div>`);
+  <div class="pgsty"><small>Play chords as</small><div>${[...Object.entries(CSTY),["off","Silent"]].map(([k,l])=>`<button data-sty="${k}">${l}</button>`).join("")}</div></div><div class="pgfoot"><button data-pgnone>No chords</button><button data-pgins>Insert as notes</button></div>`);
  draw();const card=$('#genCard');
  card.onclick=e=>{const b=e.target.closest('button');if(!b||!card.querySelector('.pgl'))return;const sc=padSec();
   if(b.dataset.a==='x'){clearTimeout(PPREV);return closeSheet()}
   if(b.dataset.f){PFILT=b.dataset.f;LS.set('sb.pgen',PFILT);return draw()}
   if(b.dataset.pg){applyProg(b.dataset.pg);paintMel();draw();progPreview(progNames(progFind(b.dataset.pg),k));return}
   if(b.dataset.pgnone!=null){delete sc.chords;sc.prog=null;touched();paintMel();renderInsp();return draw()}
+  if(b.dataset.sty){setChStyle(b.dataset.sty);return draw()}
+  if(b.dataset.pgins!=null){insertChordNotes();return closeSheet()}
   if(b.dataset.pghear!=null){PADO.hearCh=PADO.hearCh===false;LS.set('sb.pado',PADO);b.classList.toggle('on',PADO.hearCh!==false);b.textContent=PADO.hearCh!==false?'🔊 Chords audible':'🔇 Chords muted';paintMel()}}}
 // voice a chord in a comfortable mid register (E3–D♯4), always low enough to sit under the melody
 function chordVoicing(name){const p=parseChord(name);if(!p)return [];return [...new Set(p.ints.map(i=>52+((p.root+i-52)%12+12)%12))].sort((a,b)=>a-b)}
+/* ---------- chord styles: how the backing chords are played ---------- */
+const CSTY={long:'Long',short:'Short stabs',strum:'Strum',arp:'Arp ↑',arpud:'Arp ↑↓'};
+const CSTI={long:'<path d="M3 12h18" stroke-width="3"/>',short:'<path d="M3 12h3M9.5 12h3M16 12h3" stroke-width="3"/>',strum:'<path d="M5 18l3-12M10 18l3-12M15 18l3-12"/>',arp:'<path d="M3 18h4v-4h4v-4h4V6h4"/>',arpud:'<path d="M3 18h4v-6h4V6h4v6h4v6"/>',off:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'};
+const chStyle=sc=>sc?.chords?.[0]?.sty||'long';
+// note events for one chord, offsets in steps from the chord start
+function chordEvents(ch){const v=chordVoicing(ch.name);if(!v.length)return [];const L=ch.len,B=BEAT(),out=[],sty=ch.sty||'long';
+ if(sty==='long')return v.map(n=>({o:0,l:L,n,v:.32}));
+ if(sty==='short'){for(let o=0;o<L;o+=B)for(const n of v)out.push({o,l:Math.min(2,L-o),n,v:o%(B*2)?.26:.34});return out}
+ if(sty==='strum'){const S2=B*2;for(let o=0,k=0;o<L;o+=S2,k++){const up=k%2===1,vv=up?[...v].reverse():v;vv.forEach((n,i)=>out.push({o,l:Math.min(S2,L-o),n,v:up?.24:.32,d:i*28}))}return out}
+ const top=[...v,v[0]+12],seq=sty==='arpud'?[...top,...top.slice(1,-1).reverse()]:top;for(let o=0,i=0;o<L;o+=2,i++)out.push({o,l:Math.min(2,L-o),n:seq[i%seq.length],v:.34});return out}
+function setChStyle(st){const sc=padSec();if(st==='off'){PADO.hearCh=false}else{PADO.hearCh=true;for(const c of sc.chords||[])c.sty=st;PADO.cst=st}LS.set('sb.pado',PADO);touched();paintMel();
+ if(!S.playing&&st!=='off'&&sc.chords?.length){ensureCtx();play()}}
+function insertChordNotes(){const sc=padSec();if(!sc.chords?.length)return toast('Pick a progression first');let n=0;
+ for(const ch of sc.chords)for(const e of chordEvents(ch)){const st=ch.step+e.o;if(st>=sc.len)continue;sc.notes.push({step:st,len:e.l,note:e.n,vel:+Math.min(1,e.v*2.4).toFixed(2),...(e.d?{d:e.d}:{})});n++}
+ PADO.hearCh=false;LS.set('sb.pado',PADO);touched();paintMel();renderInsp();toast(`Inserted ${n} notes (${CSTY[chStyle(sc)]}) — chord backing muted so they don’t double. Undo to take them back.`)}
+function chStyleMenu(b){const sc=padSec(),cur=PADO.hearCh===false?'off':chStyle(sc),r=b.getBoundingClientRect();
+ showCtx(Math.max(8,r.right-220),r.bottom+6,[...Object.entries(CSTY).map(([k,l])=>({label:(cur===k?'✓ ':'   ')+l,fn:()=>setChStyle(k)})),{label:(cur==='off'?'✓ ':'   ')+'Silent (shading only)',fn:()=>setChStyle('off')},'-',{label:'Insert as notes in the roll',fn:insertChordNotes}])}
 function melKey(){const t=padTrack('mel');if(!t.mkey)t.mkey=keyOf(S.key)||{pc:0,q:'min'};return t.mkey}
 const keyFlats=k=>{const rel=k.q==='min'?(k.pc+3)%12:k.pc;return [5,10,3,8,1,6].includes(rel)};
 const kName=k=>(keyFlats(k)?NOTEF:NOTE)[k.pc]+(k.q==='maj'?' Major':' Minor');
@@ -1692,7 +1716,7 @@ function paintMel(){const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),ba
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
   <label class="mbox"><small>Bars</small><select id="mBars">${[1,2,4,8].map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label>
   <button class="mbox mprog mpbtn" data-mprogs><b>${esc(sc.chords?.length?(cur||"Custom"):"Chords…")}</b></button>
-  <button class="mshuf mhear ${PADO.hearCh!==false?'on':''}" data-mhear aria-label="Hear chords">${PADO.hearCh!==false?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}</button><button class="mshuf" data-mshuf aria-label="Try another progression"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>`}
+  <button class="mshuf mhear ${PADO.hearCh!==false?'on':''}" data-mhear aria-label="Chord style"><svg viewBox="0 0 24 24">${CSTI[PADO.hearCh===false?'off':chStyle(sc)]}</svg></button><button class="mshuf" data-mshuf aria-label="Try another progression"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>`}
 function melNew(){const t=padTrack('mel'),sc=padSec();if(sc.notes.length&&(!t.libId||t.libSnap!==melSnap(t,sc))&&!confirm('Start a new melody? Unsaved notes will be cleared (undo can bring them back).'))return;sc.notes=[];delete sc.chords;sc.prog=null;sc.gen=undefined;t.libId=null;t.libName=null;S.selSet=new Set();touched();paintMel();renderInsp()}
 function melStep(d){const t=padTrack('mel'),L=tonalList();if(!L.length)return;let i=L.findIndex(s=>s.id===t.sampleId);i=(i+d+L.length)%L.length;const s=L[i];loadInto(t,s,true);paintMel();if(!S.playing){loadSample(s).then(()=>preview(s))}}
 $('#melPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=padTrack('mel'),sc=padSec();
@@ -1702,7 +1726,7 @@ $('#melPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=
  if(b.dataset.msend!=null)return insertMelody({...melData(),name:t.libName||'Melody'},b);
  if(b.dataset.mshuf!=null){const k=melKey(),pool=PROGLIB.filter(p=>(PFILT==='All'||p.g.includes(PFILT))&&p.n!==sc.prog),p=pool[Math.floor(Math.random()*pool.length)];applyProg(p.n);paintMel();toast(`${p.n}: ${progNames(p,k).join(' – ')}`);progPreview(progNames(p,k));return}
  if(b.dataset.mprogs!=null)return openProgs();
- if(b.dataset.mhear!=null){PADO.hearCh=PADO.hearCh===false;LS.set('sb.pado',PADO);paintMel();return toast(PADO.hearCh!==false?'Chords play under your melody':'Chords muted (still shaded on the roll)')}};
+ if(b.dataset.mhear!=null)return chStyleMenu(b);};
 $('#melPg').onchange=e=>{const t=padTrack('mel'),sc=padSec(),el=e.target;
  if(el.id==='mName'){t.libName=el.value.trim()||null;touched();return}
  if(el.id==='mKey'){const pc=parseInt(el.value),q=el.value.replace(/\d+/,'');t.mkey={pc,q};if(sc.prog&&progFind(sc.prog))applyProg(sc.prog);else touched();paintMel();renderInsp();return}
