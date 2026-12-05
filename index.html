@@ -671,6 +671,16 @@ body.rlist #rhyPg{overflow-y:auto;gap:10px;padding:8px 12px 16px}
 #bglow{transform-origin:50% 100%}
 #bglowT{position:fixed;left:0;right:0;top:0;height:40vh;pointer-events:none;z-index:33;opacity:0;background:radial-gradient(ellipse 80% 70% at 50% 0%,#ffffff14,#d4f36b0a 50%,transparent 75%)}
 @media (prefers-reduced-motion:reduce){#bglowT{display:none}}
+
+#stagefx{position:fixed;pointer-events:none;z-index:31;overflow:hidden;opacity:0;transition:opacity .4s;mix-blend-mode:screen;border-radius:0}
+#stagefx.on{opacity:1}
+#stagefx i{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+#stagefx .sfk{background:radial-gradient(ellipse 75% 60% at 50% 75%,#d4f36ba8,#9be06b55 30%,#f0733f30 55%,transparent 78%)}
+#stagefx .sfs{background:linear-gradient(180deg,#ffffff4a,#c9a6ff33 40%,#c9a6ff10 75%,transparent)}
+#stagefx .sfh{background:linear-gradient(100deg,transparent 35%,#ffffff40 50%,transparent 65%)}
+#stagefx .sfb{opacity:.35;background:radial-gradient(ellipse 100% 75% at 50% 100%,#d4f36b38,#d4f36b10 50%,transparent 75%);animation:sfbreathe 2.4s ease-in-out infinite}
+@keyframes sfbreathe{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){#stagefx{display:none}}
 </style></head><body>
 
 <header id="tp">
@@ -1915,15 +1925,21 @@ function insertRhythm(d){if(!d.hits.length)return toast('Tap some dots first');c
 
 /* ---------- beat lights: kinetic pulse driven by the drums that are playing ---------- */
 const drumRole=s=>{const n=((s?.name||'')+' '+(s?.category||'')).toLowerCase();return /kick|\b808|\bbd\b|bass ?drum/.test(n)?'kick':/snare|clap|snap|rim/.test(n)?'snare':/hat|\bhh\b|cymbal|shaker|ride|tamb/.test(n)?'hat':'perc'};
-(function beatFx(){const mk=(id)=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d},glow=mk('bglow'),top=mk('bglowT');let lastB=-1,lastS=-1,lastHit=-1e9;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function beatFx(){const mk=(id)=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d},glow=mk('bglow'),top=mk('bglowT'),fx=mk('stagefx');fx.innerHTML='<i class="sfk"></i><i class="sfs"></i><i class="sfh"></i><i class="sfb"></i>';const [fk,fs,fh,fb]=fx.children;let fxOn=false;
+ const area=()=>PADP==='mel'&&MELVIEW==='edit'?$('#pgrid')?.closest('.prwrap,#prs,#pscroll')||$('#insp'):PADP==='rhy'&&RHYVIEW==='edit'?$('#rhyPg'):PADP==='sec'?$('#secPg'):null;
+ const place=()=>{const el=area();if(!el||!S.playing){if(fxOn){fx.classList.remove('on');fxOn=false}return null}const r=el.getBoundingClientRect();Object.assign(fx.style,{top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px'});if(!fxOn){fx.classList.add('on');fxOn=true}return r};let lastB=-1,lastS=-1,lastHit=-1e9;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const stage=()=>PADP==='mel'?[$('#insp')]:PADP==='rhy'?[$('#rhyPg .dgrid'),$('#rhyPg .bpads')]:PADP==='sec'?[$('#secPg .slayers')]:[$('#arr')];
- const fire=role=>{if(calm)return;const now=performance.now();lastHit=now;
+ const fire=role=>{if(calm)return;const now=performance.now();lastHit=now;if(place()){
+  if(role==='kick'){fk.animate([{opacity:1,transform:'scale(.55)'},{opacity:0,transform:'scale(1.25)'}],{duration:560,easing:'cubic-bezier(.1,.8,.3,1)'});fb.animate([{opacity:.9},{opacity:.35}],{duration:600,easing:'ease-out'})}
+  else if(role==='snare')fs.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out'});
+  else if(role==='hat')fh.animate([{opacity:.9,transform:'translateX(-60%)'},{opacity:0,transform:'translateX(60%)'}],{duration:260,easing:'ease-out'});
+  else fk.animate([{opacity:.5,transform:'scale(.7)'},{opacity:0,transform:'scale(1.1)'}],{duration:340,easing:'ease-out'})}
   if(role==='kick'){glow.animate([{opacity:1,transform:'scaleY(1.12)'},{opacity:0,transform:'scaleY(1)'}],{duration:520,easing:'cubic-bezier(.15,.8,.3,1)'});for(const el of stage())el&&el.animate([{transform:'scale(1.006) translateY(-1px)'},{transform:'none'}],{duration:170,easing:'ease-out'});$('#transport').animate([{boxShadow:'0 0 30px #d4f36b77'},{boxShadow:'0 0 0 #0000'}],{duration:480,easing:'ease-out'})}
   else if(role==='snare')top.animate([{opacity:.9},{opacity:0}],{duration:320,easing:'ease-out'});
   else if(role==='hat')$('#transport').animate([{boxShadow:'0 0 10px #ffffff2e'},{boxShadow:'0 0 0 #0000'}],{duration:180,easing:'ease-out'});
   else glow.animate([{opacity:.45},{opacity:0}],{duration:300,easing:'ease-out'})};
- (function tick(){requestAnimationFrame(tick);if(!S.playing){if(lastB!==-1){lastB=-1;lastS=-1;$$('.nt.ply,#pchords .cc.ply').forEach(x=>x.classList.remove('ply'))}return}
-  const L=PADP?Math.max(1,padLoopLen()):0,p=PADP?curPos()%L:curPos(),st=Math.floor(p);
+ (function tick(){requestAnimationFrame(tick);if(!S.playing){if(fxOn){fx.classList.remove('on');fxOn=false}if(lastB!==-1){lastB=-1;lastS=-1;$$('.nt.ply,#pchords .cc.ply').forEach(x=>x.classList.remove('ply'))}return}
+  const L=PADP?Math.max(1,padLoopLen()):0,p=PADP?curPos()%L:curPos(),st=Math.floor(p);place();
   if(st!==lastS){lastS=st;const roles=new Set();
    for(const tr of (PADP?PT():visT())){if(tr.mode!=='audio'||tr.mute)continue;const ls=tr.pad?st%padLenOf(tr):st;
     for(const c of tr.clips){if(c.step!==ls)continue;if(tr.pmute&&c.pad!=null&&(tr.pmute[c.pad]||(tr.psolo?.some(Boolean)&&!tr.psolo[c.pad])))continue;const sm=clipSmp(tr,c);if(sm&&(catOf(sm)==='drums'||tr.pad))roles.add(drumRole(sm))}}
