@@ -718,6 +718,9 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 
 .bpad.pfx::before{content:"FX";position:absolute;left:24px;top:3px;font-size:8px;font-weight:800;color:#141517;background:var(--lime);border-radius:3px;padding:0 3px;line-height:11px}
 #rhyPg .libbar .rfx span{display:none}#rhyPg .libbar .rfx{width:40px;justify-content:center;padding:0}
+
+.padsel .rpfxb svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9}.padsel .rpfxb.on{border-color:var(--lime)!important;background:#d4f36b1a!important}.padsel .rpfxb.on svg{stroke:var(--lime)}
+.padsel .msb{width:30px}.padsel .pnav.sm,.padsel .rx{width:34px}
 </style></head><body>
 
 <header id="tp">
@@ -1915,21 +1918,38 @@ function renderRhy(){if(RHYVIEW==='list')return paintRhyList();document.body.cla
  $('#rhyPg').innerHTML=`<div class="libbar"><button class="mback" data-rback aria-label="All rhythms">‹</button><button class="libname" data-rlib style="border-left:4px solid ${t.libColor||'#3a404c'}"><b>${esc(t.libName||'New rhythm')}${!t.libId||rhyDirty(t)?' <i class="udot"></i>':''}</b></button><button class="mfold rremix" data-rremix aria-label="Remix with AI">✨</button><button class="mini" data-rsave>Save</button><button class="mfold mfx rfx ${t.fx?.some(f=>f.on)?'on':''}" data-rfx aria-label="Effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>FX</span></button><button class="psend" data-rsend>＋ Song</button></div>
  <div class="padopts"><div class="seg"><span class="seglab">Bars</span>${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div><button class="ptog ${PADO.withMel?'on':''}" data-rml aria-label="Play melody along">🎹</button><button class="mini rpm" data-rpm>Presets</button></div>
  <div class="bpads">${pads}</div>
- <div class="padsel"><button class="pnav sm" data-rv="-1" aria-label="Previous sound">‹</button><button class="rnm" data-rb><b><em>${pi+1}</em> ${esc(ps?.name||'Empty — tap to load a sound')}</b></button><button class="pnav sm" data-rv="1" aria-label="Next sound">›</button><button class="msb m ${t.pmute?.[pi]?'on':''}" data-rmute aria-label="Mute this pad">M</button><button class="msb s ${t.psolo?.[pi]?'on':''}" data-rsolo aria-label="Solo this pad">S</button><button class="rx redit ${sndEdited(t.pfx?.[pi])?'on':''}" data-redit aria-label="Edit this pad’s sound"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6"/><path d="M17 20l4-4M16 15l5 5" stroke-width="1.6"/></svg></button><button class="rx" data-rclr aria-label="Clear this pad’s dots">⌫</button></div>
+ <div class="padsel"><button class="pnav sm" data-rv="-1" aria-label="Previous sound">‹</button><button class="rnm" data-rb><b><em>${pi+1}</em> ${esc(ps?.name||'Empty — tap to load a sound')}</b></button><button class="pnav sm" data-rv="1" aria-label="Next sound">›</button><button class="msb m ${t.pmute?.[pi]?'on':''}" data-rmute aria-label="Mute this pad">M</button><button class="msb s ${t.psolo?.[pi]?'on':''}" data-rsolo aria-label="Solo this pad">S</button><button class="rx rpfxb ${padFxOn(t.pfx?.[pi])?'on':''}" data-rpfx aria-label="This pad’s effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg></button><button class="rx redit ${sndEdited(t.pfx?.[pi])?'on':''}" data-redit aria-label="Edit this pad’s sound"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6"/><path d="M17 20l4-4M16 15l5 5" stroke-width="1.6"/></svg></button><button class="rx" data-rclr aria-label="Clear this pad’s dots">⌫</button></div>
  <div class="dgrid">${dots}</div>`}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('#rhyPg [data-rpm]');if(!b)return;e.stopPropagation();if(db.on()&&!LIBM.loaded)await loadLibM();const r=b.getBoundingClientRect(),t=rhyNorm(padTrack('rhy'));
  const builtin=k=>{const x=document.createElement('button');x.dataset.rp=k;$('#rhyPg').appendChild(x);x.click();x.remove()},beats=presetsOf('beat'),kits=presetsOf('kit');
- showCtx(Math.max(8,r.right-240),Math.max(60,r.bottom+4),[{html:'<small class="ctxh">Starter beats</small>'},...Object.keys(RPRE).map(k=>({label:k,fn:()=>builtin(k)})),
-  ...(beats.length?[{html:'<small class="ctxh">My beats</small>'},...beats.map(p=>({label:p.name,fn:()=>applyBeat(p.data,p.name)}))]:[]),
-  ...(kits.length?[{html:'<small class="ctxh">My kits (sounds only)</small>'},...kits.map(p=>({label:p.name,fn:()=>applyKit(p.data,p.name)}))]:[]),
-  '-',{label:'💾 Save this beat as a preset…',fn:()=>{if(!t.clips.length)return toast('Tap some dots first');askName('Save beat preset',t.libName||'My beat',n=>savePreset('beat',n,beatData(t)))}},
-  {label:'💾 Save these pads as a kit…',fn:()=>askName('Save pad kit',(t.libName?t.libName+' kit':'My kit'),n=>savePreset('kit',n,{pads:[...t.pads],pfx:t.pfx?JSON.parse(JSON.stringify(t.pfx)):null}))},
+ showCtx(Math.max(8,r.right-240),Math.max(60,r.bottom+4),[{html:'<small class="ctxh">Starter patterns</small>'},...Object.keys(RPRE).map(k=>({label:k,fn:()=>builtin(k)})),
+  ...(beats.length?[{html:'<small class="ctxh">My patterns (dots only)</small>'},...beats.map(p=>({label:p.name,fn:()=>applyBeat(p.data,p.name)}))]:[]),
+  ...(kits.length?[{html:'<small class="ctxh">My pads (sounds + their FX)</small>'},...kits.map(p=>({label:p.name,fn:()=>applyKit(p.data,p.name)}))]:[]),
+  '-',{label:'💾 Save pattern (dots only)…',fn:()=>{if(!t.clips.length)return toast('Tap some dots first');askName('Save pattern',(t.libName||'My')+' pattern',n=>savePreset('beat',n,beatData(t)))}},
+  {label:'💾 Save pads (sounds + FX)…',fn:()=>askName('Save pads',(t.libName?t.libName+' pads':'My pads'),n=>savePreset('kit',n,{pads:[...t.pads],pfx:t.pfx?t.pfx.map(x=>x?(({id,name,padFx,...r})=>r)(x):null):null}))},
   ...((LIBM.pre||[]).length?[{label:'Manage presets…',fn:managePresets}]:[]),{label:'Clear all dots',danger:1,fn:()=>builtin('')}])},true);
 document.addEventListener('click',e=>{if(e.target.closest('#rhyPg [data-redit]')){e.stopPropagation();rhyEdit()}if(e.target.closest('#rhyPg [data-rfx]')){e.stopPropagation();openFx(padTrack('rhy'))}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#rhyPg [data-rmute],#rhyPg [data-rsolo]');if(!b)return;e.stopPropagation();const t=rhyNorm(padTrack('rhy')),pi=t.cur,k=b.dataset.rmute!=null?'pmute':'psolo';
  if(!t.pmute)t.pmute=Array(16).fill(false);if(!t.psolo)t.psolo=Array(16).fill(false);t[k][pi]=!t[k][pi];touched();renderRhy();
  toast(k==='pmute'?(t.pmute[pi]?`Pad ${pi+1} muted`:`Pad ${pi+1} unmuted`):(t.psolo[pi]?`Soloing pad ${pi+1}`+(t.psolo.filter(Boolean).length>1?` (+${t.psolo.filter(Boolean).length-1} more)`:''):'Solo off'))},true);
+
+document.addEventListener('click',e=>{if(e.target.closest('#rhyPg [data-rpfx]')){e.stopPropagation();const t=rhyNorm(padTrack('rhy'));if(!t.pads[t.cur])return toast('Load a sound onto this pad first');openPadFx(t,t.cur)}},true);
+// press and hold a pad for everything about it
+(function padHold(){let tm=null,x0=0,y0=0,fired=false;
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('#rhyPg .bpad');if(!b)return;fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(tm);
+  tm=setTimeout(()=>{fired=true;const t=rhyNorm(padTrack('rhy')),i=+b.dataset.pad;t.cur=i;renderRhy();const s=lib.get(t.pads[i]),r=b.getBoundingClientRect();navigator.vibrate?.(10);
+   const mk=k=>{if(!t[k])t[k]=Array(16).fill(false);t[k][i]=!t[k][i];touched();renderRhy()};
+   showCtx(Math.max(8,Math.min(innerWidth-250,r.left)),r.bottom+4,[{html:`<small class="ctxh">Pad ${i+1}${s?' · '+esc(s.name.slice(0,22)):''}</small>`},
+    ...(s?[{label:'🎛 Effects for this pad…',fn:()=>openPadFx(t,i)},{label:'✂ Trim / shape / tune…',fn:rhyEdit}]:[]),
+    {label:s?'Change sound…':'Load a sound…',fn:()=>pickSample(t,r.left+10,Math.max(60,r.top-200),x=>rhySetPad(i,x))},
+    ...(s?[{label:t.pmute?.[i]?'Unmute':'Mute',fn:()=>mk('pmute')},{label:t.psolo?.[i]?'Unsolo':'Solo',fn:()=>mk('psolo')},
+     {label:'💾 Save sound as preset…',fn:()=>{const o=t.pfx?.[i]||{};askName('Save sound preset',s.name,n=>savePreset('sound',n,{sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0}))}},
+     {label:'Clear this pad’s dots',danger:1,fn:()=>{t.clips=t.clips.filter(c=>c.pad!==i);touched();renderRhy()}}]:[])])},430)},true);
+ document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(tm);tm=null}},true);
+ for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{clearTimeout(tm);tm=null},true);
+ document.addEventListener('click',e=>{if(fired&&e.target.closest('#rhyPg .bpad')){e.stopPropagation();e.preventDefault();fired=false}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('#rhyPg .bpad'))e.preventDefault()},true)})();
 const rhySnap=t=>JSON.stringify({x:fxPack(t),f:t.pfx||null,p:t.pads,h:t.clips.map(c=>[c.pad,c.step]).sort(),l:t.plen,r:t.res});
 const rhyDirty=t=>t.libSnapR!==rhySnap(t);
 function rhyAud(sid,pi){const s=sid&&lib.get(sid);if(!s)return;const t=padTrack('rhy');if(pi==null)pi=t.pads?.indexOf(sid);const pf=t.pfx?.[pi];loadSample(s).then(()=>{ensureCtx();ctx.resume();const A=clipArgs(s,padClip(pf));voice(ctx,pf&&padFxOn(pf)?padChainFor(ctx,t,pi,chainFor(t).input).input:chainFor(t).input,A.b,ctx.currentTime,{off:A.off,rate:A.rate,dur:Math.min(A.dur,1.5),env:padClip(pf).env,rel:.03})})}
@@ -2190,14 +2210,14 @@ function askName(title,def,cb){sheet(title,'save',`<input id="anName" class="mna
 async function savePreset(kind,name,data){if(!db.on())return openAuth('Sign in to save presets');
  try{const rows=await db.q('presets',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({kind,name,data})});(LIBM.pre=LIBM.pre||[]).unshift(rows[0]);toast(`Saved preset “${name}”`)}catch(err){toast('Couldn’t save preset: '+String(err.message).slice(0,80))}}
 async function delPreset(p){try{await db.q(`presets?id=eq.${p.id}`,{method:'DELETE'});LIBM.pre=LIBM.pre.filter(x=>x.id!==p.id)}catch(err){toast('Couldn’t delete: '+String(err.message).slice(0,60))}}
-const beatData=t=>({pads:[...t.pads],pfx:t.pfx?JSON.parse(JSON.stringify(t.pfx)):null,hits:t.clips.map(c=>({p:c.pad,s:c.step,...(c.vel!=null?{v:c.vel}:{})})),len:t.plen,res:t.res,fx:fxPack(t)});
-function applyBeat(d,name){const t=rhyNorm(padTrack('rhy'));dropPadChains(t);t.pads=Array.from({length:16},(_,i)=>d.pads?.[i]&&lib.get(d.pads[i])?d.pads[i]:t.pads[i]);t.pfx=d.pfx?JSON.parse(JSON.stringify(d.pfx)):null;
- t.plen=d.len||t.plen;t.res=d.res||t.res;t.clips=(d.hits||[]).filter(h=>t.pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:t.pads[h.p],...(h.v!=null?{vel:h.v}:{})}));if(d.fx)fxApply(t,d.fx);touched();renderRhy();toast(`Loaded beat “${name}”`);if(!S.playing)play()}
+const beatData=t=>({hits:t.clips.map(c=>({p:c.pad,s:c.step,...(c.vel!=null?{v:c.vel}:{})})),len:t.plen,res:t.res,names:t.pads.map(id=>lib.get(id)?.name||null)});
+function applyBeat(d,name){const t=rhyNorm(padTrack('rhy'));t.plen=d.len||t.plen;t.res=d.res||t.res;
+ t.clips=(d.hits||[]).filter(h=>t.pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:t.pads[h.p],...(h.v!=null?{vel:h.v}:{})}));touched();renderRhy();toast(`Pattern “${name}” loaded onto your pads`);if(!S.playing)play()}
 function applyKit(d,name){const t=rhyNorm(padTrack('rhy'));dropPadChains(t);t.pads=Array.from({length:16},(_,i)=>d.pads?.[i]&&lib.get(d.pads[i])?d.pads[i]:null);t.pfx=d.pfx?JSON.parse(JSON.stringify(d.pfx)):null;
- for(const c of t.clips)c.sampleId=t.pads[c.pad];t.clips=t.clips.filter(c=>c.sampleId);touched();renderRhy();toast(`Loaded kit “${name}” — your dots stay put`)}
+ for(const c of t.clips)c.sampleId=t.pads[c.pad];t.clips=t.clips.filter(c=>c.sampleId);touched();renderRhy();toast(`Pads “${name}” loaded — your pattern stays put`)}
 function soundPresetApply(t,d,clip){const o={sStart:d.sStart||0,sEnd:d.sEnd??1,kenv:d.kenv?JSON.parse(JSON.stringify(d.kenv)):null,tune:d.tune||0};
  if(clip){Object.assign(clip,padClip(o))}else if(t.pad==='rhy'){rhyNorm(t);if(!t.pfx)t.pfx=Array(16).fill(null);t.pfx[t.cur]=o;renderRhy()}else if(t.mode==='keys'){Object.assign(t,o);if(PADP==='mel')paintMel()}touched()}
-function managePresets(){const draw=()=>{const L=LIBM.pre||[],lbl={beat:'Beat',kit:'Kit',sound:'Sound'};$('#genCard .pml').innerHTML=L.length?L.map(p=>`<div class="psi" data-id="${p.id}"><span class="pmk">${lbl[p.kind]}</span><span class="psn" style="pointer-events:none"><b>${esc(p.name)}</b></span><button class="ib" data-pdel aria-label="Delete">✕</button></div>`).join(''):'<p class="hint" style="padding:16px 4px;text-align:center">No presets yet.</p>'};
+function managePresets(){const draw=()=>{const L=LIBM.pre||[],lbl={beat:'Pattern',kit:'Pads',sound:'Sound'};$('#genCard .pml').innerHTML=L.length?L.map(p=>`<div class="psi" data-id="${p.id}"><span class="pmk">${lbl[p.kind]}</span><span class="psn" style="pointer-events:none"><b>${esc(p.name)}</b></span><button class="ib" data-pdel aria-label="Delete">✕</button></div>`).join(''):'<p class="hint" style="padding:16px 4px;text-align:center">No presets yet.</p>'};
  sheet('Your presets','save','<div class="pml psl" style="height:auto;max-height:56vh"></div>');draw();$('#genCard').onclick=async e=>{const b=e.target.closest('button');if(!b||!$('#genCard .pml'))return;if(b.dataset.a==='x')return closeSheet();if(b.dataset.pdel!=null){const p=LIBM.pre.find(x=>x.id===b.closest('.psi').dataset.id);if(p&&confirm(`Delete preset “${p.name}”?`)){await delPreset(p);draw()}}}}
 
 /* ---------- AI remix: melody or rhythm pad/beat, using the current chords ---------- */

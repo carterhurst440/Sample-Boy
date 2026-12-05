@@ -115,17 +115,24 @@ Deno.serve(async (req) => {
   const ctl = new AbortController();
   const to = setTimeout(() => ctl.abort("timeout"), 45000);
   try {
-    const r = await fetch("https://api.openai.com/v1/responses", {
+    // reasoning.effort only exists on reasoning models; if the configured model rejects it, ask again without it
+    const ask = (withReasoning: boolean) => fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         input: [{ role: "system", content: drums ? systemDrums() : system() }, { role: "user", content: user }],
         text: { format: { type: "json_schema", name: "midi_part", schema: SCHEMA, strict: true } },
-        reasoning: { effort: "low" },
+        ...(withReasoning ? { reasoning: { effort: "low" } } : {}),
       }),
       signal: ctl.signal,
     });
+    let r = await ask(/^(gpt-5|o\d)/i.test(model));
+    if (!r.ok && r.status === 400) {
+      const t = await r.text();
+      if (/reasoning/i.test(t)) r = await ask(false);
+      else return json({ error: `OpenAI said 400: ${t.slice(0, 300)}` }, 502);
+    }
     if (!r.ok) return json({ error: `OpenAI said ${r.status}: ${(await r.text()).slice(0, 300)}` }, 502);
     const d = await r.json();
     let txt = typeof d.output_text === "string" ? d.output_text : "";
