@@ -659,6 +659,14 @@ body.rlist #rhyPg{overflow-y:auto;gap:10px;padding:8px 12px 16px}
 .mlh{justify-content:space-between;align-items:center}.lsc button{min-height:32px;padding:0 10px;font-size:13px}.lsc button.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important;font-weight:700}
 .rmini{display:block;height:16px;margin-top:4px;border-radius:4px;overflow:hidden;background:#111317}.rmini svg{width:100%;height:100%;display:block}.rmini rect{fill:var(--c)}.rmini line{stroke:#2a2e36;stroke-width:.25}
 #rhyPg .mback{flex:none}
+
+#bglow{position:fixed;left:0;right:0;bottom:0;height:46vh;pointer-events:none;z-index:33;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 100%,#d4f36b1f,#d4f36b08 55%,transparent 75%)}
+.nt.ply{box-shadow:0 0 10px var(--lime),0 0 2px #fff inset;filter:brightness(1.25);transition:box-shadow .08s}
+.nt{transition:box-shadow .35s,filter .35s}
+#pchords .cc.ply{box-shadow:0 0 14px #a78bfa77;filter:brightness(1.2)}#pchords .cc{transition:box-shadow .4s,filter .4s}
+.bpad.hit{background:linear-gradient(160deg,#ff8a55,#e0602c)!important;box-shadow:0 0 18px #f0733f99,0 0 0 1px #ffb38f inset;transition:none}
+.bpad{transition:background .35s,box-shadow .45s}
+@media (prefers-reduced-motion:reduce){#bglow{display:none}}
 </style></head><body>
 
 <header id="tp">
@@ -1899,6 +1907,17 @@ function insertRhythm(d){if(!d.hits.length)return toast('Tap some dots first');c
 (function rhyHead(){requestAnimationFrame(rhyHead);if(PADP!=='rhy')return;const g=$('#rhyPg'),t=padTrack('rhy');if(!t.plen)return;const c=S.playing?Math.floor(curPos())%Math.max(1,padLoopLen())%t.plen:-1;if(g._c===c)return;g._c=c;
  g.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));if(c<0)return;const res=t.res||2;g.querySelectorAll(`.dots i[data-st="${c-(c%res)}"]`).forEach(x=>x.classList.add('now'));
  for(const h of t.clips)if(h.step===c){const p=g.querySelector(`.bpad[data-pad="${h.pad}"]`);if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),110)}}})();
+
+
+/* ---------- subtle beat lights ---------- */
+(function beatFx(){const glow=document.createElement('div');glow.id='bglow';document.body.appendChild(glow);let lastB=-1,lastS=-1;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ (function tick(){requestAnimationFrame(tick);if(!S.playing){if(lastB!==-1){lastB=-1;lastS=-1;$$('.nt.ply,#pchords .cc.ply').forEach(x=>x.classList.remove('ply'))}return}
+  const L=PADP?Math.max(1,padLoopLen()):0,p=PADP?curPos()%L:curPos(),b=Math.floor(p/BEAT());
+  if(b!==lastB){lastB=b;const down=b%(BAR()/BEAT())===0;if(!calm){glow.animate([{opacity:down?1:.55},{opacity:0}],{duration:down?620:420,easing:'cubic-bezier(.2,.7,.3,1)'});
+   $('#transport').animate([{boxShadow:`0 0 ${down?28:18}px ${down?'#d4f36b70':'#d4f36b3a'}`},{boxShadow:'0 0 0 #0000'}],{duration:down?600:400,easing:'ease-out'})}}
+  const st=Math.floor(p);if(st===lastS||PADP!=='mel'||MELVIEW!=='edit')return;lastS=st;const sc=padSec();
+  $$('#pnotes .nt').forEach(el=>{const n=sc.notes[+el.dataset.i];el.classList.toggle('ply',!!n&&p>=n.step&&p<n.step+n.len)});
+  $$('#pchords .cc').forEach(el=>{const a=+el.dataset.cst,l=+el.dataset.cln;el.classList.toggle('ply',p>=a&&p<a+l&&el.classList.contains('on'))})})()})();
 
 /* ---- Melody tab: chord guide lane + shaded chord tones ---- */
 function melChordCells(sc){const B=BAR(),out=[],ch=(sc.chords||[]).slice().sort((a,b)=>a.step-b.step);
