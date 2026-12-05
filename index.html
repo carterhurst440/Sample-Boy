@@ -622,6 +622,25 @@ body.mlist #insp{display:none!important}body.mlist #melPg{bottom:var(--dockB,140
 .psck{color:var(--lime);font-weight:800;flex:none}
 .psfoot{display:flex;gap:8px;margin-top:10px}.psfoot button{flex:1;min-height:44px;border-radius:12px}.psfoot button.on{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
 .psrch [data-psx][hidden]{display:none!important}
+
+/* ===== rhythm: everything fits on one screen ===== */
+#rhyPg{overflow:hidden;gap:7px;padding:6px 10px 8px}
+#rhyPg>*{flex:none}
+#rhyPg .libbar .libname{min-height:36px;height:36px;padding:0 12px;justify-content:center;border-radius:10px}
+#rhyPg .libname b{font-size:16px;display:flex;align-items:center;gap:6px}.udot{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block;flex:none}
+.padopts{gap:5px}.padopts .seg button{min-height:32px;height:32px;padding:0 9px;font-size:13px}.padopts .ptog,.padopts .mini{min-height:32px;height:32px;font-size:13px}
+.rpm{margin-left:auto}
+.bpads{gap:6px}.bpad{aspect-ratio:auto;height:clamp(34px,6.2vh,48px);border-radius:11px;padding:4px 7px}.bpad b{font-size:11px;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block;max-width:100%}
+.bpad i{top:5px;right:5px;width:6px;height:6px}
+.padsel .rnm,.padsel .pnav.sm,.padsel .rx{height:36px;min-height:36px}.padsel .pnav.sm,.padsel .rx{width:40px}
+.padsel .rnm b em{font-style:normal;color:var(--mute);font-size:12px;margin-right:4px}
+#rhyPg .dgrid{flex:1 1 auto;min-height:0;gap:5px}
+#rhyPg .dbar{flex:1 1 0;min-height:20px;max-height:46px}
+#rhyPg .dots{height:100%;gap:5px;align-items:stretch}
+#rhyPg .dots i{height:auto;max-height:none;min-height:0}
+.seglab{display:flex;align-items:center;padding:0 6px 0 9px;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.padopts .seg button[data-rlen]{min-width:34px;padding:0 6px}
+@media (max-width:389px){.seglab{display:none}.padopts .seg button{padding:0 7px}.padopts .ptog{width:38px}}
+.rpm{padding:0 10px!important}
 </style></head><body>
 
 <header id="tp">
@@ -1816,12 +1835,14 @@ function rhyNorm(t){if(!t.pads){const p=Array(16).fill(null);(t.rows||['b:kick',
 function renderRhy(){const t=rhyNorm(padTrack('rhy')),B=BAR(),nb=t.plen/B,res=t.res,per=B/res,pi=t.cur,psid=t.pads[pi],ps=lib.get(psid),hitPads=new Set(t.clips.map(c=>c.pad));
  const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'}" data-pad="${i}"><b>${s?esc(s.name):'＋'}</b><i></i></button>`}).join('');
  const dots=range(0,nb,1).map(b=>`<div class="dbar"><span>${b+1}</span><div class="dots" style="--n:${per}">${range(0,per,1).map(k=>{const st=b*B+k*res,on=t.clips.some(c=>c.pad===pi&&c.step===st);return `<i data-st="${st}" class="${on?'on':''} ${(k*res)%BEAT()===0?'bt':''}"></i>`}).join('')}</div></div>`).join('');
- $('#rhyPg').innerHTML=`<div class="libbar"><button class="libname" data-rlib><small>${t.libId?'Rhythm · saved':'Rhythm · not saved'}</small><b>${esc(t.libName||'New rhythm')}${t.libId&&rhyDirty(t)?' •':''}</b></button><button class="mini" data-rsave>Save</button><button class="psend" data-rsend>＋ Song</button></div>
- <div class="padopts"><div class="seg">${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b} bar${b>1?'s':''}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div><button class="ptog ${PADO.withMel?'on':''}" data-rml>🎹</button></div>
- <div class="chips rpre">${Object.keys(RPRE).map(k=>`<button data-rp="${esc(k)}">${esc(k)}</button>`).join('')}<button data-rp="">Clear</button></div>
+ $('#rhyPg').innerHTML=`<div class="libbar"><button class="libname" data-rlib><b>${esc(t.libName||'New rhythm')}${!t.libId||rhyDirty(t)?' <i class="udot"></i>':''}</b></button><button class="mini" data-rsave>Save</button><button class="psend" data-rsend>＋ Song</button></div>
+ <div class="padopts"><div class="seg"><span class="seglab">Bars</span>${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div><button class="ptog ${PADO.withMel?'on':''}" data-rml aria-label="Play melody along">🎹</button><button class="mini rpm" data-rpm>Presets</button></div>
  <div class="bpads">${pads}</div>
- <div class="padsel"><button class="pnav sm" data-rv="-1" aria-label="Previous sound">‹</button><button class="rnm" data-rb><small>Pad ${pi+1}</small><b>${esc(ps?.name||'Empty — tap to load a sound')}</b></button><button class="pnav sm" data-rv="1" aria-label="Next sound">›</button><button class="rx" data-rclr aria-label="Clear this pad’s dots">⌫</button></div>
+ <div class="padsel"><button class="pnav sm" data-rv="-1" aria-label="Previous sound">‹</button><button class="rnm" data-rb><b><em>${pi+1}</em> ${esc(ps?.name||'Empty — tap to load a sound')}</b></button><button class="pnav sm" data-rv="1" aria-label="Next sound">›</button><button class="rx" data-rclr aria-label="Clear this pad’s dots">⌫</button></div>
  <div class="dgrid">${dots}</div>`}
+
+document.addEventListener('click',e=>{const b=e.target.closest('#rhyPg [data-rpm]');if(!b)return;e.stopPropagation();const r=b.getBoundingClientRect();
+ showCtx(Math.max(8,r.right-210),r.bottom+4,[...Object.keys(RPRE).map(k=>({label:k,fn:()=>{const x=document.createElement('button');x.dataset.rp=k;$('#rhyPg').appendChild(x);x.click();x.remove()}})),'-',{label:'Clear all dots',danger:1,fn:()=>{const x=document.createElement('button');x.dataset.rp='';$('#rhyPg').appendChild(x);x.click();x.remove()}}])},true);
 const rhySnap=t=>JSON.stringify({p:t.pads,h:t.clips.map(c=>[c.pad,c.step]).sort(),l:t.plen,r:t.res});
 const rhyDirty=t=>t.libSnapR!==rhySnap(t);
 function rhyAud(sid){const s=sid&&lib.get(sid);if(!s)return;loadSample(s).then(()=>{ensureCtx();ctx.resume();voice(ctx,chainFor(padTrack('rhy')).input,s.buffer,ctx.currentTime,{dur:1.5,rel:.03})})}
