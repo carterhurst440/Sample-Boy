@@ -2155,6 +2155,20 @@ function layerFromRec(kind,r){if(kind==='mel'){const len=r.len||32;return normT(
  const pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:null);return normT({...TDEF(),id:uid(),name:r.name||'Rhythm',mode:'audio',sampleId:pads.find(Boolean)||'b:kick',color:r.color||'#f0733f',pad:'sec',plen:r.len||64,pads,pfx:r.pfx||null,res:r.res||2,lay:{kind,libId:r.id||null},clips:(r.hits||[]).filter(h=>pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:pads[h.p]}))})}
 function recFromLayer(t){if(t.lay.kind==='mel'){const sc=t.sections[0];return {tune:t.tune||0,env:t.kenv||null,color:t.color,s_start:t.sStart||0,s_end:t.sEnd??1,name:t.name,sample_id:t.sampleId,len:sc.len,notes:sc.notes.map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,id:t.lay.libId}}return {name:t.name,pads:t.pads,pfx:t.pfx||null,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,id:t.lay.libId}}
 {const _lf=layerFromRec;layerFromRec=(k,r)=>fxApply(_lf(k,r),r.fx);const _rl=recFromLayer;recFromLayer=t=>({..._rl(t),fx:fxPack(t)})}
+
+/* ---------- re-saving a melody / rhythm updates every Section that uses it ---------- */
+const MELK=['id','name','color','sample_id','s_start','s_end','env','tune','fx','len','notes','chords','key','bpm','prompt'],RHYK=['id','name','color','pads','pfx','fx','hits','len','res','bpm'];
+const slimRec=(kind,r)=>Object.fromEntries((kind==='mel'?MELK:RHYK).filter(k=>r[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(r[k]))]));
+async function propagateLib(kind,row){const rec=slimRec(kind,row);let live=0,saved=0;const ids=new Set();
+ // layers in the open Section
+ S.tracks.forEach((t,i)=>{if(t.pad==='sec'&&t.lay?.kind===kind&&t.lay.libId===row.id){const n=layerFromRec(kind,rec);n.mute=t.mute;dropChain(t.id);S.tracks[i]=n;live++}
+  else if(t.pad==='mbk'&&kind==='rhy'&&t.lay?.libId===row.id){const n=layerFromRec('rhy',rec);n.pad='mbk';n.lay={kind:'rhy',libId:row.id};dropChain(t.id);S.tracks[i]=n;PADO.melRhyName=row.name}});
+ if(live){touched();if(PADP==='sec')renderSec()}
+ // saved Sections
+ for(const sx of LIBM.sec){let hit=false;const layers=(sx.layers||[]).map(l=>{if(l.kind===kind&&l.rec?.id===row.id){hit=true;return {...l,rec}}return l});if(!hit)continue;sx.layers=layers;saved++;ids.add(sx.id);
+  try{await db.q(`sections?id=eq.${sx.id}`,{method:'PATCH',body:JSON.stringify({layers,updated_at:new Date().toISOString()})})}catch(err){console.warn(err)}}
+ if(S.sec?.libId){const sx=LIBM.sec.find(x=>x.id===S.sec.libId);if(sx)S.sec.snap=secSnap()}
+ const n=saved+(live&&!ids.has(S.sec?.libId)?1:0);if(n)toast(`Updated “${row.name}” in ${n} section${n>1?'s':''}`)}
 const secData=()=>{const m=secMeta();return {name:m.name||'Section',len:m.len,layers:secTracks().map(t=>({kind:t.lay.kind,mute:!!t.mute,rec:recFromLayer(t)}))}};
 const secSnap=()=>JSON.stringify(secData());
 function addLayer(kind,r){const t=layerFromRec(kind,r);S.tracks.push(t);const m=secMeta();if(t.plen>m.len)m.len=Math.min(BAR()*16,Math.ceil(t.plen/BAR())*BAR());touched();renderSec();toast(`Added “${t.name}”`);}
@@ -2204,7 +2218,7 @@ function nameSheet(kind,asNew){const t=padTrack(kind),isM=kind==='mel',def=t.lib
   const name=($('#svName').value||'').trim()||(isM?'Melody':'Rhythm');b.disabled=true;b.textContent='Saving…';
   try{t.libName=name;const body=isM?{...melData(),name,project_id:S.projectId,updated_at:new Date().toISOString()}:{name,fx:fxPack(t),color:t.libColor||null,pads:t.pads,pfx:rhyData(t).pfx,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,bpm:S.bpm,project_id:S.projectId,updated_at:new Date().toISOString()};const tbl=isM?'melodies':'rhythms';
    const rows=t.libId&&!asNew?await db.q(`${tbl}?id=eq.${t.libId}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}):await db.q(tbl,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
-   const r=rows[0];t.libId=r.id;const L=LIBM[kind];const k=L.findIndex(x=>x.id===r.id);if(k>=0)L.splice(k,1);L.unshift(r);if(isM)t.libSnap=melSnap(t,padSec());else t.libSnapR=rhySnap(t);touched();closeSheet();isM?paintMel():renderRhy();toast(`Saved “${name}” to your ${isM?'melodies':'rhythms'}`)}
+   const r=rows[0];t.libId=r.id;const L=LIBM[kind];const k=L.findIndex(x=>x.id===r.id);if(k>=0)L.splice(k,1);L.unshift(r);setTimeout(()=>propagateLib(kind,r),0);if(isM)t.libSnap=melSnap(t,padSec());else t.libSnapR=rhySnap(t);touched();closeSheet();isM?paintMel():renderRhy();toast(`Saved “${name}” to your ${isM?'melodies':'rhythms'}`)}
   catch(err){b.disabled=false;b.textContent='Save';toast('Couldn’t save: '+String(err.message).slice(0,100))}}}
 function saveMel(){if(!db.on())return openAuth('Sign in to save melodies');if(!padSec().notes.length)return toast('Write some notes first');nameSheet('mel')}
 function saveRhy(){if(!db.on())return openAuth('Sign in to save rhythms');if(!padTrack('rhy').clips.length)return toast('Tap some dots first');nameSheet('rhy')}
