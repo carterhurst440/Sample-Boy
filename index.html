@@ -654,6 +654,11 @@ body.mlist #insp{display:none!important}body.mlist #melPg{bottom:var(--dockB,140
 .bpad.pm,.bpad.pq{opacity:.38}.bpad.pm b{text-decoration:line-through}
 .bpad.ps{box-shadow:0 0 0 2px var(--lime) inset,0 0 12px #d4f36b55}
 .padsel .pnav.sm,.padsel .rx{width:36px}
+
+body.rlist #rhyPg{overflow-y:auto;gap:10px;padding:8px 12px 16px}
+.mlh{justify-content:space-between;align-items:center}.lsc button{min-height:32px;padding:0 10px;font-size:13px}.lsc button.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important;font-weight:700}
+.rmini{display:block;height:16px;margin-top:4px;border-radius:4px;overflow:hidden;background:#111317}.rmini svg{width:100%;height:100%;display:block}.rmini rect{fill:var(--c)}.rmini line{stroke:#2a2e36;stroke-width:.25}
+#rhyPg .mback{flex:none}
 </style></head><body>
 
 <header id="tp">
@@ -908,7 +913,7 @@ function demo(){S.bpm=94;S.bars=8;S.loopStart=0;S.loopEnd=128;S.name='Demo beat'
 }
  for(const st of [0,64]){const bs={step:st,len:64,notes:[]},ks={step:st,len:64,notes:[]};for(let bar=0;bar<4;bar++){const o=bar*16,c=prog[bar];bs.notes.push({step:o,len:6,note:c[0]-12,vel:1},{step:o+10,len:4,note:c[0]-12,vel:.85});for(const n of c.slice(1))ks.notes.push({step:o,len:3,note:n,vel:.8},{step:o+6,len:2,note:n,vel:.55})}b.sections.push(bs);ky.sections.push(ks)}
  h.clips[1].env=[{x:0,y:.35},{x:1,y:.35}];h.clips[3].env=[{x:0,y:.35},{x:1,y:.35}];S.sel=b.id}
-const ser=()=>({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,countBars:S.countBars,v:2,id:S.projectId,name:S.name,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,tracks:S.tracks.filter(t=>t.pad!=='mprev')});
+const ser=()=>({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,countBars:S.countBars,v:2,id:S.projectId,name:S.name,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,tracks:S.tracks.filter(t=>t.pad!=='mprev'&&t.pad!=='rprev')});
 function applyProj(d){stop();for(const id of [...chains.keys()])dropChain(id);S.bpm=d.bpm||120;S.bars=d.bars||8;S.name=d.name||'Untitled';S.projectId=d.id||null;S.loop=d.loop??true;S.tsig=d.tsig||'4/4';S.swing=d.swing||0;S.key=d.key||'auto';S.countBars=d.countBars??1;S.loopStart=d.loopStart??0;S.loopEnd=d.loopEnd??total();S.sec=d.sec||null;
  S.tracks=(d.tracks||[]).map((t,i)=>normT({...TDEF(),color:COLORS[i%COLORS.length],...t}));S.editSec=null;S.sel=visT()[0]?.id||null;S.pos=0;clearSel();PADP=null;PADST=null;document.body.classList.remove('padmel','padrhy');$('#melPg')?.classList.remove('show');$('#rhyPg')?.classList.remove('show');$('#loop').classList.toggle('on',S.loop);renderAll();preload();resetHist()}
 function normT(t){if(t.notes){if(t.notes.length&&!t.sections.length){const lo=Math.floor(Math.min(...t.notes.map(n=>n.step))/16)*16,hi=Math.ceil(Math.max(...t.notes.map(n=>n.step+n.len))/16)*16;t.sections.push({step:lo,len:hi-lo,notes:t.notes.map(n=>({...n,step:n.step-lo}))})}delete t.notes}return t}
@@ -1678,7 +1683,7 @@ function padTrack(k){let t=S.tracks.find(x=>x.pad===k);if(t)return t;
 const padSec=()=>{const t=padTrack('mel');if(!t.sections.length)t.sections.push({step:0,len:BAR()*2,notes:[]});const sc=t.sections[0];sc.step=0;return sc};
 const padLenOf=t=>t.pad==='mel'?(t.sections[0]?.len||BAR()):(t.plen||BAR());
 const melBk=()=>S.tracks.some(t=>t.pad==='mbk')?'mbk':'rhy';
-const padSet=()=>PADP==='sec'?['sec']:PADP==='mel'?(MELVIEW==='list'?(MPREV?['mprev']:[]):PADO.melRhy?['mel',melBk()]:['mel']):PADP==='rhy'?(PADO.withMel?['rhy','mel']:['rhy']):[];
+const padSet=()=>PADP==='sec'?['sec']:PADP==='mel'?(MELVIEW==='list'?(MPREV?['mprev']:[]):PADO.melRhy?['mel',melBk()]:['mel']):PADP==='rhy'?(RHYVIEW==='list'?(RPREV?['rprev']:[]):PADO.withMel?['rhy','mel']:['rhy']):[];
 const PT=()=>PADP?S.tracks.filter(t=>t.pad&&padSet().includes(t.pad)):S.tracks.filter(t=>!t.pad);
 const padLoopLen=()=>PADP==='sec'?secMeta().len:PADP==='mel'?(MELVIEW==='list'?(S.tracks.find(t=>t.pad==='mprev')?.sections[0]?.len||BAR()):padTrack('mel').sections[0]?.len||BAR()):Math.max(BAR(),...PT().map(padLenOf));
 if(location.protocol==='file:')window.__dbg=()=>({all:S.tracks.length,vis:visT().length,names:S.tracks.map(t=>t.name+(t.pad?'*':''))});
@@ -1687,7 +1692,7 @@ function padEnter(k){layoutDrawer();if(S.playing)stop();if(!PADST)PADST={sel:S.s
  if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=ms;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
  else if(k==='sec'){S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#secPg').classList.add('show');renderInsp();renderSec()}
  else{S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#rhyPg').classList.add('show');renderInsp();renderRhy()}}
-function padLeave(){if(!PADP)return;if(S.playing)stop();PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}dropPrev();document.body.classList.remove('padmel','padrhy','padsec','mlist');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
+function padLeave(){if(!PADP)return;if(S.playing)stop();PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}dropPrev();dropRPrev();document.body.classList.remove('padmel','padrhy','padsec','mlist','rlist');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
  const st=PADST;PADST=null;if(st){const t=S.tracks.find(x=>x.id===st.sel&&!x.pad);S.sel=t?.id||visT()[0]?.id||null;S.editSec=t&&t.sections.includes(st.editSec)?st.editSec:null;S.editClip=t&&t.clips.includes(st.editClip)?st.editClip:null;S.trackEd=false;S.selSet=new Set(st.sel2.filter(o=>trackOf(o)&&!trackOf(o).pad))}
  renderTitle();renderArr();renderInsp();updSelbar()}
 function padLayout(){const pg=PADP==='mel'?$('#melPg'):null;if(!pg)return;document.documentElement.style.setProperty('--padTop',Math.round(pg.getBoundingClientRect().bottom)+'px')}
@@ -1845,10 +1850,10 @@ function rhyNorm(t){if(!t.pads){const p=Array(16).fill(null);(t.rows||['b:kick',
   const extra=[...lib.values()].filter(x=>x.kind!=='take'&&catOf(x)==='drums'&&!p.includes(x.id)).slice(0,16);for(let i=0;i<16&&extra.length;i++)if(!p[i])p[i]=extra.shift().id;t.pads=p;
   for(const c of t.clips)if(c.pad==null)c.pad=Math.max(0,p.indexOf(c.sampleId));delete t.rows}
  if(!t.plen||t.plen<BAR())t.plen=BAR()*4;if(!t.res)t.res=2;if(t.cur==null)t.cur=0;return t}
-function renderRhy(){const t=rhyNorm(padTrack('rhy')),B=BAR(),nb=t.plen/B,res=t.res,per=B/res,pi=t.cur,psid=t.pads[pi],ps=lib.get(psid),hitPads=new Set(t.clips.map(c=>c.pad));
+function renderRhy(){if(RHYVIEW==='list')return paintRhyList();document.body.classList.remove('rlist');const t=rhyNorm(padTrack('rhy')),B=BAR(),nb=t.plen/B,res=t.res,per=B/res,pi=t.cur,psid=t.pads[pi],ps=lib.get(psid),hitPads=new Set(t.clips.map(c=>c.pad));
  const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'} ${sndEdited(t.pfx?.[i])?'edited':''} ${t.pmute?.[i]?'pm':''} ${t.psolo?.[i]?'ps':''} ${t.psolo?.some(Boolean)&&!t.psolo[i]?'pq':''}" data-pad="${i}"><b>${s?esc(s.name):'＋'}</b><i></i></button>`}).join('');
  const dots=range(0,nb,1).map(b=>`<div class="dbar"><span>${b+1}</span><div class="dots" style="--n:${per}">${range(0,per,1).map(k=>{const st=b*B+k*res,on=t.clips.some(c=>c.pad===pi&&c.step===st);return `<i data-st="${st}" class="${on?'on':''} ${(k*res)%BEAT()===0?'bt':''}"></i>`}).join('')}</div></div>`).join('');
- $('#rhyPg').innerHTML=`<div class="libbar"><button class="libname" data-rlib><b>${esc(t.libName||'New rhythm')}${!t.libId||rhyDirty(t)?' <i class="udot"></i>':''}</b></button><button class="mini" data-rsave>Save</button><button class="psend" data-rsend>＋ Song</button></div>
+ $('#rhyPg').innerHTML=`<div class="libbar"><button class="mback" data-rback aria-label="All rhythms">‹</button><button class="libname" data-rlib style="border-left:4px solid ${t.libColor||'#3a404c'}"><b>${esc(t.libName||'New rhythm')}${!t.libId||rhyDirty(t)?' <i class="udot"></i>':''}</b></button><button class="mini" data-rsave>Save</button><button class="psend" data-rsend>＋ Song</button></div>
  <div class="padopts"><div class="seg"><span class="seglab">Bars</span>${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div><button class="ptog ${PADO.withMel?'on':''}" data-rml aria-label="Play melody along">🎹</button><button class="mini rpm" data-rpm>Presets</button></div>
  <div class="bpads">${pads}</div>
  <div class="padsel"><button class="pnav sm" data-rv="-1" aria-label="Previous sound">‹</button><button class="rnm" data-rb><b><em>${pi+1}</em> ${esc(ps?.name||'Empty — tap to load a sound')}</b></button><button class="pnav sm" data-rv="1" aria-label="Next sound">›</button><button class="msb m ${t.pmute?.[pi]?'on':''}" data-rmute aria-label="Mute this pad">M</button><button class="msb s ${t.psolo?.[pi]?'on':''}" data-rsolo aria-label="Solo this pad">S</button><button class="rx redit ${sndEdited(t.pfx?.[pi])?'on':''}" data-redit aria-label="Edit this pad’s sound"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6"/><path d="M17 20l4-4M16 15l5 5" stroke-width="1.6"/></svg></button><button class="rx" data-rclr aria-label="Clear this pad’s dots">⌫</button></div>
@@ -1878,12 +1883,12 @@ $('#rhyPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=
  if(b.dataset.rclr!=null){t.clips=t.clips.filter(c=>c.pad!==t.cur);touched();return renderRhy()}
  if(b.dataset.rlen){const nb=+b.dataset.rlen,old=t.plen,nl=nb*BAR();if(nl>old){const base=t.clips.filter(c=>c.step<old);for(let o=old;o<nl;o+=old)for(const c of base)if(c.step+o<nl)t.clips.push({...c,step:c.step+o})}else t.clips=t.clips.filter(c=>c.step<nl);t.plen=nl;touched();return renderRhy()}
  if(b.dataset.rres){t.res=+b.dataset.rres;return renderRhy()}
- if(b.dataset.rml!=null){PADO.withMel=!PADO.withMel;padSave();renderRhy();toast(PADO.withMel?'Melody plays along':'Rhythm only');if(S.playing){stop();play()}return}
+ if(b.dataset.rml!=null){PADO.withMel=!PADO.withMel;padSave();renderRhy();toast(PADO.withMel?'Melody plays along':'Rhythm only');return}
  if(b.dataset.rp!=null){const p=RPRE[b.dataset.rp];t.clips=[];if(p){if(p.res)t.res=p.res;const roles={kick:0,snare:1,hat:2,clap:3};for(const [w,steps] of Object.entries(p)){if(w==='res')continue;let pi=t.pads.findIndex(sid=>(lib.get(sid)?.name||'').toLowerCase().includes(w));if(pi<0){pi=roles[w];t.pads[pi]='b:'+w}
    for(let o=0;o<t.plen;o+=BAR())for(const st of steps)t.clips.push({step:o+st,sampleId:t.pads[pi],pad:pi})}}touched();renderRhy();if(p&&!S.playing)$('#play').click();return}
  if(b.dataset.rsave!=null)return saveRhy();if(b.dataset.rlib!=null)return openLibM('rhy');
  if(b.dataset.rsend!=null)return insertRhythm(rhyData(t))};
-const rhyData=t=>({pfx:t.pfx?t.pfx.map(x=>x&&sndEdited(x)?x:null):null,name:t.libName||'Rhythm',pads:[...t.pads],hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res});
+const rhyData=t=>({color:t.libColor||null,pfx:t.pfx?t.pfx.map(x=>x&&sndEdited(x)?x:null):null,name:t.libName||'Rhythm',pads:[...t.pads],hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res});
 function insertRhythm(d){if(!d.hits.length)return toast('Tap some dots first');const fromIns=LIBAT!=null,loopIt=!fromIns&&S.loop&&S.loopEnd>S.loopStart,at=insAt(),span=Math.max(d.len,loopIt?S.loopEnd-S.loopStart:d.len),end=Math.min(total(),at+span);let n=0;
  const used=[...new Set(d.hits.map(h=>h.p))].sort((a,b)=>a-b);
  for(const pi of used){const sid=d.pads[pi];if(!sid)continue;const hits=d.hits.filter(h=>h.p===pi),s=lib.get(sid);let tt=visT().find(x=>x.mode==='audio'&&x.sampleId===sid)||visT().find(x=>x.mode==='audio'&&x.name===s?.name);
@@ -1925,19 +1930,51 @@ function tapChord(name){const p=parseChord(name);if(!p)return;const t=padTrack('
 
 
 
+/* ---------- Rhythm home: list of saved rhythms ---------- */
+let LSCOPE=LS.get('sb.lscope','proj'),RHYVIEW='list',RPREV=null,RCOLOPEN=null;
+const scoped=L=>LSCOPE==='proj'?L.filter(r=>r.project_id===S.projectId):L;
+const scopeSeg=L=>`<span class="seg lsc"><button data-lsc="proj" class="${LSCOPE==='proj'?'on':''}">This project ${L.filter(r=>r.project_id===S.projectId).length}</button><button data-lsc="all" class="${LSCOPE==='all'?'on':''}">All ${L.length}</button></span>`;
+const RCOLS=['#f0733f','#facc15','#d4f36b','#3ddc9f','#38bdf8','#a78bfa','#f472b6','#94a3b8'];
+const rhyColor=r=>r.color||RCOLS[[...(r.id||r.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%RCOLS.length];
+function dropRPrev(){for(const t of S.tracks.filter(t=>t.pad==='rprev'))dropChain(t.id);S.tracks=S.tracks.filter(t=>t.pad!=='rprev');RPREV=null}
+function rhyEditView(){if(RPREV){if(S.playing)stop();dropRPrev()}RHYVIEW='edit';document.body.classList.remove('rlist');renderRhy()}
+function paintRhyList(){document.body.classList.add('rlist');const t=rhyNorm(padTrack('rhy')),unsaved=t.clips.length&&!t.libId,L=scoped(LIBM.rhy);
+ const row=r=>{const c=rhyColor(r),n=new Set((r.hits||[]).map(h=>h.p)).size,lt=layerFromRec('rhy',r);
+  return `<div class="mli" data-id="${r.id}" style="--mc:${c}"><button class="mldot" data-rcol aria-label="Color"></button><button class="mlo" data-ropen><b>${esc(r.name)}</b><small>${n} sound${n===1?'':'s'} · ${(r.len||64)/BAR()} bar${(r.len||64)/BAR()>1?'s':''} · ${(r.res||2)===1?'16ths':'8ths'}</small><span class="rmini" style="--c:${c}">${layerSvg(lt,Math.min(r.len||64,BAR()*2))}</span></button><button class="mlplay ${RPREV===r.id&&S.playing?'on':''}" data-rplay aria-label="Play">${RPREV===r.id&&S.playing?'■':'▶'}</button></div>${RCOLOPEN===r.id?`<div class="mlsw">${RCOLS.map(x=>`<button data-rsw="${x}" style="--c:${x}" class="${x===c?'on':''}" aria-label="Color"></button>`).join('')}</div>`:''}`};
+ $('#rhyPg').innerHTML=`<div class="mlh"><b>Rhythms</b>${scopeSeg(LIBM.rhy)}</div>
+ <button class="mlnew" data-rnew>＋ Create new rhythm</button>
+ ${unsaved?`<div class="mli mcur" style="--mc:${t.libColor||'#f0733f'}"><span class="mldot"></span><button class="mlo" data-rcur><b>${esc(t.libName||'Untitled rhythm')}</b><small>Unsaved — keep editing</small></button><button class="mlplay" data-rcur aria-label="Edit">›</button></div>`:''}
+ <div class="mll">${L.length?L.map(row).join(''):`<p class="hint mlempty">${!db.on()?'Sign in to keep a library of rhythms.':LSCOPE==='proj'&&LIBM.rhy.length?'No rhythms saved in this project yet — switch to All to see your others.':'No saved rhythms yet. Create one, then tap Save to keep it here.'}</p>`}</div>`;
+ if(db.on()&&!LIBM.loaded)loadLibM().then(()=>{if(RHYVIEW==='list'&&PADP==='rhy')paintRhyList()})}
+document.addEventListener('click',e=>{const sc=e.target.closest('#melPg [data-lsc],#rhyPg [data-lsc]');if(sc){e.stopPropagation();LSCOPE=sc.dataset.lsc;LS.set('sb.lscope',LSCOPE);return PADP==='rhy'?paintRhyList():paintMelList()}
+ if(PADP!=='rhy')return;const b=e.target.closest('#rhyPg button');if(!b)return;
+ if(b.dataset.rback!=null){e.stopPropagation();RHYVIEW='list';return renderRhy()}
+ if(RHYVIEW!=='list')return;e.stopPropagation();const it=b.closest('.mli'),r=it?.dataset.id&&LIBM.rhy.find(x=>x.id===it.dataset.id);
+ if(b.dataset.rnew!=null){if(RPREV){if(S.playing)stop();dropRPrev()}const t=rhyNorm(padTrack('rhy'));if(t.clips.length&&!t.libId&&!confirm('Start a new rhythm? Your unsaved one will be cleared (undo can bring it back).'))return;
+  t.clips=[];t.libId=null;t.libName=null;t.libColor=null;t.pfx=null;t.pmute=null;t.psolo=null;touched();return rhyEditView()}
+ if(b.dataset.rcur!=null)return rhyEditView();
+ if(b.dataset.rsw){const prev=b.closest('.mlsw').previousElementSibling,rr=LIBM.rhy.find(x=>x.id===prev.dataset.id);if(!rr)return;rr.color=b.dataset.rsw;RCOLOPEN=null;const t=padTrack('rhy');if(t.libId===rr.id)t.libColor=rr.color;
+  db.q(`rhythms?id=eq.${rr.id}`,{method:'PATCH',body:JSON.stringify({color:rr.color})}).catch(err=>toast('Couldn’t save color: '+String(err.message).slice(0,60)));return paintRhyList()}
+ if(!r)return;
+ if(b.dataset.rcol!=null){RCOLOPEN=RCOLOPEN===r.id?null:r.id;return paintRhyList()}
+ if(b.dataset.ropen!=null){if(RPREV){if(S.playing)stop();dropRPrev()}return loadRhyRec(r)}
+ if(b.dataset.rplay!=null){if(RPREV===r.id&&S.playing){stop();dropRPrev();return paintRhyList()}if(S.playing)stop();dropRPrev();const t=layerFromRec('rhy',r);t.pad='rprev';S.tracks.push(t);RPREV=r.id;
+  Promise.all([...new Set(t.clips.map(c=>c.sampleId))].map(id=>lib.get(id)).filter(s=>s&&!s.buffer).map(loadSample)).then(()=>{play();paintRhyList()})}},true);
+(function rlTick(){requestAnimationFrame(rlTick);if(PADP!=='rhy'||RHYVIEW!=='list')return;for(const b of $$('#rhyPg [data-rplay]')){const on=S.playing&&RPREV===b.closest('.mli').dataset.id;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.textContent=on?'■':'▶'}}})();
+
 /* ---------- Melody home: list of saved melodies (name, color, ▶, tap to edit) ---------- */
 const MCOLS=['#a78bfa','#f472b6','#f0733f','#facc15','#d4f36b','#3ddc9f','#38bdf8','#94a3b8'];
 let MELVIEW='list',MPREV=null,MCOLOPEN=null;
 const melColor=r=>r.color||MCOLS[[...(r.id||r.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%MCOLS.length];
 function dropPrev(){for(const t of S.tracks.filter(t=>t.pad==='mprev'))dropChain(t.id);S.tracks=S.tracks.filter(t=>t.pad!=='mprev');MPREV=null}
 function melEdit(){if(MPREV){if(S.playing)stop();dropPrev()}MELVIEW='edit';document.body.classList.remove('mlist');fitMel();paintMel();renderInsp();layoutDrawer()}
-function paintMelList(){document.body.classList.add('mlist');const t=padTrack('mel'),sc=padSec(),L=LIBM.mel,unsaved=sc.notes.length&&!t.libId;
+function paintMelList(){document.body.classList.add('mlist');const t=padTrack('mel'),sc=padSec(),L=scoped(LIBM.mel),unsaved=sc.notes.length&&!t.libId;
  const row=r=>{const c=melColor(r),s=lib.get(r.sample_id),pr=r.chords?.length?(progFind(r.prog||'')?.n||r.chords.map(x=>prettyCh(x.name)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4).join(' ')):'';
   return `<div class="mli" data-id="${r.id}" style="--mc:${c}"><button class="mldot" data-mcol aria-label="Color"></button><button class="mlo" data-mopen><b>${esc(r.name)}</b><small>${esc(s?.name||'')}${s?' · ':''}${(r.len||32)/BAR()} bar${(r.len||32)/BAR()>1?'s':''}${r.key?' · '+esc(r.key):''}${pr?' · '+pr:''}</small></button><button class="mlplay ${MPREV===r.id&&S.playing?'on':''}" data-mplay aria-label="Play">${MPREV===r.id&&S.playing?'■':'▶'}</button></div>${MCOLOPEN===r.id?`<div class="mlsw">${MCOLS.map(x=>`<button data-sw="${x}" style="--c:${x}" class="${x===c?'on':''}" aria-label="Color"></button>`).join('')}</div>`:''}`};
- $('#melPg').innerHTML=`<div class="mlh"><b>Melodies</b><small>${L.length} saved</small></div>
+ $('#melPg').innerHTML=`<div class="mlh"><b>Melodies</b>${scopeSeg(LIBM.mel)}</div>
  <button class="mlnew" data-mlnew>＋ Create new melody</button>
  ${unsaved?`<div class="mli mcur" style="--mc:${t.libColor||'#d4f36b'}"><span class="mldot"></span><button class="mlo" data-mcur><b>${esc(t.libName||'Untitled melody')}</b><small>Unsaved — keep editing</small></button><button class="mlplay" data-mcur aria-label="Edit">›</button></div>`:''}
- <div class="mll">${L.length?L.map(row).join(''):`<p class="hint mlempty">${db.on()?'No saved melodies yet. Create one, then tap Save to keep it here.':'Sign in to keep a library of melodies.'}</p>`}</div>`;
+ <div class="mll">${L.length?L.map(row).join(''):`<p class="hint mlempty">${!db.on()?'Sign in to keep a library of melodies.':LSCOPE==='proj'&&LIBM.mel.length?'No melodies saved in this project yet — switch to All to see your others.':'No saved melodies yet. Create one, then tap Save to keep it here.'}</p>`}</div>`;
  if(db.on()&&!LIBM.loaded)loadLibM().then(()=>{if(MELVIEW==='list'&&PADP==='mel')paintMelList()})}
 document.addEventListener('click',e=>{if(PADP!=='mel')return;const b=e.target.closest('#melPg button');if(!b)return;
  if(b.dataset.mback!=null){e.stopPropagation();MELVIEW='list';return paintMel()}
@@ -2005,8 +2042,8 @@ function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi
 /* ---------- melody: play a saved rhythm behind the melody ---------- */
 function linkRhythm(r){for(const t of S.tracks.filter(t=>t.pad==='mbk'))dropChain(t.id);S.tracks=S.tracks.filter(t=>t.pad!=='mbk');
  if(!r.cur){const t=layerFromRec('rhy',r);t.pad='mbk';t.lay={kind:'rhy',libId:r.id||null};S.tracks.push(t)}
- PADO.melRhy=true;PADO.melRhyName=r.cur?'Rhythm tab':r.name;padSave();touched();paintMel();renderInsp();toast(`🥁 ${PADO.melRhyName} plays behind your melody`);if(S.playing){stop();play()}else play()}
-function melRhyToggle(){if(!PADO.melRhyName)return melRhyPick();PADO.melRhy=!PADO.melRhy;padSave();paintMel();renderInsp();toast(PADO.melRhy?`🥁 ${PADO.melRhyName} on`:'Rhythm off');if(S.playing){stop();play()}else if(PADO.melRhy)play()}
+ PADO.melRhy=true;PADO.melRhyName=r.cur?'Rhythm tab':r.name;padSave();touched();paintMel();renderInsp();toast(`🥁 ${PADO.melRhyName} plays behind your melody`);if(!S.playing)play()}
+function melRhyToggle(){if(!PADO.melRhyName)return melRhyPick();PADO.melRhy=!PADO.melRhy;padSave();paintMel();renderInsp();toast(PADO.melRhy?`🥁 ${PADO.melRhyName} on`:'Rhythm off');if(!S.playing&&PADO.melRhy)play()}
 async function melRhyPick(btn){btn=btn||$('#itools [data-mrp]');if(db.on()&&!LIBM.loaded)await loadLibM();const r=(btn||document.body).getBoundingClientRect(),cur=PADO.melRhy?PADO.melRhyName:null;
  const mine=LIBM.rhy.filter(x=>x.project_id===S.projectId),rest=LIBM.rhy.filter(x=>x.project_id!==S.projectId).slice(0,6),it=x=>({label:(cur===x.name?'✓ ':'')+x.name,fn:()=>linkRhythm(x)});
  showCtx(Math.max(8,r.left-6),Math.max(60,r.top-8-(Math.min(12,mine.length+rest.length+4))*44),[
@@ -2014,7 +2051,7 @@ async function melRhyPick(btn){btn=btn||$('#itools [data-mrp]');if(db.on()&&!LIB
   {label:(cur==='Rhythm tab'?'✓ ':'')+'Current Rhythm tab (unsaved)',fn:()=>linkRhythm({cur:true})},
   ...(rest.length?['-',{html:'<small class="ctxh">Other projects</small>'},...rest.map(it)]:[]),
   ...(LIBM.rhy.length>mine.length+rest.length?[{label:'All rhythms…',fn:()=>openLibM('rhy',linkRhythm,'Play a rhythm behind the melody')}]:[]),
-  ...(PADO.melRhy?['-',{label:'Turn rhythm off',fn:()=>{PADO.melRhy=false;padSave();paintMel();renderInsp();if(S.playing){stop();play()}}}]:[])])}
+  ...(PADO.melRhy?['-',{label:'Turn rhythm off',fn:()=>{PADO.melRhy=false;padSave();paintMel();renderInsp();}}]:[])])}
 document.addEventListener('click',e=>{const b=e.target.closest('#itools [data-mrt],#itools [data-mrp]');if(!b||PADP!=='mel')return;e.stopPropagation();b.dataset.mrt!=null?melRhyToggle(b):melRhyPick(b)},true);
 
 /* ---------- melody: effects + bounce to audio ---------- */
@@ -2041,11 +2078,11 @@ async function melBounce(btn){const t=padTrack('mel'),sc=padSec();if(!sc.notes.l
 function secMeta(){if(!S.sec)S.sec={name:null,len:BAR()*4,libId:null};return S.sec}
 const secTracks=()=>S.tracks.filter(t=>t.pad==='sec');
 function layerFromRec(kind,r){if(kind==='mel'){const len=r.len||32;return normT({...TDEF(),id:uid(),name:r.name||'Melody',mode:'keys',sampleId:r.sample_id&&lib.get(r.sample_id)?r.sample_id:'b:bell',color:r.color||'#a78bfa',sStart:r.s_start??0,sEnd:r.s_end??1,kenv:r.env||null,tune:r.tune||0,pad:'sec',plen:len,lay:{kind,libId:r.id||null},sections:[{step:0,len,notes:(r.notes||[]).map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v??.9})),...(r.chords?{chords:JSON.parse(JSON.stringify(r.chords))}:{})}]})}
- const pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:null);return normT({...TDEF(),id:uid(),name:r.name||'Rhythm',mode:'audio',sampleId:pads.find(Boolean)||'b:kick',color:'#f0733f',pad:'sec',plen:r.len||64,pads,pfx:r.pfx||null,res:r.res||2,lay:{kind,libId:r.id||null},clips:(r.hits||[]).filter(h=>pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:pads[h.p]}))})}
+ const pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:null);return normT({...TDEF(),id:uid(),name:r.name||'Rhythm',mode:'audio',sampleId:pads.find(Boolean)||'b:kick',color:r.color||'#f0733f',pad:'sec',plen:r.len||64,pads,pfx:r.pfx||null,res:r.res||2,lay:{kind,libId:r.id||null},clips:(r.hits||[]).filter(h=>pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:pads[h.p]}))})}
 function recFromLayer(t){if(t.lay.kind==='mel'){const sc=t.sections[0];return {tune:t.tune||0,env:t.kenv||null,color:t.color,s_start:t.sStart||0,s_end:t.sEnd??1,name:t.name,sample_id:t.sampleId,len:sc.len,notes:sc.notes.map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,id:t.lay.libId}}return {name:t.name,pads:t.pads,pfx:t.pfx||null,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,id:t.lay.libId}}
 const secData=()=>{const m=secMeta();return {name:m.name||'Section',len:m.len,layers:secTracks().map(t=>({kind:t.lay.kind,mute:!!t.mute,rec:recFromLayer(t)}))}};
 const secSnap=()=>JSON.stringify(secData());
-function addLayer(kind,r){const t=layerFromRec(kind,r);S.tracks.push(t);const m=secMeta();if(t.plen>m.len)m.len=Math.min(BAR()*16,Math.ceil(t.plen/BAR())*BAR());touched();renderSec();toast(`Added “${t.name}”`);if(S.playing){stop();play()}}
+function addLayer(kind,r){const t=layerFromRec(kind,r);S.tracks.push(t);const m=secMeta();if(t.plen>m.len)m.len=Math.min(BAR()*16,Math.ceil(t.plen/BAR())*BAR());touched();renderSec();toast(`Added “${t.name}”`);}
 function layerSvg(t,len){const reps=Math.max(1,Math.ceil(len/t.plen));let h='';
  if(t.lay.kind==='mel'){const ns=t.sections[0].notes;if(!ns.length)return '';const lo=Math.min(...ns.map(n=>n.note)),hi=Math.max(...ns.map(n=>n.note)),rg=Math.max(6,hi-lo+1);
   for(let r=0;r<reps;r++)for(const n of ns){const x=r*t.plen+n.step;if(x>=len)continue;h+=`<rect x="${x}" y="${(hi-n.note)/rg*20+1}" width="${Math.max(.6,Math.min(n.len,len-x)-.3)}" height="${Math.max(1.4,20/rg-.4)}" rx=".5"/>`}}
@@ -2091,7 +2128,7 @@ function nameSheet(kind,asNew){const t=padTrack(kind),isM=kind==='mel',def=t.lib
  setTimeout(()=>{const i=$('#svName');i.focus();i.select()},60);
  $('#genCard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();if(b.id==='svNew')return nameSheet(kind,true);if(b.id!=='svGo')return;
   const name=($('#svName').value||'').trim()||(isM?'Melody':'Rhythm');b.disabled=true;b.textContent='Saving…';
-  try{t.libName=name;const body=isM?{...melData(),name,project_id:S.projectId,updated_at:new Date().toISOString()}:{name,pads:t.pads,pfx:rhyData(t).pfx,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,bpm:S.bpm,project_id:S.projectId,updated_at:new Date().toISOString()};const tbl=isM?'melodies':'rhythms';
+  try{t.libName=name;const body=isM?{...melData(),name,project_id:S.projectId,updated_at:new Date().toISOString()}:{name,color:t.libColor||null,pads:t.pads,pfx:rhyData(t).pfx,hits:t.clips.map(c=>({p:c.pad,s:c.step})),len:t.plen,res:t.res,bpm:S.bpm,project_id:S.projectId,updated_at:new Date().toISOString()};const tbl=isM?'melodies':'rhythms';
    const rows=t.libId&&!asNew?await db.q(`${tbl}?id=eq.${t.libId}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}):await db.q(tbl,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
    const r=rows[0];t.libId=r.id;const L=LIBM[kind];const k=L.findIndex(x=>x.id===r.id);if(k>=0)L.splice(k,1);L.unshift(r);if(isM)t.libSnap=melSnap(t,padSec());else t.libSnapR=rhySnap(t);touched();closeSheet();isM?paintMel():renderRhy();toast(`Saved “${name}” to your ${isM?'melodies':'rhythms'}`)}
   catch(err){b.disabled=false;b.textContent='Save';toast('Couldn’t save: '+String(err.message).slice(0,100))}}}
@@ -2099,8 +2136,8 @@ function saveMel(){if(!db.on())return openAuth('Sign in to save melodies');if(!p
 function saveRhy(){if(!db.on())return openAuth('Sign in to save rhythms');if(!padTrack('rhy').clips.length)return toast('Tap some dots first');nameSheet('rhy')}
 function loadMelRec(r){const t=padTrack('mel'),sc=padSec();t.sampleId=r.sample_id&&lib.get(r.sample_id)?r.sample_id:t.sampleId;sc.len=r.len||32;sc.notes=(r.notes||[]).map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v??.9}));if(r.chords)sc.chords=r.chords;else delete sc.chords;sc.gen=r.prompt?{prompt:r.prompt}:undefined;t.libId=r.id;t.libName=r.name;t.libColor=r.color||null;t.sStart=r.s_start??0;t.sEnd=r.s_end??1;t.kenv=r.env||null;t.tune=r.tune||0;t.libSnap=melSnap(t,sc);touched();
  if(PADP!=='mel'){openPage.keepEdit=true;MELVIEW='edit';openPage('melody');melEdit()}else{S.editSec=sc;melEdit()}toast(`Opened “${r.name}”`)}
-function loadRhyRec(r){const t=rhyNorm(padTrack('rhy'));t.pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:(r.pads?.[i]?null:t.pads[i]));t.pfx=r.pfx?JSON.parse(JSON.stringify(r.pfx)):null;t.plen=r.len||64;t.res=r.res||2;t.clips=(r.hits||[]).filter(h=>t.pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:t.pads[h.p]}));t.cur=Math.max(0,t.clips[0]?.pad??0);t.libId=r.id;t.libName=r.name;t.libSnapR=rhySnap(t);touched();
- if(PADP!=='rhy')openPage('rhythm');else renderRhy();const miss=(r.pads||[]).filter(x=>x&&!lib.get(x)).length;toast(`Opened “${r.name}”${miss?` — ${miss} sound${miss>1?'s':''} not in your library`:''}`)}
+function loadRhyRec(r){const t=rhyNorm(padTrack('rhy'));t.pads=Array.from({length:16},(_,i)=>r.pads?.[i]&&lib.get(r.pads[i])?r.pads[i]:(r.pads?.[i]?null:t.pads[i]));t.pfx=r.pfx?JSON.parse(JSON.stringify(r.pfx)):null;t.plen=r.len||64;t.res=r.res||2;t.clips=(r.hits||[]).filter(h=>t.pads[h.p]).map(h=>({step:h.s,pad:h.p,sampleId:t.pads[h.p]}));t.cur=Math.max(0,t.clips[0]?.pad??0);t.libId=r.id;t.libName=r.name;t.libColor=r.color||null;t.libSnapR=rhySnap(t);touched();
+ RHYVIEW='edit';if(PADP!=='rhy'){openPage.keepEdit=true;openPage('rhythm')}else rhyEditView();const miss=(r.pads||[]).filter(x=>x&&!lib.get(x)).length;toast(`Opened “${r.name}”${miss?` — ${miss} sound${miss>1?'s':''} not in your library`:''}`)}
 function insertMelody(r,btn){if(!r.notes?.length)return toast('That melody is empty');const rr=btn?.getBoundingClientRect()||{right:300,top:400},s=lib.get(r.sample_id),at=insAt();
  const put=tt=>{const len=Math.min(r.len,total()-at);tt.sections=tt.sections.filter(q=>!(q.step<at+len&&q.step+q.len>at));const c={step:at,len,notes:r.notes.filter(n=>n.s<len).map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v??.9}))};if(r.chords)c.chords=JSON.parse(JSON.stringify(r.chords));tt.sections.push(c);touched();if(PADP)padLeave();closeSheet();openPage('studio');S.sel=tt.id;S.selSet=new Set([c]);renderArr();renderInsp();updSelbar();toast(`“${r.name}” placed on ${tt.name} at bar ${at/BAR()+1} — ⧉ to repeat it`)};
  showCtx(Math.max(8,rr.right-240),Math.max(60,rr.top-260),[{html:`<label>Add “${esc(r.name)}” at bar ${at/BAR()+1}</label>`},{label:`＋ New track with ${s?.name||'its sound'}`,fn:()=>put(newTrack({name:(r.name||s?.name||'Melody').slice(0,18),mode:'keys',sampleId:r.sample_id&&lib.get(r.sample_id)?r.sample_id:'b:bell',color:'#a78bfa'=='#a78bfa'&&r.color||'#a78bfa',sStart:r.s_start??0,sEnd:r.s_end??1,kenv:r.env||null,tune:r.tune||0}))},
@@ -2334,7 +2371,7 @@ function longPress(el,x,y){const row=el.closest('.row');
 function addTrackMenu(x,y){showCtx(x,y,[{label:'Audio — drop samples on the grid',fn:()=>addT('audio')},{label:'Keys — play a sample across pitch',fn:()=>addT('keys')},{label:'Vocal — record takes',fn:()=>addT('vocal')}])}
 function addT(mode){const n=newTrack(mode==='vocal'?{mode,name:'Vocal '+(S.tracks.filter(x=>x.mode==='vocal').length+1),expand:true}:mode==='keys'?{mode,name:'Keys',sampleId:'b:bell'}:{mode,name:'Audio',sampleId:'b:clap'});S.sel=n.id;clearSel();S.editSec=null;touched();renderInsp();$('#arr').scrollTop=1e6}
 // ----- undo / redo -----
-let hist=[],hix=-1,restoring=false;const snapState=()=>JSON.stringify({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,name:S.name,tracks:S.tracks.filter(t=>t.pad!=='mprev')});
+let hist=[],hix=-1,restoring=false;const snapState=()=>JSON.stringify({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,name:S.name,tracks:S.tracks.filter(t=>t.pad!=='mprev'&&t.pad!=='rprev')});
 function pushHist(){if(restoring)return;const sn=snapState();if(sn===hist[hix])return;hist=hist.slice(0,hix+1);hist.push(sn);if(hist.length>80)hist.shift();hix=hist.length-1;paintUndo()}
 function resetHist(){hist=[snapState()];hix=0;paintUndo()}
 const paintUndo=()=>{$('#undoBtn').disabled=hix<=0;$('#redoBtn').disabled=hix>=hist.length-1};
@@ -2356,7 +2393,7 @@ let LASTTAB='studio';function setTab(k){$$('#tabs button').forEach(b=>b.classLis
 function renderMix(){$('#mixBody').innerHTML=visT().map(t=>`<div class="strip" data-t="${t.id}"><b><i style="background:${t.color}"></i>${esc(t.name)}</b><div class="krow">${knob(t,'vol')}${knob(t,'pan')}</div><div class="krow">${knob(t,'low')}${knob(t,'mid')}${knob(t,'high')}</div><div class="ms"><button class="m ${t.mute?'on':''}" data-a="m">Mute</button><button class="s ${t.solo?'on':''}" data-a="s">Solo</button></div><button data-a="fx">Effects${t.fx.length?' · '+t.fx.length:''}</button></div>`).join('')||'<p class="hint">No tracks yet.</p>'}
 $('#mixBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=S.tracks.find(x=>x.id===a.closest('.strip').dataset.t);if(a.dataset.a==='m')t.mute=!t.mute;if(a.dataset.a==='s')t.solo=!t.solo;if(a.dataset.a==='fx'){openPage('studio');return openFx(t)}syncChains();touched();renderMix()});
 function closePages(){if(PADP){$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show')}$('#lib').classList.remove('open');$('#mixOv').classList.remove('show');$('#songOv').classList.remove('show')}
-function openPage(k){if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','section','studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'&&!openPage.keepEdit)MELVIEW='list';openPage.keepEdit=false;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds')$('#lib').classList.add('open');if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
+function openPage(k){if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','section','studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'&&!openPage.keepEdit)MELVIEW='list';if(k==='rhythm'&&!openPage.keepEdit)RHYVIEW='list';openPage.keepEdit=false;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds')$('#lib').classList.add('open');if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pgx]'))openPage(LASTTAB||'studio')});
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)openPage(b.dataset.tab)};
 $('#songBtn').onclick=()=>openPage('project');
