@@ -550,6 +550,21 @@ header#tp{padding:5px 10px 4px}
 .fxplay{width:44px;min-height:40px;border-radius:12px;background:var(--lime);border-color:var(--lime);color:#141517;font-size:16px;font-weight:800;margin-right:6px}
 .mfold.mfx{width:auto;padding:0 10px;display:flex;gap:5px;border:1.5px solid var(--lime);color:var(--lime);font-weight:800;font-size:14px}.mfold.mfx svg{width:18px;height:18px;stroke:var(--lime)}.mfold.mfx.on{background:#d4f36b1f}
 .msound .mpill{min-width:0}
+
+.mpbtn{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517;justify-content:space-between;text-align:left;min-height:0}
+.mpbtn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mpbtn::after{content:"›"!important;color:#141517!important;font-size:18px!important;top:4px!important}
+.mctl{grid-template-columns:1.05fr .9fr 1.4fr 36px 36px}.mhear svg{stroke:var(--mute)}.mhear.on svg{stroke:var(--lime)}
+.pgk{margin:0 0 8px}.pgf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.pgf::-webkit-scrollbar{display:none}
+.pgf button{flex:none;min-height:34px;border-radius:17px;padding:0 13px;font-size:14px}.pgf button.on{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
+.pgl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto}
+.pgi{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;padding:9px 11px;border-radius:12px;min-height:0;background:#181b20;border:1px solid #2e333c}
+.pgi.on{border-color:var(--lime);background:#d4f36b14}
+.pgt{display:flex;flex-direction:column}.pgt b{font-size:15px}.pgt small{font-size:12px;color:var(--mute)}
+.pgc{display:flex;gap:5px;flex-wrap:wrap}.pgc i{font-style:normal;font-size:13px;font-weight:700;padding:3px 8px;border-radius:7px;background:#5b2b86;color:#f1e6ff}
+.pgfoot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px}.pgfoot button{min-height:42px;border-radius:12px}.pgfoot button.on{border-color:var(--lime);color:var(--lime)}
+.pgi{flex:none;height:auto!important;white-space:normal}.pgl{max-height:56vh}
+.pgfoot button.on{background:transparent!important;border-color:var(--lime)!important;color:var(--lime)!important}.pgk{font-size:13px}
+.pgi.on{color:var(--ink)!important;background:#d4f36b14!important;border-color:var(--lime)!important}.pgi.on b{color:var(--lime)}
 </style></head><body>
 
 <header id="tp">
@@ -723,7 +738,8 @@ function blip(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.frequen
 function scheduleStep(c,getCh,gstep,t){const sd=stepDur();for(const tr of PT()){const step=tr.pad?gstep%padLenOf(tr):gstep;
  if(tr.mode==='vocal'){if(vox&&vox.t===tr&&c===ctx)continue;for(const cl of tr.clips)if(cl.step===step){const s=clipSmp(tr,cl);if(s?.buffer){const nd=(cl.nudge||0)/1000;voice(c,getCh(tr).input,s.buffer,t+Math.max(0,nd),{off:Math.max(0,-nd),env:cl.env})}}continue}
  if(hum&&hum.t===tr&&c===ctx)continue;if(tr.mode==='audio'){const dest=getCh(tr).input;for(const cl of tr.clips)if(cl.step===step){const cs=clipSmp(tr,cl);if(!cs?.buffer)continue;const A=clipArgs(cs,cl);voice(c,dest,A.b,t,{off:A.off,rate:A.rate,dur:A.dur,env:cl.env,rel:.01,vel:10**((cl.gain||0)/20)})}continue}const smp=lib.get(tr.sampleId);if(!smp||!smp.buffer)continue;const dest=getCh(tr).input;
- for(const sc of tr.sections){const r=step-sc.step;if(r<0||r>=sc.len)continue;for(const n of sc.notes)if(n.step===r){const K=keyArgs(tr,smp,n.note);voice(c,dest,smp.buffer,t+(n.d||0)/1000,{off:K.off,rate:K.rate,dur:tr.gate?Math.min(n.len*sd,K.max):K.max,vel:n.vel??1,atk:K.atk,rel:K.rel})}}}}
+ for(const sc of tr.sections){const r=step-sc.step;if(r<0||r>=sc.len)continue;if(tr.pad==='mel'&&PADP==='mel'&&PADO.hearCh!==false&&sc.chords)for(const ch of sc.chords)if(ch.step===r)for(const note of chordVoicing(ch.name)){const K=keyArgs(tr,smp,note);voice(c,dest,smp.buffer,t,{off:K.off,rate:K.rate,dur:Math.min(ch.len*sd,K.max),vel:.32,atk:Math.max(K.atk,.012),rel:Math.max(K.rel,.12)})}
+  for(const n of sc.notes)if(n.step===r){const K=keyArgs(tr,smp,n.note);voice(c,dest,smp.buffer,t+(n.d||0)/1000,{off:K.off,rate:K.rate,dur:tr.gate?Math.min(n.len*sd,K.max):K.max,vel:n.vel??1,atk:K.atk,rel:K.rel})}}}}
 function keyArgs(t,s,note){const D=s.buffer.duration,st=t.sStart||0,en=t.sEnd??1,rate=2**((note-s.root+(t.tune||0))/12);return {off:st*D,rate,max:(en-st)*D/rate,atk:(t.atk??2)/1000,rel:(t.rel??30)/1000}}
 const decode=ab=>{ensureCtx();return new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))};
 
@@ -1591,21 +1607,92 @@ const tonalList=()=>[...lib.values()].filter(s=>s.kind!=='take'&&!['drums','fx']
 /* ---- Melody screen (mockup v4): name · sound · key/bars/progression · chord lane · roll · Add Chord · Draw/Select/Erase/Snap ---- */
 const PROGS={min:[['i–VI–III–VII',[[0,'m'],[8,''],[3,''],[10,'']]],['i–iv–v–i',[[0,'m'],[5,'m'],[7,'m'],[0,'m']]],['i–VII–VI–VII',[[0,'m'],[10,''],[8,''],[10,'']]],['i–iv–VII–III',[[0,'m'],[5,'m'],[10,''],[3,'']]],['i–VI–iv–V',[[0,'m'],[8,''],[5,'m'],[7,'']]],['i–III–VII–iv',[[0,'m'],[3,''],[10,''],[5,'m']]]],
  maj:[['I–V–vi–IV',[[0,''],[7,''],[9,'m'],[5,'']]],['I–IV–V–I',[[0,''],[5,''],[7,''],[0,'']]],['vi–IV–I–V',[[9,'m'],[5,''],[0,''],[7,'']]],['I–vi–IV–V',[[0,''],[9,'m'],[5,''],[7,'']]],['ii–V–I–vi',[[2,'m'],[7,''],[0,''],[9,'m']]],['I–iii–IV–V',[[0,''],[4,'m'],[5,''],[7,'']]]]};
+/* ---------- progression library: common pop / hip-hop / R&B / lo-fi / rock / cinematic changes ---------- */
+// each: name, home mode, roman (in its home mode), chords [semitones above tonic, quality], genres, vibe
+const PL=(n,m,r,c,g,d)=>({n,m,r,c:c.split(' ').map(x=>{const [a,q]=x.split(':');return [+a,q||'']}),g,d});
+const PROGLIB=[
+ PL('Four-chord pop','maj','I–V–vi–IV','0 7 9:m 5',['Pop','Rock'],'The everywhere hit progression'),
+ PL('Sensitive pop','maj','vi–IV–I–V','9:m 5 0 7',['Pop','Cinematic'],'Emotional, anthemic, starts on minor'),
+ PL('Doo-wop','maj','I–vi–IV–V','0 9:m 5 7',['Pop','R&B'],'Classic 50s ballad loop'),
+ PL('Uplift','maj','IV–I–V–vi','5 0 7 9:m',['Pop','Cinematic'],'Lifts into the chorus'),
+ PL('Bright pop','maj','I–IV–vi–V','0 5 9:m 7',['Pop'],'Happy, open, radio-friendly'),
+ PL('Wistful pop','maj','I–iii–vi–IV','0 4:m 9:m 5',['Pop','Lo-fi'],'Bittersweet and nostalgic'),
+ PL('Driving pop','maj','vi–V–IV–V','9:m 7 5 7',['Pop','Rock'],'Pushes forward, minor-ish energy'),
+ PL('Royal Road','maj','IVmaj7–V7–iii7–vi','5:maj7 7:7 4:m7 9:m',['Pop','R&B'],'J-pop/anime favorite, very emotional'),
+ PL('Canon','maj','I–V–vi–iii–IV–I–IV–V','0 7 9:m 4:m 5 0 5 7',['Pop','Cinematic'],'Pachelbel’s 8-chord classic'),
+ PL('Three-chord rock','maj','I–IV–V–IV','0 5 7 5',['Rock'],'Rock & roll, garage, punk'),
+ PL('Mixolydian rock','maj','I–♭VII–IV–I','0 10 5 0',['Rock','Pop'],'Classic rock swagger'),
+ PL('Indie lift','maj','I–♭III–IV–I','0 3 5 0',['Rock'],'Grungy, borrowed-chord crunch'),
+ PL('Heroic','maj','I–♭VI–♭VII–I','0 8 10 0',['Cinematic','Rock'],'Epic victory cadence'),
+ PL('Sus shimmer','maj','Isus2–IV–vi–Vsus4','0:sus2 5 9:m 7:sus4',['Pop','Cinematic'],'Airy, modern worship/EDM feel'),
+ PL('Epic minor','min','i–VI–III–VII','0:m 8 3 10',['Hip-Hop','Pop','Cinematic'],'Big emotional minor loop'),
+ PL('Two-chord vamp','min','i–VI','0:m 8',['Hip-Hop','R&B'],'Simple, hypnotic beat loop'),
+ PL('Dark vamp','min','i–iv','0:m 5:m',['Hip-Hop'],'Moody, minimal'),
+ PL('Boom bap','min','i–VII–VI–VII','0:m 10 8 10',['Hip-Hop','Rock'],'Rocking back and forth'),
+ PL('Minor descent','min','i–VII–VI–V','0:m 10 8 7',['Hip-Hop','Cinematic','Rock'],'Andalusian walk-down, tense'),
+ PL('Moody trap','min','i–v–VI–iv','0:m 7:m 8 5:m',['Hip-Hop'],'Brooding, all-minor feel'),
+ PL('Menace','min','i–♭II','0:m 1',['Hip-Hop','Cinematic'],'Phrygian half-step — drill/horror'),
+ PL('Drill','min','i–VI–v–i','0:m 8 7:m 0:m',['Hip-Hop'],'Dark, sliding UK/NY drill'),
+ PL('Rise & fall','min','i–VI–VII–i','0:m 8 10 0:m',['Hip-Hop','Cinematic','Pop'],'Climbs then resolves home'),
+ PL('Dramatic','min','i–VI–iv–V','0:m 8 5:m 7',['Hip-Hop','Cinematic'],'Harmonic-minor tension on V'),
+ PL('Minor blues','min','i–iv–v–i','0:m 5:m 7:m 0:m',['Hip-Hop','Rock'],'Old-school, soulful'),
+ PL('Sad anthem','min','i–iv–VII–III','0:m 5:m 10 3',['Pop','Hip-Hop'],'Melancholy that opens up'),
+ PL('Minor turn','min','i–III–VII–iv','0:m 3 10 5:m',['Pop','Rock'],'Restless, keeps moving'),
+ PL('Lo-fi vamp','min','im9–ivm9','0:m9 5:m9',['Lo-fi','R&B','Hip-Hop'],'Warm two-chord study beat'),
+ PL('Jazz turnaround','maj','ii7–V7–Imaj7–vi7','2:m7 7:7 0:maj7 9:m7',['Lo-fi','R&B'],'The jazz workhorse'),
+ PL('ii–V–I','maj','ii7–V7–Imaj7','2:m7 7:7 0:maj7 0:maj7',['Lo-fi','R&B'],'Resolves with a smile'),
+ PL('Smooth turnaround','maj','Imaj7–vi7–ii7–V7','0:maj7 9:m7 2:m7 7:7',['R&B','Lo-fi'],'Silky R&B loop'),
+ PL('Neo-soul descent','maj','IVmaj7–iii7–ii7–Imaj7','5:maj7 4:m7 2:m7 0:maj7',['R&B','Lo-fi'],'Steps down to home'),
+ PL('Dreamy two-step','maj','Imaj7–IVmaj7','0:maj7 5:maj7',['R&B','Lo-fi','Pop'],'Floaty, laid-back'),
+ PL('Circle of fifths','maj','iii7–vi7–ii7–V7','4:m7 9:m7 2:m7 7:7',['R&B','Lo-fi'],'Each chord pulls to the next'),
+ PL('Minor R&B','min','im9–VImaj7–IIImaj7–VII','0:m9 8:maj7 3:maj7 10',['R&B','Lo-fi'],'Lush late-night groove'),
+ PL('Minor ii–V','min','i7–iv7–VII7–IIImaj7','0:m7 5:m7 10:7 3:maj7',['R&B','Lo-fi','Hip-Hop'],'Soul-sample territory'),
+ PL('Gospel lift','maj','Imaj7–I7–IVmaj7–iv7','0:maj7 0:7 5:maj7 5:m7',['R&B'],'Churchy, borrowed minor iv'),
+ PL('Bittersweet','maj','I–iii7–IV–iv','0 4:m7 5 5:m',['R&B','Pop','Lo-fi'],'Major turns sad at the end'),
+ PL('Slow jam','maj','vi7–ii7–V7–Imaj7','9:m7 2:m7 7:7 0:maj7',['R&B'],'90s slow-jam glide'),
+ PL('Soul sample','min','i7–VImaj7','0:m7 8:maj7',['Hip-Hop','R&B','Lo-fi'],'Chopped-soul two-chord loop'),
+ PL('Cinematic minor','min','i–VI–III–iv','0:m 8 3 5:m',['Cinematic'],'Film-score swell'),
+ PL('Hope','maj','vi–IV–V–I','9:m 5 7 0',['Cinematic','Pop'],'Ends in triumph'),
+ PL('Festival','min','i–VI–III–VII (sus)','0:m 8 3 10:sus2',['Cinematic','Pop'],'EDM drop energy'),
+];
+const PGEN=['All','Pop','Hip-Hop','R&B','Lo-fi','Rock','Cinematic'];
+const progFind=k=>PROGLIB.find(p=>p.n===k||p.r===k);
+// chord names for a progression in the user's key (major progressions in a minor key use its relative major, and vice versa)
+function progNames(P,k){const N=keyFlats(k)?NOTEF:NOTE,off=P.m===k.q?0:k.q==='min'?3:9;return P.c.map(([d,q])=>N[(k.pc+off+d)%12]+q)}
+function applyProg(label){const sc=padSec(),k=melKey(),P=progFind(label);if(!P)return;const names=progNames(P,k),B=BAR(),bars=sc.len/B,n=names.length;
+ let seq=names;if(n<bars&&bars%n===0)seq=Array.from({length:bars},(_,i)=>names[i%n]);const span=sc.len/seq.length;
+ sc.chords=seq.map((name,i)=>({name,step:Math.round(i*span),len:Math.round((i+1)*span)-Math.round(i*span)}));sc.prog=P.n;touched();renderInsp()}
+let PFILT=LS.get('sb.pgen','All'),PPREV=null;
+function progPreview(names){if(S.playing)return;clearTimeout(PPREV);let i=0;const go=()=>{if(i>=names.length||S.playing)return;tapChord(names[i++]);PPREV=setTimeout(go,520)};go()}
+function openProgs(){const k=melKey();
+ const draw=()=>{const sc=padSec(),L=PROGLIB.filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===k.q?0:1)-(b.m===k.q?0:1));
+  $('#genCard').querySelector('.pgl').innerHTML=L.map(p=>{const nm=progNames(p,k);return `<button class="pgi ${sc.prog===p.n?'on':''}" data-pg="${esc(p.n)}"><span class="pgt"><b>${esc(p.n)}</b><small>${p.m===k.q?esc(p.r)+' · ':''}${esc(p.d)}</small></span><span class="pgc">${nm.map(c=>`<i>${prettyCh(c)}</i>`).join('')}</span></button>`}).join('');
+  $$('#genCard .pgf button').forEach(b=>b.classList.toggle('on',b.dataset.f===PFILT))};
+ sheet('Progressions','chords',`<p class="hint pgk">In ${kName(k)} · tap to try it. Press ▶ to hear it under your melody.</p>
+  <div class="pgf">${PGEN.map(g=>`<button data-f="${g}">${g}</button>`).join('')}</div><div class="pgl"></div>
+  <div class="pgfoot"><button data-pgnone>No chords</button><button data-pghear class="${PADO.hearCh!==false?'on':''}">${PADO.hearCh!==false?'🔊 Chords audible':'🔇 Chords muted'}</button></div>`);
+ draw();const card=$('#genCard');
+ card.onclick=e=>{const b=e.target.closest('button');if(!b||!card.querySelector('.pgl'))return;const sc=padSec();
+  if(b.dataset.a==='x'){clearTimeout(PPREV);return closeSheet()}
+  if(b.dataset.f){PFILT=b.dataset.f;LS.set('sb.pgen',PFILT);return draw()}
+  if(b.dataset.pg){applyProg(b.dataset.pg);paintMel();draw();progPreview(progNames(progFind(b.dataset.pg),k));return}
+  if(b.dataset.pgnone!=null){delete sc.chords;sc.prog=null;touched();paintMel();renderInsp();return draw()}
+  if(b.dataset.pghear!=null){PADO.hearCh=PADO.hearCh===false;LS.set('sb.pado',PADO);b.classList.toggle('on',PADO.hearCh!==false);b.textContent=PADO.hearCh!==false?'🔊 Chords audible':'🔇 Chords muted';paintMel()}}}
+// voice a chord in a comfortable mid register (E3–D♯4), always low enough to sit under the melody
+function chordVoicing(name){const p=parseChord(name);if(!p)return [];return [...new Set(p.ints.map(i=>52+((p.root+i-52)%12+12)%12))].sort((a,b)=>a-b)}
 function melKey(){const t=padTrack('mel');if(!t.mkey)t.mkey=keyOf(S.key)||{pc:0,q:'min'};return t.mkey}
 const keyFlats=k=>{const rel=k.q==='min'?(k.pc+3)%12:k.pc;return [5,10,3,8,1,6].includes(rel)};
 const kName=k=>(keyFlats(k)?NOTEF:NOTE)[k.pc]+(k.q==='maj'?' Major':' Minor');
 const prettyCh=n=>esc(n).replace(/^([A-G])b/,'$1♭').replace(/^([A-G])#/,'$1♯');
-function applyProg(label){const t=padTrack('mel'),sc=padSec(),k=melKey(),P=PROGS[k.q].find(p=>p[0]===label);if(!P)return;const N=keyFlats(k)?NOTEF:NOTE,n=P[1].length,span=sc.len/n;
- sc.chords=P[1].map(([d,q],i)=>({name:N[(k.pc+d)%12]+q,step:Math.round(i*span),len:Math.round(span)}));sc.prog=label;touched();renderInsp()}
 function fitMel(){const sc=padSec();S.prPps=clamp((innerWidth-46-6)/sc.len,4,120);livePr()}
-function paintMel(){const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),bars=sc.len/BAR(),k=melKey(),dirty=t.libId&&t.libSnap!==melSnap(t,sc),progs=PROGS[k.q],cur=sc.prog&&progs.some(p=>p[0]===sc.prog)?sc.prog:(sc.chords?.length?'Custom':'');
+function paintMel(){const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),bars=sc.len/BAR(),k=melKey(),dirty=t.libId&&t.libSnap!==melSnap(t,sc),cur=sc.prog&&progFind(sc.prog)?progFind(sc.prog).n:(sc.chords?.length?'Custom':'');
  const keys=[];for(const q of ['min','maj'])for(let pc=0;pc<12;pc++)keys.push({pc,q});
  $('#melPg').innerHTML=`<div class="libbar"><input id="mName" class="mname" value="${esc(t.libName||'')}" placeholder="Untitled Melody" maxlength="60" aria-label="Melody name">${dirty?'<i class="mdirty" title="Unsaved changes"></i>':''}<button class="mini" data-msave>Save</button><button class="mfold mbnc" data-mbounce aria-label="Bounce to audio" title="Bounce to audio"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 9v6M10 6v12M14 9v6"/><path d="M19 4v10M16 11l3 3 3-3M16 19h6"/></svg></button><button class="psend" data-msend>＋ Song</button></div>
  <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="Effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>FX</span>${t.fx.filter(f=>f.on).length?`<i class="fxn">${t.fx.filter(f=>f.on).length}</i>`:''}</button><button class="mfold" data-mlib aria-label="Your melodies"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></div>
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
   <label class="mbox"><small>Bars</small><select id="mBars">${[1,2,4,8].map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label>
-  <label class="mbox mprog"><small>Prog</small><select id="mProg"><option value="" ${cur===''?'selected':''}>None</option>${progs.map(p=>`<option value="${p[0]}" ${cur===p[0]?'selected':''}>${p[0]}</option>`).join('')}${cur==='Custom'?'<option value="Custom" selected>Custom</option>':''}</select></label>
-  <button class="mshuf" data-mshuf aria-label="Try another progression"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>`}
+  <button class="mbox mprog mpbtn" data-mprogs><b>${esc(sc.chords?.length?(cur||"Custom"):"Chords…")}</b></button>
+  <button class="mshuf mhear ${PADO.hearCh!==false?'on':''}" data-mhear aria-label="Hear chords">${PADO.hearCh!==false?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}</button><button class="mshuf" data-mshuf aria-label="Try another progression"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button></div>`}
 function melNew(){const t=padTrack('mel'),sc=padSec();if(sc.notes.length&&(!t.libId||t.libSnap!==melSnap(t,sc))&&!confirm('Start a new melody? Unsaved notes will be cleared (undo can bring them back).'))return;sc.notes=[];delete sc.chords;sc.prog=null;sc.gen=undefined;t.libId=null;t.libName=null;S.selSet=new Set();touched();paintMel();renderInsp()}
 function melStep(d){const t=padTrack('mel'),L=tonalList();if(!L.length)return;let i=L.findIndex(s=>s.id===t.sampleId);i=(i+d+L.length)%L.length;const s=L[i];loadInto(t,s,true);paintMel();if(!S.playing){loadSample(s).then(()=>preview(s))}}
 $('#melPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=padTrack('mel'),sc=padSec();
@@ -1613,12 +1700,14 @@ $('#melPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=
  if(b.dataset.mb!=null){const r=b.getBoundingClientRect();return pickSample(t,r.left+20,r.bottom+4,s=>{loadInto(t,s,true);paintMel();preview(s)})}
  if(b.dataset.mlib!=null)return openLibM('mel');if(b.dataset.msave!=null)return saveMel();
  if(b.dataset.msend!=null)return insertMelody({...melData(),name:t.libName||'Melody'},b);
- if(b.dataset.mshuf!=null){const P=PROGS[melKey().q],others=P.filter(p=>p[0]!==sc.prog),p=others[Math.floor(Math.random()*others.length)];applyProg(p[0]);paintMel();toast(p[0]);if(!S.playing)tapChord(padSec().chords[0].name);return}};
+ if(b.dataset.mshuf!=null){const k=melKey(),pool=PROGLIB.filter(p=>(PFILT==='All'||p.g.includes(PFILT))&&p.n!==sc.prog),p=pool[Math.floor(Math.random()*pool.length)];applyProg(p.n);paintMel();toast(`${p.n}: ${progNames(p,k).join(' – ')}`);progPreview(progNames(p,k));return}
+ if(b.dataset.mprogs!=null)return openProgs();
+ if(b.dataset.mhear!=null){PADO.hearCh=PADO.hearCh===false;LS.set('sb.pado',PADO);paintMel();return toast(PADO.hearCh!==false?'Chords play under your melody':'Chords muted (still shaded on the roll)')}};
 $('#melPg').onchange=e=>{const t=padTrack('mel'),sc=padSec(),el=e.target;
  if(el.id==='mName'){t.libName=el.value.trim()||null;touched();return}
- if(el.id==='mKey'){const pc=parseInt(el.value),q=el.value.replace(/\d+/,'');t.mkey={pc,q};const keep=sc.prog&&sc.prog!=='Custom'?PROGS[q].findIndex(p=>p[0]===sc.prog):-1;if(sc.prog&&sc.prog!=='Custom'){const lbl=(PROGS[q][Math.max(0,keep)]||PROGS[q][0])[0];applyProg(lbl)}else touched();paintMel();renderInsp();return}
+ if(el.id==='mKey'){const pc=parseInt(el.value),q=el.value.replace(/\d+/,'');t.mkey={pc,q};if(sc.prog&&progFind(sc.prog))applyProg(sc.prog);else touched();paintMel();renderInsp();return}
  if(el.id==='mBars'){sc.len=+el.value*BAR();if(sc.prog&&sc.prog!=='Custom')applyProg(sc.prog);else{if(sc.chords)sc.chords=sc.chords.filter(c=>c.step<sc.len)}fitMel();touched();paintMel();renderInsp();return}
- if(el.id==='mProg'){if(!el.value){delete sc.chords;sc.prog=null;touched();renderInsp();paintMel();return}if(el.value!=='Custom'){applyProg(el.value);paintMel();if(!S.playing)tapChord(padSec().chords[0].name)}}};
+ };
 $('#melPg').addEventListener('keydown',e=>{if(e.target.id==='mName'&&e.key==='Enter')e.target.blur()});
 /* erase: tap or drag across notes */
 let mErase=null;
