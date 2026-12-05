@@ -607,6 +607,21 @@ body.mlist #insp{display:none!important}body.mlist #melPg{bottom:var(--dockB,140
 .mtpre{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.mtpre:empty{display:none}.mtpre button{flex:1;min-height:36px;border-radius:10px;font-size:14px;padding:0 8px}
 .mthint{margin:4px 0 8px}
 .mtseg button.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important;font-weight:700}
+
+.psrch{position:relative;margin-bottom:8px}.psrch input{width:100%;height:44px;border-radius:12px;padding:0 40px 0 14px;font-size:16px;background:#111317;border:1px solid #3a404c;color:var(--ink);box-sizing:border-box}
+.psrch .ib{position:absolute;right:4px;top:4px;width:36px;height:36px;min-height:0}
+.pscats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.pscats::-webkit-scrollbar{display:none}
+.pscats button{flex:none;min-height:34px;border-radius:17px;padding:0 12px;font-size:14px;white-space:nowrap}.pscats button i{font-style:normal;opacity:.55;font-size:12px;margin-left:2px}
+.pscats button.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important;font-weight:700}
+.psl{display:flex;flex-direction:column;gap:4px;height:46vh;overflow-y:auto;overscroll-behavior:contain}
+.psi{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border-radius:12px;background:#181b20;border:1px solid transparent;flex:none}
+.psi.on{border-color:var(--lime);background:#d4f36b12}
+.psp{flex:none;width:40px;height:40px;min-height:0;border-radius:10px;padding:0;font-size:14px}.psp.on{background:var(--lime)!important;color:#141517!important;border-color:var(--lime)!important}
+.psn{flex:1;min-width:0;background:transparent;border:0;text-align:left;padding:4px 0;min-height:0;display:flex;flex-direction:column}
+.psn b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psn small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psck{color:var(--lime);font-weight:800;flex:none}
+.psfoot{display:flex;gap:8px;margin-top:10px}.psfoot button{flex:1;min-height:44px;border-radius:12px}.psfoot button.on{background:var(--lime);border-color:var(--lime);color:#141517;font-weight:700}
+.psrch [data-psx][hidden]{display:none!important}
 </style></head><body>
 
 <header id="tp">
@@ -1759,7 +1774,7 @@ function melNew(){const t=padTrack('mel'),sc=padSec();if(sc.notes.length&&(!t.li
 function melStep(d){const t=padTrack('mel'),L=tonalList();if(!L.length)return;let i=L.findIndex(s=>s.id===t.sampleId);i=(i+d+L.length)%L.length;const s=L[i];loadInto(t,s,true);paintMel();if(!S.playing){loadSample(s).then(()=>preview(s))}}
 $('#melPg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=padTrack('mel'),sc=padSec();
  if(b.dataset.mv)return melStep(+b.dataset.mv);
- if(b.dataset.mb!=null){const r=b.getBoundingClientRect();return pickSample(t,r.left+20,r.bottom+4,s=>{loadInto(t,s,true);paintMel();preview(s)})}
+ if(b.dataset.mb!=null){const r=b.getBoundingClientRect();return pickSample(t,r.left+20,r.bottom+4,s=>{loadInto(t,s,true);paintMel();preview(s)},{stay:true})}
  if(b.dataset.mlib!=null)return openLibM('mel');if(b.dataset.msave!=null)return saveMel();
  if(b.dataset.msend!=null)return insertMelody({...melData(),name:t.libName||'Melody'},b);
  if(b.dataset.mshuf!=null){const k=melKey(),pool=PROGLIB.filter(p=>(PFILT==='All'||p.g.includes(PFILT))&&p.n!==sc.prog),p=pool[Math.floor(Math.random()*pool.length)];applyProg(p.n);paintMel();toast(`${p.n}: ${progNames(p,k).join(' – ')}`);progPreview(progNames(p,k));return}
@@ -2155,12 +2170,31 @@ function loadInto(t,s,quiet){const was=lib.get(t.sampleId);t.sampleId=s.id;const
 let genInto=null;
 function addClipAt(t,step,s){step=clamp(step,0,total()-1);const c={step,sampleId:s.id};let fit='';if(s.loop&&s.bpm){let r=S.bpm/s.bpm;if(r>1.5)r/=2;else if(r<.67)r*=2;if(Math.abs(r-1)>.005&&r>.75&&r<1.34){c.pitch=+(12*Math.log2(r)).toFixed(2);fit=` · sped to ${S.bpm} BPM`}}t.clips.push(c);t.sampleId=s.id;S.ins=null;S.selSet=new Set([c]);S.editClip=null;S.sel=t.id;
  loadSample(s).then(()=>{renderArr();if(!S.playing&&s.buffer){ensureCtx();ctx.resume();release(prevV);prevV=voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{dur:1.2,rel:.05})}});touched();renderArr();renderInsp();updSelbar();toast(`“${s.name}” added at bar ${Math.floor(step/BAR())+1}${fit} — Duplicate to repeat it`)}
-function pickSample(t,x,y,mode){const cb=typeof mode==='function'?mode:null;if(cb)mode='cb';const clip=mode==='clip'?S.editClip||[...S.selSet].find(o=>t.clips.includes(o)):null,curId=clip?(clip.sampleId||t.sampleId):mode==='add'?null:t.sampleId;
- const apply=s=>{if(cb)return cb(s);if(mode==='add')return addClipAt(t,S.ins?.tid===t.id?S.ins.step:Math.floor(curPos()),s);if(clip){clip.sampleId=s.id;loadSample(s).then(()=>{renderArr();renderInsp()});touched();renderArr();renderInsp();preview(s);return toast(`Clip now plays “${s.name}”`)}loadInto(t,s);preview(s)};
- const all=[...lib.values()].filter(s=>s.kind!=='take').sort((a,b)=>b.t-a.t),items=[{html:`<label>${mode==='add'?'Add a sound to '+esc(t.name):clip?'Sound for this clip':'Sound for '+esc(t.name)+' · MIDI'}</label>`},
-  {label:'＋ Generate a new sound…',fn:()=>{genInto=apply;openPage('sounds');setTimeout(()=>{$('#gp').focus()},120);toast(`Describe it — it’ll go straight onto ${t.name}`)}},'-'];
- for(const [k,n] of [...CATS.map(c=>[c[0],c[1]]),['other','Other']]){const g=all.filter(s=>catOf(s)===k);if(!g.length)continue;items.push({html:`<label class="cgh">${n}</label>`});for(const s of g)items.push({label:(s.id===curId?'✓ ':'')+s.name,fn:()=>apply(s)})}
- showCtx(x,y,items);const cur=$('#ctx').querySelector('button'),on=[...$$('#ctx button')].find(b=>b.textContent.startsWith('✓ '));if(on)on.scrollIntoView({block:'center'})}
+let PSCAT=null,PSQ='';
+function pickSample(t,x,y,mode,opts){const cb=typeof mode==='function'?mode:null;if(cb)mode='cb';const clip=mode==='clip'?S.editClip||[...S.selSet].find(o=>t.clips.includes(o)):null;let curId=clip?(clip.sampleId||t.sampleId):mode==='add'?null:t.sampleId;
+ const stay=opts?.stay||(!cb&&mode!=='add'&&!clip);// changing a track's sound: keep the sheet open so you can try several
+ const apply=s=>{if(cb){if(stay){cb(s);curId=s.id;return draw()}closeSheet();return cb(s)}if(mode==='add'){closeSheet();return addClipAt(t,S.ins?.tid===t.id?S.ins.step:Math.floor(curPos()),s)}if(clip){clip.sampleId=s.id;loadSample(s).then(()=>{renderArr();renderInsp()});touched();renderArr();renderInsp();preview(s);closeSheet();return toast(`Clip now plays “${s.name}”`)}
+  loadInto(t,s);preview(s);curId=s.id;if(PADP==='mel')paintMel();draw()};
+ const all=[...lib.values()].filter(s=>s.kind!=='take').sort((a,b)=>b.t-a.t),cats=[...CATS.map(c=>[c[0],c[1]]),['other','Other']].map(([k,n])=>[k,n,all.filter(s=>catOf(s)===k).length]).filter(c=>c[2]);
+ if(PSCAT&&!cats.some(c=>c[0]===PSCAT))PSCAT=null;if(PSCAT===null&&curId&&lib.get(curId)&&!PSQ)PSCAT=catOf(lib.get(curId));
+ sheet(mode==='add'?'Add a sound':clip?'Sound for this clip':'Choose a sound','sound',`<div class="psrch"><input id="psQ" type="search" placeholder="Search ${all.length} sounds" value="${esc(PSQ)}" autocomplete="off"><button class="ib" data-psx aria-label="Clear" ${PSQ?'':'hidden'}>✕</button></div>
+  <div class="pscats"><button data-pc="">All <i>${all.length}</i></button>${cats.map(([k,n,c])=>`<button data-pc="${k}">${n} <i>${c}</i></button>`).join('')}</div>
+  <div class="psl"></div><div class="psfoot"><button data-psgen>＋ Generate new</button>${stay?'<button class="on" data-a="x">Done</button>':''}</div>`);
+ const card=$('#genCard'),meta=s=>[s.pack,s.bpm?s.bpm+' BPM':'',s.key||'',s.loop?'loop':''].filter(Boolean).join(' · ');
+ function draw(){const q=PSQ.trim().toLowerCase().split(/\s+/).filter(Boolean),L=all.filter(s=>(!PSCAT||q.length||catOf(s)===PSCAT)&&q.every(w=>(s.name+' '+(s.pack||'')+' '+(s.src_name||'')+' '+catOf(s)).toLowerCase().includes(w)));
+  $$('#genCard [data-pc]').forEach(b=>b.classList.toggle('on',!q.length&&(b.dataset.pc||null)===PSCAT));
+  const N=280;$('#genCard .psl').innerHTML=L.length?L.slice(0,N).map(s=>`<div class="psi ${s.id===curId?'on':''}" data-id="${esc(s.id)}"><button class="psp" data-psp aria-label="Preview">▶</button><button class="psn" data-pspick><b>${esc(s.name)}</b><small>${esc(q.length||!PSCAT?(CATS.find(c=>c[0]===catOf(s))?.[1]||'Other')+(meta(s)?' · ':''):'')}${esc(meta(s))}</small></button>${s.id===curId?'<span class="psck">✓</span>':''}</div>`).join('')+(L.length>N?`<p class="hint">Showing ${N} of ${L.length} — search to narrow it down.</p>`:''):`<p class="hint" style="padding:18px 4px;text-align:center">No sounds match “${esc(PSQ)}”.</p>`}
+ draw();const on=card.querySelector('.psi.on');if(on)on.scrollIntoView({block:'center'});card.querySelector('.pscats button.on')?.scrollIntoView({inline:'center',block:'nearest'});
+ $('#psQ').oninput=e=>{PSQ=e.target.value;card.querySelector('[data-psx]').hidden=!PSQ;draw()};
+ card.onclick=e=>{const b=e.target.closest('button');if(!b||!$('#psQ'))return;
+  if(b.dataset.a==='x')return closeSheet();
+  if(b.dataset.psx!=null){PSQ='';$('#psQ').value='';b.hidden=true;draw();return $('#psQ').focus()}
+  if(b.dataset.pc!=null){PSCAT=b.dataset.pc||null;PSQ='';$('#psQ').value='';card.querySelector('[data-psx]').hidden=true;draw();card.querySelector('.psl').scrollTop=0;return}
+  if(b.dataset.psgen!=null){closeSheet();genInto=apply;openPage('sounds');setTimeout(()=>{$('#gp').focus()},120);return toast(`Describe it — it’ll go straight onto ${t.name}`)}
+  const s=lib.get(b.closest('.psi')?.dataset.id);if(!s)return;
+  if(b.dataset.psp!=null){$$('#genCard .psp.on').forEach(x=>{x.classList.remove('on');x.textContent='▶'});b.classList.add('on');b.textContent='■';preview(s);setTimeout(()=>{b.classList.remove('on');b.textContent='▶'},Math.min(6000,(s.buffer?.duration||1.5)*1000));return}
+  if(b.dataset.pspick!=null)return apply(s)}}
+
 function regionMenu(t,sc,x,y){const close=()=>{S.editSec=null;clearSel();renderArr();renderInsp();updSelbar()};
  showCtx(x,y,[{html:`<label>Region · ${barsTxt(sc.step,sc.len)}</label>`},
   {label:'Duplicate after',fn:()=>{const c=JSON.parse(JSON.stringify(sc));c.step=sc.step+sc.len;if(c.step+c.len>total())S.bars=Math.min(64,Math.ceil((c.step+c.len)/BAR()));t.sections.push(c);S.editSec=c;S.selSet=new Set();touched();renderInsp();toast('Region duplicated')}},
