@@ -839,7 +839,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: clean-audio 4</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: clean-audio 5</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -897,8 +897,11 @@ function newFx(type){const f={id:uid(),type,on:true};for(const [k,p] of Object.e
 let SAFE_CURVE=null;
 function safeOut(c,dest){if(!SAFE_CURVE){const N=4097;SAFE_CURVE=new Float32Array(N);for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x),k=.8;SAFE_CURVE[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))/2}}
  const pre=c.createGain(),ws=c.createWaveShaper(),post=c.createGain();pre.gain.value=.5;ws.curve=SAFE_CURVE;ws.oversample='none';post.gain.value=2;pre.connect(ws);ws.connect(post);post.connect(dest);return pre}
+/* iPhone: tell Safari this page is a music player unless the mic is in use. Once a page has used the mic, Safari otherwise
+   keeps its audio in "call" mode (play-and-record), which thins out bass on headphones and car audio. */
+function setAudioSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
 let ctx=null,master=null;const chains=new Map(),voices=new Set();
-function ensureCtx(){if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=.85;master.connect(safeOut(ctx,ctx.destination));return ctx}
+function ensureCtx(){if(ctx)return ctx;setAudioSession('playback');ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.85;master.connect(safeOut(ctx,ctx.destination));return ctx}
 const audible=t=>t.pad?!t.mute:S.tracks.some(x=>x.solo&&!x.pad)?t.solo:!t.mute;
 function makeChain(c,t,dest){const n={input:c.createGain(),fx:new Map(),low:c.createBiquadFilter(),mid:c.createBiquadFilter(),high:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner()};
  let last=n.input;for(const f of t.fx||[]){if(!f.on)continue;const u=FX[f.type].build(c);u.set(f);last.connect(u.in);last=u.out;n.fx.set(f.id,u)}
@@ -1421,8 +1424,8 @@ $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toas
 
 let mic=null,vox=null;
 /* give the mic back to iOS as soon as nothing uses it, so playback returns to full-quality (non-call) audio */
-function releaseMic(){setTimeout(()=>{if(mic&&!LIVE&&!vox&&!hum&&!lsn){try{mic.getTracks().forEach(t=>t.stop())}catch(e){}mic=null}},300)}
-async function getMic(){const tr=mic?.getAudioTracks()[0];if(mic&&mic.active&&tr&&tr.readyState==='live'&&!tr.muted)return mic;try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
+function releaseMic(){setTimeout(()=>{if(!LIVE&&!vox&&!hum&&!lsn){if(mic){try{mic.getTracks().forEach(t=>t.stop())}catch(e){}mic=null}setAudioSession('playback')}},300)}
+async function getMic(){const tr=mic?.getAudioTracks()[0];if(mic&&mic.active&&tr&&tr.readyState==='live'&&!tr.muted)return mic;try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');setAudioSession('play-and-record');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(mic&&!vox&&!hum&&!lsn&&!LIVE){try{mic.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}});
 let MON=LS.get('sb.mon',false);
 function micHelp(e){const framed=(()=>{try{return window.self!==window.top}catch(x){return true}})();
