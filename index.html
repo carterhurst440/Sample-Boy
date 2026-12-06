@@ -845,7 +845,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: home-2</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: home-3</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -940,15 +940,17 @@ const decode=ab=>{ensureCtx();return new Promise((res,rej)=>ctx.decodeAudioData(
 let timer=null,nextStep=0,nextTime=0,marks=[];
 const loopOn=()=>S.loop&&S.loopEnd>S.loopStart;
 function curPos(){if(!S.playing||!ctx)return S.pos;const now=ctx.currentTime;let m=null;for(const k of marks)if(k.time<=now)m=k;if(!m)return marks[0]?.step??S.pos;return m.step+Math.min(1,(now-m.time)/stepDur())}
-async function play(opt={}){ensureCtx();try{await ctx.resume()}catch(e){}if(S.playing)return;await preload(1500);S.playing=true;const sd=stepDur();let p=Math.floor(S.pos);if(p>=total())p=0;if(loopOn())p=S.loopStart;if(PADP)p=0;S.startPos=p;nextStep=p;nextTime=ctx.currentTime+.06;
+/* playTok: a stop (or a newer play) cancels any play() still waiting on resume/preload, so two quick taps can't start two loops */
+let playTok=0,starting=false;
+async function play(opt={}){ensureCtx();if(S.playing)return;const my=++playTok;starting=true;$('#play').textContent='■';try{await ctx.resume()}catch(e){}await preload(1500);if(my!==playTok||S.playing)return;starting=false;S.playing=true;clearInterval(timer);const sd=stepDur();let p=Math.floor(S.pos);if(p>=total())p=0;if(loopOn())p=S.loopStart;if(PADP)p=0;S.startPos=p;nextStep=p;nextTime=ctx.currentTime+.06;
  {const ci=opt.countIn===true?1:(+opt.countIn||0),nb=BAR()/BEAT();for(let i=0;i<nb*ci;i++)blip(nextTime+i*BEAT()*sd,i%nb===0);nextTime+=BAR()*ci*sd}S.playT0=nextTime;
  for(const tr of PADP?[]:PT()){if(tr.mode==='keys')continue;for(const cl of tr.clips){const smp=clipSmp(tr,cl);if(!smp?.buffer)continue;const L=clipLen(tr,cl);if(!(cl.step<p&&cl.step+L>p))continue;
   if(tr.mode==='vocal')voice(ctx,chainFor(tr).input,smp.buffer,nextTime,{off:(p-cl.step)*sd-(cl.nudge||0)/1000,env:cl.env});else{const A=clipArgs(smp,cl),into=(p-cl.step)*sd;voice(ctx,chainFor(tr).input,A.b,nextTime,{off:A.off+into*A.rate,rate:A.rate,dur:A.dur-into,env:cl.env,rel:.01})}}}
  marks=[];timer=setInterval(tick,25);tick();$('#play').textContent='■';$('#play').classList.add('on')}
-function tick(){const sd=stepDur();while(nextTime<ctx.currentTime+.12){scheduleStep(ctx,chainFor,nextStep,nextTime+swingOff(nextStep));if((S.click||vox||hum)&&nextStep%BEAT()===0)blip(nextTime,nextStep%BAR()===0);marks.push({step:nextStep,time:nextTime});if(marks.length>48)marks.shift();nextStep++;nextTime+=sd;
+function tick(){if(!S.playing){clearInterval(timer);timer=null;return}const sd=stepDur();while(nextTime<ctx.currentTime+.12){scheduleStep(ctx,chainFor,nextStep,nextTime+swingOff(nextStep));if((S.click||vox||hum)&&nextStep%BEAT()===0)blip(nextTime,nextStep%BAR()===0);marks.push({step:nextStep,time:nextTime});if(marks.length>48)marks.shift();nextStep++;nextTime+=sd;
  if(PADP){if(nextStep>=padLoopLen())nextStep=0}else if(loopOn()&&nextStep>=S.loopEnd)nextStep=S.loopStart;
  else if(nextStep>=total()){if(S.loop)nextStep=0;else{const wait=(nextTime-ctx.currentTime)*1000;clearInterval(timer);timer=null;setTimeout(()=>{if(S.playing)stop(true)},wait);break}}}}
-function stop(toStart){if(vox&&!vox.ending){stopVox();return}if(hum&&!hum.ending){stopHum();return}if(!S.playing){S.pos=loopOn()?S.loopStart:0;return}clearInterval(timer);timer=null;S.playing=false;for(const v of voices){try{v.s.stop()}catch(e){}}voices.clear();for(const m of [...held.keys()])noteOff(m);
+function stop(toStart){playTok++;if(starting){starting=false;$('#play').textContent='▶';$('#play').classList.remove('on')}if(vox&&!vox.ending){stopVox();return}if(hum&&!hum.ending){stopHum();return}if(!S.playing){clearInterval(timer);timer=null;S.pos=loopOn()?S.loopStart:0;return}clearInterval(timer);timer=null;S.playing=false;for(const v of voices){try{v.s.stop()}catch(e){}}voices.clear();for(const m of [...held.keys()])noteOff(m);
  S.pos=toStart===true?0:S.startPos;$('#play').textContent='▶';$('#play').classList.remove('on')}
 function seek(step){const was=S.playing;if(was)stop();S.pos=clamp(step,0,total()-1);if(was)play()}
 
@@ -1807,7 +1809,7 @@ const melBk=()=>S.tracks.some(t=>t.pad==='mbk')?'mbk':'rhy';
 const padSet=()=>PADP==='sec'?['sec']:PADP==='mel'?(MELVIEW==='list'?(MPREV?['mprev']:[]):PADO.melRhy?['mel',melBk()]:['mel']):PADP==='rhy'?(RHYVIEW==='list'?(RPREV?['rprev']:[]):PADO.withMel?['rhy','mel']:['rhy']):[];
 const PT=()=>PADP?S.tracks.filter(t=>t.pad&&padSet().includes(t.pad)):S.tracks.filter(t=>!t.pad);
 const padLoopLen=()=>PADP==='sec'?secMeta().len:PADP==='mel'?(MELVIEW==='list'?(S.tracks.find(t=>t.pad==='mprev')?.sections[0]?.len||BAR()):padTrack('mel').sections[0]?.len||BAR()):Math.max(BAR(),...PT().map(padLenOf));
-if(location.protocol==='file:')window.__dbg=()=>({all:S.tracks.length,vis:visT().length,names:S.tracks.map(t=>t.name+(t.pad?'*':'')),fx:S.tracks.map(t=>t.name+(t.pad?'*':'')+':'+(t.fx||[]).map(f=>f.type).join('+')+(t.rhyId?' [rhythm track, '+t.clips.length+' hits]':''))});
+if(location.protocol==='file:')window.__dbg=()=>({playing:S.playing,timer:timer,voices:voices.size,all:S.tracks.length,vis:visT().length,names:S.tracks.map(t=>t.name+(t.pad?'*':'')),fx:S.tracks.map(t=>t.name+(t.pad?'*':'')+':'+(t.fx||[]).map(f=>f.type).join('+')+(t.rhyId?' [rhythm track, '+t.clips.length+' hits]':''))});
 function padEnter(k){layoutDrawer();if(S.playing)stop();if(!PADST)PADST={sel:S.sel,editSec:S.editSec,editClip:S.editClip,trackEd:S.trackEd,sel2:[...S.selSet]};PADP=k;padTrack('mel');padTrack('rhy');renderTitle();
  document.body.classList.toggle('padmel',k==='mel');document.body.classList.toggle('padrhy',k==='rhy');document.body.classList.toggle('padsec',k==='sec');
  if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=ms;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
@@ -2733,7 +2735,7 @@ $('#libClose').onclick=()=>openPage('studio');
 $('#multiM').onclick=()=>{closeMore();$('#multi').click()};
 
 /* ---------- transport controls ---------- */
-$('#play').onclick=()=>S.playing||vox?stop():play();
+$('#play').onclick=()=>S.playing||vox||starting?stop():play();
 $('#rec').onclick=()=>{if(vox)return stopVox();if(hum)return stopHum();if(cur()?.mode==='vocal')return startVox(cur());if(cur()?.mode!=='keys'){let v=S.tracks.find(x=>x.mode==='vocal');if(!v)v=newTrack({mode:'vocal',name:'Vocal 1',expand:true});S.sel=v.id;clearSel();renderArr();return startVox(v)}S.rec=!S.rec;$('#rec').classList.toggle('on',S.rec);if(S.rec&&cur()?.mode!=='keys')toast('Recording goes into the selected Keys track')};
 $('#loop').onclick=()=>{S.loop=!S.loop;$('#loop').classList.toggle('on',S.loop);renderArr();save()};
 $('#bpm').onchange=e=>{S.bpm=clamp(+e.target.value||120,40,240);e.target.value=S.bpm;for(const t of S.tracks)if(t.fx.some(f=>f.type==='delay'))dropChain(t.id);renderArr();save()};
