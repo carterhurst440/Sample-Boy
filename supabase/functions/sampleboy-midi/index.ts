@@ -173,10 +173,12 @@ Deno.serve(async (req) => {
     ctx.existing_notes = Array.isArray(b.existing) ? b.existing.slice(0, 256) : [];
   }
   const user = `Prompt: ${prompt}\n\nSong context (JSON):\n${JSON.stringify(ctx)}`;
-  const model = (Deno.env.get("SAMPLEBOY_MIDI_MODEL") || Deno.env.get("OPENAI_MODEL") || "gpt-5-mini").trim();
+  // strongest first; fall back if this key can't use a model. SAMPLEBOY_MIDI_MODEL overrides everything.
+  const models = [...new Set([Deno.env.get("SAMPLEBOY_MIDI_MODEL"), "gpt-6.2-astra", "gpt-6-astra", "gpt-5.6-sol", Deno.env.get("OPENAI_MODEL"), "gpt-5-mini"].map((m) => (m || "").trim()).filter(Boolean))];
+  let model = models[0];
 
   const ctl = new AbortController();
-  const to = setTimeout(() => ctl.abort("timeout"), 45000);
+  const to = setTimeout(() => ctl.abort("timeout"), 80000);
   try {
     // reasoning.effort only exists on reasoning models; if the configured model rejects it, ask again without it
     const ask = (withReasoning: boolean) => fetch("https://api.openai.com/v1/responses", {
@@ -190,13 +192,21 @@ Deno.serve(async (req) => {
       }),
       signal: ctl.signal,
     });
-    let r = await ask(/^(gpt-5|o\d)/i.test(model));
-    if (!r.ok && r.status === 400) {
-      const t = await r.text();
-      if (/reasoning/i.test(t)) r = await ask(false);
-      else return json({ error: `OpenAI said 400: ${t.slice(0, 300)}` }, 502);
+    let r: Response | null = null, lastErr = "";
+    for (const m of models) {
+      model = m;
+      r = await ask(/^(gpt-[5-9]|o\d)/i.test(model));
+      if (!r.ok && r.status === 400) {
+        const t = await r.text();
+        if (/reasoning/i.test(t)) r = await ask(false);
+        else if (/model/i.test(t)) { lastErr = t; continue; }
+        else return json({ error: `OpenAI said 400: ${t.slice(0, 300)}` }, 502);
+      }
+      if (r.status === 404 || r.status === 403) { lastErr = await r.text(); continue; }
+      break;
     }
-    if (!r.ok) return json({ error: `OpenAI said ${r.status}: ${(await r.text()).slice(0, 300)}` }, 502);
+    if (!r) return json({ error: `No usable OpenAI model: ${lastErr.slice(0, 200)}` }, 502);
+    if (!r.ok) return json({ error: `OpenAI said ${r.status}: ${(r.bodyUsed ? lastErr : await r.text()).slice(0, 300)}` }, 502);
     const d = await r.json();
     let txt = typeof d.output_text === "string" ? d.output_text : "";
     if (!txt && Array.isArray(d.output)) for (const o of d.output) for (const c of (o.content || [])) if (c.type === "output_text" && c.text) txt += c.text;
