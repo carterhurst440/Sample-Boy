@@ -2239,8 +2239,8 @@ function openAiRemix(kind){const isM=kind==='mel',t=isM?padTrack('mel'):rhyNorm(
   try{if(isM){const sc=padSec(),smp=lib.get(t.sampleId);const d=await remixCall({prompt:(sc.notes.length?'Remix this melody: ':'Write a melody: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:sc.len,key:keyTxtFor(sc),track:'Melody',instrument:[smp?.name,smp&&catOf(smp)].filter(Boolean).join(' · '),chords:chs,others:[],existing:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)}))});
     if(!d)return;sc.notes=d.notes.map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v}));S.selSet=new Set();touched();paintMel();renderInsp();$('#genCard .rmst').textContent=`✓ ${d.title||'Remixed'} — ${d.notes.length} notes`}
    else{const pads=t.pads.map((sid,i)=>sid&&lib.get(sid)?{i,name:lib.get(sid).name}:null).filter(Boolean);
-    const d=await remixCall({mode:'drums',prompt:(t.clips.length?'Remix this beat: ':'Program a beat: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:t.plen,key:keyTxtFor(msc),chords:chs,pads,allowed:scope==='pad'?[pi]:undefined,existing:t.clips.map(c=>({s:c.step,n:c.pad,l:1,v:c.vel??.9}))});
-    if(!d)return;const fresh=d.notes.map(n=>({step:n.s,pad:n.n,sampleId:t.pads[n.n],vel:n.v})).filter(c=>c.sampleId);
+    const d=await remixCall({mode:'drums',res:t.res||1,prompt:(t.clips.length?'Remix this beat: ':'Program a beat: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:t.plen,key:keyTxtFor(msc),chords:chs,pads,allowed:scope==='pad'?[pi]:undefined,existing:t.clips.map(c=>({s:c.step,n:c.pad,l:1,v:c.vel??.9}))});
+    if(!d)return;const R=t.res||1,fresh=d.notes.filter(n=>n.s%R===0&&n.s<t.plen).map(n=>({step:n.s,pad:n.n,sampleId:t.pads[n.n],vel:n.v})).filter(c=>c.sampleId);
     t.clips=scope==='pad'?[...t.clips.filter(c=>c.pad!==pi),...fresh.filter(c=>c.pad===pi)]:fresh;touched();renderRhy();$('#genCard .rmst').textContent=`✓ ${d.title||'Remixed'} — ${fresh.length} hits${scope==='pad'?` on pad ${pi+1}`:''}`}
    undoN++;card.querySelector('[data-rmundo]').disabled=false;if(!S.playing)play()}
   catch(err){$('#genCard .rmst').textContent='Couldn’t remix: '+String(err.message).slice(0,120)}

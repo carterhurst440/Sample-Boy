@@ -37,6 +37,38 @@ const SCHEMA = {
   },
 };
 
+const DRUM_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "core", "variations"],
+  properties: {
+    title: { type: "string", description: "2-5 word name for this groove" },
+    core: {
+      type: "array",
+      description: "The ONE-BAR groove that repeats every bar. One entry per pad that plays.",
+      items: {
+        type: "object", additionalProperties: false, required: ["pad", "grid"],
+        properties: {
+          pad: { type: "integer", description: "pad index from the pad list" },
+          grid: { type: "string", description: "exactly cells_per_bar characters: x = accent, o = normal hit, g = ghost (soft), . = rest" },
+        },
+      },
+    },
+    variations: {
+      type: "array",
+      description: "Bar-specific replacements. EMPTY unless the prompt explicitly asks for a fill, drop, build or change in particular bars.",
+      items: {
+        type: "object", additionalProperties: false, required: ["bar", "pad", "grid"],
+        properties: {
+          bar: { type: "integer", description: "1-based bar number" },
+          pad: { type: "integer" },
+          grid: { type: "string", description: "same format as core; replaces this pad's pattern in that bar only" },
+        },
+      },
+    },
+  },
+};
+
 function system() {
   return [
     "You are a hit-making producer and session musician writing MIDI for a phone beat app.",
@@ -56,17 +88,42 @@ function system() {
 function systemDrums() {
   return [
     "You are a hit-making producer programming drums on a 16-pad beat machine in a phone app.",
-    "Write a drum pattern on a 16th-note grid. Steps are 16th notes; a 4/4 bar is 16 steps, a beat is 4 steps.",
-    "Each note is ONE hit: s = step, n = the PAD INDEX from the pad list (NOT a MIDI pitch), l = 1, v = velocity.",
+    "You write the groove as ONE BAR of text grids, one grid per pad. The app repeats that bar for the whole loop.",
+    "Grid format: exactly `cells_per_bar` characters. Each character is one grid cell (a 16th note when cells_per_bar is 16, an 8th when it is 8).",
+    "  x = accented hit, o = normal hit, g = ghost (soft) hit, . = rest.",
+    "  Example 16-cell bar, boom bap: kick `x......o..x.....` snare `....x.......x...` hat `o.o.o.o.o.o.o.o.`",
     "Rules:",
-    "- Only use pad indexes listed in `pads` (and only the `allowed_pads` when that list is given). Never two hits on the same pad at the same step.",
-    "- Every hit starts inside the region (0 <= s < length).",
-    "- Infer each pad's role from its name (kick, snare, clap, hat, perc, 808...). Make it idiomatic for the genre/feel implied by the prompt and the tempo, and sit well with the chord changes (push on chord changes, leave space).",
-    "- Groove with velocity: accents on backbeats/downbeats, ghost notes softer (0.3-0.5). Hats can roll in 16ths or 32nd-feel bursts where the style calls for it.",
-    "- Loop-friendly; vary the last bar slightly (a fill or drop) when the region is 2+ bars.",
-    "- If existing hits are given, this is a REMIX: keep the recognizable core of the groove but change it clearly the way the prompt asks. Return the FULL pattern for the pads you are allowed to touch.",
-    "- Return between 1 and 256 hits.",
+    "- Only use pads listed in `pads` (and only `allowed_pads` when given). Infer each pad's role from its name (kick, snare, clap, hat, perc, 808...).",
+    "- Keep a solid backbone: kick and snare/clap patterns should be clear and genre-idiomatic; hats carry the subdivision.",
+    "- Stay on the grid. Count characters carefully: every grid must be exactly cells_per_bar long.",
+    "- If `existing` grids are given this is a REMIX: keep the recognizable core of that groove (especially kick and snare placement) and change it the way the prompt asks.",
+    "- `variations` must be an EMPTY array unless the prompt explicitly asks for a fill, drop, build, break or a change in specific bars. When it does, only change those bars, and keep them in time.",
+    "- When a pad you are not allowed to touch is in `existing`, leave it out of `core`.",
   ].join("\n");
+}
+
+const GRID_V: Record<string, number> = { x: 1, o: 0.82, g: 0.42 };
+function gridsToNotes(rows: any[], cells: number, stepPerCell: number, barSteps: number, bars: number, allowed: Set<number>, onlyBar?: number) {
+  const out: any[] = [];
+  for (const r of rows || []) {
+    const pad = Math.round(Number(r.pad)); if (!allowed.has(pad)) continue;
+    const g = String(r.grid || "").replace(/\s/g, "").slice(0, cells).padEnd(cells, ".");
+    for (let b = 0; b < bars; b++) {
+      if (onlyBar != null && b !== onlyBar) continue;
+      for (let i = 0; i < cells; i++) { const v = GRID_V[g[i]?.toLowerCase()]; if (v) out.push({ s: b * barSteps + i * stepPerCell, l: 1, n: pad, v }); }
+    }
+  }
+  return out;
+}
+function notesToGrids(hits: any[], cells: number, stepPerCell: number, barSteps: number, bars: number) {
+  const by = new Map<number, string[][]>();
+  for (const h of hits || []) {
+    const pad = Math.round(Number(h.n)), s = Math.round(Number(h.s)); if (!(pad >= 0 && pad < 16) || s < 0) continue;
+    const bar = Math.floor(s / barSteps), cell = Math.round((s % barSteps) / stepPerCell); if (bar >= bars || cell >= cells) continue;
+    if (!by.has(pad)) by.set(pad, Array.from({ length: bars }, () => Array(cells).fill(".")));
+    const v = Number(h.v) || 0.9; by.get(pad)![bar][cell] = v >= 0.95 ? "x" : v < 0.55 ? "g" : "o";
+  }
+  return [...by.entries()].map(([pad, rows]) => ({ pad, bars: rows.map((r) => r.join("")) }));
 }
 
 Deno.serve(async (req) => {
@@ -99,10 +156,14 @@ Deno.serve(async (req) => {
     key: String(b.key || "unknown"),
     chord_timeline: Array.isArray(b.chords) ? b.chords.slice(0, 64) : [],
   };
+  const barSteps = Number(b.bar) || 16, stepPerCell = Math.max(1, Math.min(4, Number(b.res) || 1)), cells = Math.max(2, Math.round(barSteps / stepPerCell)), bars = Math.max(1, Math.round(len / barSteps));
   if (drums) {
     ctx.pads = pads;
     if (allowed.length) ctx.allowed_pads = allowed;
-    ctx.existing_hits = Array.isArray(b.existing) ? b.existing.slice(0, 256) : [];
+    ctx.cells_per_bar = cells;
+    ctx.grid_unit = stepPerCell === 1 ? "16th notes" : stepPerCell === 2 ? "8th notes" : "quarter notes";
+    ctx.loop_bars = bars;
+    ctx.existing = notesToGrids(Array.isArray(b.existing) ? b.existing : [], cells, stepPerCell, barSteps, bars);
   } else {
     ctx.instrument = String(b.instrument || "").slice(0, 80);
     ctx.track_name = String(b.track || "").slice(0, 40);
@@ -122,7 +183,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model,
         input: [{ role: "system", content: drums ? systemDrums() : system() }, { role: "user", content: user }],
-        text: { format: { type: "json_schema", name: "midi_part", schema: SCHEMA, strict: true } },
+        text: { format: { type: "json_schema", name: drums ? "drum_grid" : "midi_part", schema: drums ? DRUM_SCHEMA : SCHEMA, strict: true } },
         ...(withReasoning ? { reasoning: { effort: "low" } } : {}),
       }),
       signal: ctl.signal,
@@ -139,15 +200,22 @@ Deno.serve(async (req) => {
     if (!txt && Array.isArray(d.output)) for (const o of d.output) for (const c of (o.content || [])) if (c.type === "output_text" && c.text) txt += c.text;
     let out: any;
     try { out = JSON.parse(txt); } catch (_) { return json({ error: "The model didn't return notes — try again." }, 502); }
+    if (drums) {
+      const ok = new Set<number>(allowed.length ? allowed : pads.map((p: any) => p.i));
+      let notes = gridsToNotes(out.core, cells, stepPerCell, barSteps, bars, ok);
+      for (const v of (out.variations || [])) {
+        const bar = Math.round(Number(v.bar)) - 1, pad = Math.round(Number(v.pad)); if (bar < 0 || bar >= bars || !ok.has(pad)) continue;
+        notes = notes.filter((x) => !(x.n === pad && x.s >= bar * barSteps && x.s < (bar + 1) * barSteps));
+        notes.push(...gridsToNotes([{ pad, grid: v.grid }], cells, stepPerCell, barSteps, bars, ok, bar));
+      }
+      notes = notes.filter((x) => x.s < len).sort((a, c) => a.s - c.s || a.n - c.n);
+      if (!notes.length) return json({ error: "The groove came back empty — try again." }, 502);
+      return json({ title: String(out.title || "").slice(0, 40), notes, core: out.core, variations: out.variations, model });
+    }
     let notes = (out.notes || [])
       .map((x: any) => ({ s: Math.round(x.s), l: Math.max(1, Math.round(x.l)), n: Math.round(x.n), v: Math.min(1, Math.max(0.2, Number(x.v) || 0.8)) }))
       .filter((x: any) => x.s >= 0 && x.s < len && x.n >= 0 && x.n <= 127)
       .map((x: any) => ({ ...x, l: Math.min(x.l, len - x.s) }));
-    if (drums) {
-      const ok = new Set((allowed.length ? allowed : pads.map((p: any) => p.i)));
-      const seen = new Set<string>();
-      notes = notes.filter((x: any) => ok.has(x.n) && !seen.has(x.n + ":" + x.s) && seen.add(x.n + ":" + x.s)).map((x: any) => ({ ...x, l: 1 }));
-    }
     return json({ title: String(out.title || "").slice(0, 40), notes, model });
   } catch (e) {
     return json({ error: String(e).includes("timeout") ? "That took too long — try again." : `Failed: ${String(e).slice(0, 200)}` }, 502);
