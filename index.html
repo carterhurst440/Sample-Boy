@@ -1417,6 +1417,8 @@ $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toas
 /* ---------- vocal recording (loop takes) ---------- */
 
 let mic=null,vox=null;
+/* give the mic back to iOS as soon as nothing uses it, so playback returns to full-quality (non-call) audio */
+function releaseMic(){setTimeout(()=>{if(mic&&!LIVE&&!vox&&!hum&&!lsn){try{mic.getTracks().forEach(t=>t.stop())}catch(e){}mic=null}},300)}
 async function getMic(){const tr=mic?.getAudioTracks()[0];if(mic&&mic.active&&tr&&tr.readyState==='live'&&!tr.muted)return mic;try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(mic&&!vox&&!hum&&!lsn&&!LIVE){try{mic.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}});
 let MON=LS.get('sb.mon',false);
@@ -1436,7 +1438,7 @@ async function liveOn(){ensureCtx();try{await ctx.resume()}catch(e){}try{await g
   <p class="hint" style="font-size:14px;line-height:1.45;margin:0 0 6px"><b>Use wired headphones</b> (or the phone speaker off). Bluetooth earbuds add a noticeable delay, and when their mic is in use iPhone switches them to phone-call quality.</p>
   <p class="hint" style="font-size:14px;line-height:1.45;margin:0 0 12px">Press and hold the mic button for reverb, delay and volume on your voice.</p><div class="mtrow" style="grid-template-columns:1fr"><button class="on" data-a="x">Got it</button></div>`);$('#genCard').onclick=e=>{if(e.target.closest('[data-a=x]'))closeSheet()}}
  else toast('🎤 Mic live — headphones on. Hold the mic button for effects')}
-function liveOff(){if(!LIVE)return;try{LIVE.src.disconnect();LIVE.an.disconnect()}catch(e){}LIVE=null;$('#liveMic').classList.remove('on');$('#liveMic').style.removeProperty('--lv');
+function liveOff(){releaseMic();if(!LIVE)return;try{LIVE.src.disconnect();LIVE.an.disconnect()}catch(e){}LIVE=null;$('#liveMic').classList.remove('on');$('#liveMic').style.removeProperty('--lv');
  if(vox?.monG)vox.monG.gain.setTargetAtTime(MON?1:0,ctx.currentTime,.02);if(!vox&&!hum&&!lsn){try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}}
 (function liveMeter(){requestAnimationFrame(liveMeter);if(!LIVE)return;LIVE.an.getByteTimeDomainData(LIVE.buf);let pk=0;for(const v of LIVE.buf)pk=Math.max(pk,Math.abs(v-128));$('#liveMic').style.setProperty('--lv',Math.min(1,pk/70).toFixed(2))})();
 (function liveBtn(){const b=$('#liveMic');let tm=null,held=false;
@@ -1454,7 +1456,7 @@ async function startVox(t){ensureCtx();try{await ctx.resume()}catch(e){}
  if(window.MediaRecorder){try{const mr=new MediaRecorder(mic);vox.mr=mr;mr.ondataavailable=e=>{if(e.data?.size)r0.mrc.push(e.data)};const r0=vox;mr.onstart=()=>{r0.mrT0=ctx.currentTime};mr.start(1000)}catch(e){vox.mr=null}}
  setTimeout(()=>{if(vox&&vox.t0==null){ctx.resume?.();toast('Mic isn’t sending sound yet — keep going, a backup recorder is running')}},2500);proc.onaudioprocess=e=>{if(!vox)return;const d=e.inputBuffer.getChannelData(0);if(vox.t0==null)vox.t0=ctx.currentTime-d.length/ctx.sampleRate;vox.chunks.push(new Float32Array(d))};
  S.pos=S.loopStart;S.sel=t.id;await play({countIn:S.countBars});$('#rec').classList.add('vox');renderInsp();toast(S.countBars?'Count-in… then recording every pass of the loop':'Recording every pass of the loop')}
-async function stopVox(){const r=vox;if(!r)return;r.ending=true;const endT=ctx.currentTime;stop();vox=null;try{r.proc.disconnect();r.src.disconnect();r.z.disconnect();r.monG.disconnect()}catch(e){}
+async function stopVox(){releaseMic();const r=vox;if(!r)return;r.ending=true;const endT=ctx.currentTime;stop();vox=null;try{r.proc.disconnect();r.src.disconnect();r.z.disconnect();r.monG.disconnect()}catch(e){}
  $('#rec').classList.remove('vox');
  const sr=ctx.sampleRate;let n=r.chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(n);{let o=0;for(const c of r.chunks){all.set(c,o);o+=c.length}}
  let pk=0;for(let i=0;i<n;i+=7)pk=Math.max(pk,Math.abs(all[i]));
@@ -1618,7 +1620,7 @@ async function startListen(){ensureCtx();try{await ctx.resume()}catch(e){}try{aw
  lsn={src,proc,z,an,chunks:[],t0:performance.now(),secs:LSO.secs};proc.onaudioprocess=e=>{if(lsn)lsn.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
  $('#lsGo').classList.add('on');$('#lsGo span').textContent='Stop';$('#lsRes').hidden=true;
  const tick=()=>{if(!lsn)return;lsDraw(lsn.an);const el=(performance.now()-lsn.t0)/1000;$('#lsT').textContent=`Listening… ${Math.max(0,Math.ceil(lsn.secs-el))}s`;if(el>=lsn.secs)return stopListen(true);requestAnimationFrame(tick)};tick()}
-async function stopListen(go){const L=lsn;if(!L)return;lsn=null;try{L.proc.disconnect();L.src.disconnect();L.z.disconnect()}catch(e){}
+async function stopListen(go){releaseMic();const L=lsn;if(!L)return;lsn=null;try{L.proc.disconnect();L.src.disconnect();L.z.disconnect()}catch(e){}
  const btn=$('#lsGo');if(btn){btn.classList.remove('on');btn.querySelector('span').textContent='Listen'}if(!go){L.chunks=null;return}
  let n=0;for(const c of L.chunks)n+=c.length;let x=new Float32Array(n),o=0;for(const c of L.chunks){x.set(c,o);o+=c.length}L.chunks=null;
  const T=$('#lsT');if(btn)btn.disabled=true;try{const F=await lsFeatures(x,ctx.sampleRate,p=>{if(T)T.textContent=`Analysing… ${Math.round(p*100)}%`});x=null;
@@ -2514,7 +2516,7 @@ async function startHum(t,at,len,sc0){ensureCtx();try{await ctx.resume()}catch(e
  S.loop=true;S.loopStart=at;S.loopEnd=at+len;S.pos=at;S.sel=t.id;$('#humRec')?.classList.add('on');if($('#humT'))$('#humT').textContent='Count-in…';await play({countIn:Math.max(1,S.countBars)});
  setTimeout(()=>{if(hum&&$('#humT'))$('#humT').textContent='Hum now!'},Math.max(0,(S.playT0-ctx.currentTime)*1000));
  const ms=(S.playT0+len*stepDur()-ctx.currentTime)*1000+250;hum.timer=setTimeout(()=>hum&&stopHum(),ms);$('#rec').classList.add('vox');renderArr();renderInsp()}
-function stopHum(){const h=hum;if(!h)return;h.ending=true;clearTimeout(h.timer);const endT=ctx.currentTime;stop();hum=null;try{h.proc.disconnect();h.src.disconnect();h.z.disconnect()}catch(e){}
+function stopHum(){releaseMic();const h=hum;if(!h)return;h.ending=true;clearTimeout(h.timer);const endT=ctx.currentTime;stop();hum=null;try{h.proc.disconnect();h.src.disconnect();h.z.disconnect()}catch(e){}
  [S.loop,S.loopStart,S.loopEnd]=h.saved;S.loopStart=h.at;S.loopEnd=h.at+h.len;$('#rec').classList.remove('vox');$('#humRec')?.classList.remove('on');
  if(h.t0==null||endT<S.playT0+stepDur()*2){renderInsp();if($('#humT'))$('#humT').textContent='Hum a melody';return toast('Stopped before you hummed — nothing written')}
  const n=h.chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(n);let o=0;for(const c of h.chunks){all.set(c,o);o+=c.length}
