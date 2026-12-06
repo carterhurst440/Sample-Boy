@@ -721,6 +721,24 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 
 .padsel .rpfxb svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9}.padsel .rpfxb.on{border-color:var(--lime)!important;background:#d4f36b1a!important}.padsel .rpfxb.on svg{stroke:var(--lime)}
 .padsel .msb{width:30px}.padsel .pnav.sm,.padsel .rx{width:34px}
+
+/* library hub */
+.libseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 12px 10px}.libseg::-webkit-scrollbar{display:none}
+.libseg button{flex:none;min-height:34px;border-radius:17px;padding:0 12px;font-size:14px;white-space:nowrap}.libseg button small{opacity:.55;font-size:12px}
+.libseg button.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important;font-weight:700}
+#lib.lk-other .gen,#lib.lk-other .lt,#lib.lk-other #libCats,#lib.lk-other #libList{display:none!important}
+#libOther{padding:0 12px 20px;overflow-y:auto;flex:1;min-height:0}#libOther .mll{gap:8px}
+#libOther .mli .mini.on{flex:none;min-height:36px}
+.tadd{display:flex;gap:8px}.tadd input{flex:1;min-width:0;height:46px;border-radius:12px;padding:0 12px;font-size:16px;background:#111317;border:1px solid #3a404c;color:var(--ink)}.tadd button{min-height:46px;border-radius:12px;padding:0 16px;font-weight:700}
+.tst{margin:6px 2px 4px;min-height:18px}.tuse{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 2px 10px}.tuse small{color:var(--mute)}
+.tcard{border-radius:14px;background:#181b20;border:1px solid #2e333c;border-left:4px solid #a78bfa;padding:8px 8px 10px 10px;display:flex;flex-direction:column;gap:8px}.tcard.off{opacity:.6}
+.tch-h{display:flex;align-items:center;gap:8px}.tact{flex:none;width:34px;height:34px;min-height:0;border-radius:50%;padding:0;font-size:16px;color:var(--mute)}.tact.on{color:#facc15;border-color:#facc1588}
+.tchords{display:flex;gap:6px;flex-wrap:wrap}.tch{display:flex;flex-direction:column;align-items:center;padding:4px 10px;border-radius:9px;background:#5b2b86;color:#f1e6ff;min-width:38px;transition:background .15s}.tch b{font-size:14px}.tch small{font-size:10px;opacity:.7}.tch.lit{background:#a78bfa;color:#141517}
+.tmore{align-self:flex-start;min-height:30px;border:0;background:transparent;color:var(--mute);padding:0 2px;font-size:13px}
+.thook{margin:0;display:grid;gap:2px 0}.thook dt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-top:6px}.thook dd{margin:0;font-size:14px;line-height:1.35}
+.ttags{display:flex;gap:5px;flex-wrap:wrap}.ttags span{font-size:12px;padding:2px 8px;border-radius:10px;background:#2a2e36}.tconf.low{background:#7a2e2e}.tconf.medium{background:#6b5a1d}.tconf.high{background:#2f5a2e}
+.tsrc{display:flex;gap:8px;flex-wrap:wrap}.tsrc a{font-size:12px;color:#8fd3ff}
+#tGo{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important}.tact.on{background:#facc1522!important;color:#facc15!important;border-color:#facc1588!important}.tuse input{accent-color:#d4f36b;width:18px;height:18px}
 </style></head><body>
 
 <header id="tp">
@@ -742,7 +760,8 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 
 <main>
  <aside id="lib">
-  <div class="libh"><b>Sounds</b><button class="ib" id="libClose" aria-label="Close">✕</button></div>
+  <div class="libh"><b id="libH">Library</b><button class="ib" id="libClose" aria-label="Close">✕</button></div>
+  <div class="libseg" id="libSeg"></div><div id="libOther" hidden></div>
   <div class="gen">
    <div class="gpw"><textarea id="gp" placeholder="Describe a sound… punchy 808 kick, dusty vinyl snare, warm Rhodes chord in C"></textarea><button id="gpX" type="button" aria-label="Clear prompt" hidden>✕</button></div>
    <div class="chips" id="chips"></div>
@@ -771,7 +790,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <button data-tab="rhythm"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Rhythm</button>
  <button data-tab="section"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="11" height="4" rx="1.5"/><rect x="3" y="16" width="15" height="4" rx="1.5"/></svg>Section</button>
  <button data-tab="studio" class="on"><svg viewBox="0 0 24 24"><path d="M3 6h6M12 6h9M3 12h3M9 12h12M3 18h9M15 18h6"/><path d="M10.5 3v18" stroke-width="2.2"/></svg>Studio</button>
- <button data-tab="sounds" id="libBtn"><svg viewBox="0 0 24 24"><path d="M3 12h1.5M6.5 8v8M10 5v14M13.5 9v6M17 6.5v11M20.5 10.5v3"/></svg>Sounds</button>
+ <button data-tab="sounds" id="libBtn"><svg viewBox="0 0 24 24"><path d="M4 5v14M8.5 5v14"/><rect x="12" y="4.5" width="4" height="15" rx="1" transform="rotate(-12 14 12)"/><path d="M19 5v14"/></svg>Library</button>
 </nav>
 
 <div class="page" id="songOv"><div class="pg">
@@ -1719,7 +1738,7 @@ async function prGen(c,refine){if(prBusy)return;const t=c.t;let sc=c.sc&&t.secti
  const tok=await auth.fresh();if(!tok)return openAuth('Sign in to use Prompt');
  const at=sc?sc.step:Math.floor(clamp(c.at,0,total()-1)/BAR())*BAR(),len=sc?sc.len:Math.min(PR.bars*BAR(),total()-at);
  if(!refine){PR.last=txt;LS.set('sb.prompt',PR)}
- const smp=lib.get(t.sampleId),body={prompt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len,key:keyTxtFor(sc),track:t.name,instrument:[smp?.name,smp&&catOf(smp)].filter(Boolean).join(' · '),chords:chordsFor(at,len),others:othersFor(t,at,len),existing:(refine||/busier|simpler|change|more|less|add|remove|keep|same/i.test(prompt))&&sc?sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})):[]};
+ const smp=lib.get(t.sampleId),body={taste:tasteRefs(),prompt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len,key:keyTxtFor(sc),track:t.name,instrument:[smp?.name,smp&&catOf(smp)].filter(Boolean).join(' · '),chords:chordsFor(at,len),others:othersFor(t,at,len),existing:(refine||/busier|simpler|change|more|less|add|remove|keep|same/i.test(prompt))&&sc?sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})):[]};
  const go=$('#prGo');prBusy=true;if(go){go.disabled=true;go.textContent='✨ Writing…'}$('#genCard')?.classList.add('busy');
  try{const r=await fetch(MIDI_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||d.error)throw new Error(d.error||r.status);if(!d.notes?.length)throw new Error('No notes came back — try rewording');
@@ -1813,7 +1832,7 @@ const PROGLIB=[
  PL('Festival','min','i–VI–III–VII (sus)','0:m 8 3 10:sus2',['Cinematic','Pop'],'EDM drop energy'),
 ];
 const PGEN=['All','Pop','Hip-Hop','R&B','Lo-fi','Rock','Cinematic'];
-const progFind=k=>PROGLIB.find(p=>p.n===k||p.r===k);
+const progFind=k=>PROGLIB.find(p=>p.n===k||p.r===k)||(typeof tasteProgs==='function'?tasteProgs().find(p=>p.n===k):null);
 // chord names for a progression in the user's key (major progressions in a minor key use its relative major, and vice versa)
 function progNames(P,k){const N=keyFlats(k)?NOTEF:NOTE,off=P.m===k.q?0:k.q==='min'?3:9;return P.c.map(([d,q])=>N[(k.pc+off+d)%12]+q)}
 function applyProg(label){const sc=padSec(),k=melKey(),P=progFind(label);if(!P)return;const names=progNames(P,k),B=BAR(),bars=sc.len/B,n=names.length;
@@ -1822,16 +1841,17 @@ function applyProg(label){const sc=padSec(),k=melKey(),P=progFind(label);if(!P)r
 let PFILT=LS.get('sb.pgen','All'),PPREV=null;
 function progPreview(names){if(S.playing)return;clearTimeout(PPREV);let i=0;const go=()=>{if(i>=names.length||S.playing)return;tapChord(names[i++]);PPREV=setTimeout(go,520)};go()}
 function openProgs(){const k=melKey();
- const draw=()=>{const sc=padSec(),L=PROGLIB.filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===k.q?0:1)-(b.m===k.q?0:1));
+ const draw=()=>{const sc=padSec(),L=[...tasteProgs(),...PROGLIB].filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===k.q?0:1)-(b.m===k.q?0:1));
   $('#genCard').querySelector('.pgl').innerHTML=L.map(p=>{const nm=progNames(p,k);return `<button class="pgi ${sc.prog===p.n?'on':''}" data-pg="${esc(p.n)}"><span class="pgt"><b>${esc(p.n)}</b><small>${p.m===k.q?esc(p.r)+' · ':''}${esc(p.d)}</small></span><span class="pgc">${nm.map(c=>`<i>${prettyCh(c)}</i>`).join('')}</span></button>`}).join('');
   $$('#genCard .pgf button').forEach(b=>b.classList.toggle('on',b.dataset.f===PFILT));const cs=PADO.hearCh===false?'off':chStyle(sc);$$('#genCard [data-sty]').forEach(b=>b.classList.toggle('on',b.dataset.sty===cs))};
  sheet('Progressions','chords',`<p class="hint pgk">In ${kName(k)} · tap to try it. Press ▶ to hear it under your melody.</p>
-  <div class="pgf">${PGEN.map(g=>`<button data-f="${g}">${g}</button>`).join('')}</div><div class="pgl"></div>
+  <div class="pgf">${[...(tasteProgs().length?['My songs']:[]),...PGEN].map(g=>`<button data-f="${g}">${g==='My songs'?'✦ My songs':g}</button>`).join('')}</div><div class="pgl"></div>
   <div class="pgsty"><small>Play chords as</small><div>${[...Object.entries(CSTY),["off","Silent"]].map(([k,l])=>`<button data-sty="${k}">${l}</button>`).join("")}</div></div><div class="pgfoot"><button data-pgnone>No chords</button><button data-pgins>Insert as notes</button></div>`);
  draw();const card=$('#genCard');
  card.onclick=e=>{const b=e.target.closest('button');if(!b||!card.querySelector('.pgl'))return;const sc=padSec();
   if(b.dataset.a==='x'){clearTimeout(PPREV);return closeSheet()}
   if(b.dataset.f){PFILT=b.dataset.f;LS.set('sb.pgen',PFILT);return draw()}
+  if(b.dataset.pg&&!PROGLIB.some(p=>p.n===b.dataset.pg)){const tt=(LIBM.tastes||[]).find(x=>x.title===b.dataset.pg);if(tt){closeSheet();return tasteUse(tt)}}
   if(b.dataset.pg){applyProg(b.dataset.pg);paintMel();draw();progPreview(progNames(progFind(b.dataset.pg),k));return}
   if(b.dataset.pgnone!=null){delete sc.chords;sc.prog=null;touched();paintMel();renderInsp();return draw()}
   if(b.dataset.sty){setChStyle(b.dataset.sty);return draw()}
@@ -2229,17 +2249,17 @@ const melChordTimeline=sc=>(sc.chords||[]).filter(c=>c.step<sc.len).map(c=>({fro
 function openAiRemix(kind){const isM=kind==='mel',t=isM?padTrack('mel'):rhyNorm(padTrack('rhy')),msc=padSec(),chs=melChordTimeline(msc),pi=t.cur;let scope=isM?'all':(t.clips.some(c=>c.pad===pi)||t.pads[pi]?'pad':'all');
  const chips=isM?['more bounce','simpler, catchier','add pickups & fills','higher and brighter','darker, lower','double-time 16ths','call and response','more syncopation']:['more bounce','add ghost notes','trap hat rolls','half-time feel','fill at the end','sparser','busier','swing it'];
  const chordTxt=chs.length?chs.map(c=>prettyCh(c.chord)).filter((x,i,a)=>a.indexOf(x)===i).join(' · '):'no chords set';
- sheet(isM?'Remix melody':'Remix rhythm','spark',`<p class="hint" style="margin:0 0 8px">Keeps the feel and changes it the way you ask. Knows your key (${esc(keyTxtFor(msc))}), ${S.bpm} BPM and chords: <b>${chordTxt}</b>.</p>
+ sheet(isM?'Remix melody':'Remix rhythm','spark',`<p class="hint" style="margin:0 0 8px">Keeps the feel and changes it the way you ask. Knows your key (${esc(keyTxtFor(msc))}), ${S.bpm} BPM and chords: <b>${chordTxt}</b>.${tasteRefs().length?` Leaning on your taste: <b>${tasteRefs().map(x=>esc(x.song.split(' — ')[0])).join(', ')}</b>.`:''}</p>
   ${isM?'':`<div class="seg rmsc" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:8px"><button data-rs="pad">Pad ${pi+1}: ${esc((lib.get(t.pads[pi])?.name||'empty').slice(0,16))}</button><button data-rs="all">Whole beat</button></div>`}
   <div class="prin"><textarea id="rmT" rows="2" placeholder="${isM?'e.g. more bounce, end on a high note':'e.g. more bounce, hats in 16ths'}"></textarea></div>
   <div class="chips" id="rmSug">${chips.map(x=>`<button data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="mtrow" style="grid-template-columns:1fr 1.6fr"><button data-rmundo disabled>↶ Undo</button><button class="on" id="rmGo">✨ Remix</button></div><p class="hint rmst" style="margin:6px 0 0;min-height:18px"></p>`);
  const card=$('#genCard'),drawScope=()=>$$('#genCard [data-rs]').forEach(b=>b.classList.toggle('on',b.dataset.rs===scope));drawScope();let undoN=0;
  const go=async()=>{if(RMBUSY)return;const txt=$('#rmT').value.trim()||'remix it — fresh but recognizable';const btn=$('#rmGo');RMBUSY=true;btn.disabled=true;btn.textContent='✨ Remixing…';$('#genCard .rmst').textContent='';
-  try{if(isM){const sc=padSec(),smp=lib.get(t.sampleId);const d=await remixCall({prompt:(sc.notes.length?'Remix this melody: ':'Write a melody: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:sc.len,key:keyTxtFor(sc),track:'Melody',instrument:[smp?.name,smp&&catOf(smp)].filter(Boolean).join(' · '),chords:chs,others:[],existing:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)}))});
+  try{if(isM){const sc=padSec(),smp=lib.get(t.sampleId);const d=await remixCall({taste:tasteRefs(),prompt:(sc.notes.length?'Remix this melody: ':'Write a melody: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:sc.len,key:keyTxtFor(sc),track:'Melody',instrument:[smp?.name,smp&&catOf(smp)].filter(Boolean).join(' · '),chords:chs,others:[],existing:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)}))});
     if(!d)return;sc.notes=d.notes.map(n=>({step:n.s,len:n.l,note:n.n,vel:n.v}));S.selSet=new Set();touched();paintMel();renderInsp();$('#genCard .rmst').textContent=`✓ ${d.title||'Remixed'} — ${d.notes.length} notes · ${d.model||''}`}
    else{const pads=t.pads.map((sid,i)=>sid&&lib.get(sid)?{i,name:lib.get(sid).name}:null).filter(Boolean);
-    const d=await remixCall({mode:'drums',res:t.res||1,prompt:(t.clips.length?'Remix this beat: ':'Program a beat: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:t.plen,key:keyTxtFor(msc),chords:chs,pads,allowed:scope==='pad'?[pi]:undefined,existing:t.clips.map(c=>({s:c.step,n:c.pad,l:1,v:c.vel??.9}))});
+    const d=await remixCall({mode:'drums',taste:tasteRefs(),res:t.res||1,prompt:(t.clips.length?'Remix this beat: ':'Program a beat: ')+txt,bpm:S.bpm,tsig:S.tsig,bar:BAR(),len:t.plen,key:keyTxtFor(msc),chords:chs,pads,allowed:scope==='pad'?[pi]:undefined,existing:t.clips.map(c=>({s:c.step,n:c.pad,l:1,v:c.vel??.9}))});
     if(!d)return;const R=t.res||1,fresh=d.notes.filter(n=>n.s%R===0&&n.s<t.plen).map(n=>({step:n.s,pad:n.n,sampleId:t.pads[n.n],vel:n.v})).filter(c=>c.sampleId);
     t.clips=scope==='pad'?[...t.clips.filter(c=>c.pad!==pi),...fresh.filter(c=>c.pad===pi)]:fresh;touched();renderRhy();$('#genCard .rmst').textContent=`✓ ${d.title||'Remixed'} — ${fresh.length} hits${scope==='pad'?` on pad ${pi+1}`:''} · ${d.model||''}`}
    undoN++;card.querySelector('[data-rmundo]').disabled=false;if(!S.playing)play()}
@@ -2251,6 +2271,80 @@ function openAiRemix(kind){const isM=kind==='mel',t=isM?padTrack('mel'):rhyNorm(
   if(b.id==='rmGo')return go();
   if(b.dataset.rmundo!=null&&undoN){$('#undoBtn')?.click();undoN--;if(!undoN)b.disabled=true;isM?paintMel():renderRhy()}}}
 document.addEventListener('click',e=>{const b=e.target.closest('#itools [data-mremix],#rhyPg [data-rremix]');if(!b)return;e.stopPropagation();openAiRemix(b.dataset.mremix!=null?'mel':'rhy')},true);
+
+/* ---------- Library: Sounds · Melodies · Rhythms · Sections · Patterns · Pads · Taste ---------- */
+let LIBK=LS.get('sb.libk','sounds'),TASTEON=LS.get('sb.tasteon',true),TOPEN=null;
+const LKINDS=[['sounds','Sounds'],['mel','Melodies'],['rhy','Rhythms'],['sec','Sections'],['pattern','Patterns'],['pads','Pads'],['taste','✦ Taste']];
+const lkCount=k=>k==='sounds'?[...lib.values()].filter(s=>s.kind!=='take').length:k==='pattern'?presetsOf('beat').length:k==='pads'?presetsOf('kit').length+presetsOf('sound').length:k==='taste'?(LIBM.tastes||[]).length:(LIBM[k]||[]).length;
+async function aiCall(body){const tok=await auth.fresh();if(!tok){openAuth('Sign in first');return null}
+ const r=await fetch(MIDI_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||d.error)throw new Error(d.error||r.status);return d}
+function renderLibHub(){const seg=$('#libSeg');if(!seg)return;seg.innerHTML=LKINDS.map(([k,n])=>`<button data-lk="${k}" class="${LIBK===k?'on':''}">${n} <small>${lkCount(k)}</small></button>`).join('');
+ $('#lib').classList.toggle('lk-other',LIBK!=='sounds');$('#libOther').hidden=LIBK==='sounds';$('#libH').textContent='Library';if(LIBK!=='sounds')renderLibOther()}
+function libRow({id,color,name,meta,act,actLbl}){return `<div class="mli" data-id="${id}" style="--mc:${color}"><span class="mldot"></span><button class="mlo" data-lopen><b>${esc(name)}</b><small>${meta}</small></button>${act?`<button class="mini on" data-lopen>${actLbl||'Open'}</button>`:''}<button class="ib" data-lmenu aria-label="More">⋯</button></div>`}
+function renderLibOther(){const box=$('#libOther'),k=LIBK;if(!db.on()){box.innerHTML='<p class="hint mlempty">Sign in to keep a library of melodies, rhythms, sections, presets and taste.</p>';return}
+ if(!LIBM.loaded){box.innerHTML='<p class="hint mlempty">Loading…</p>';loadLibM().then(()=>{renderLibHub()});return}
+ if(k==='taste')return renderTaste();
+ let rows='',empty='';
+ if(k==='mel'){rows=LIBM.mel.map(r=>libRow({id:r.id,color:melColor(r),name:r.name,meta:`${esc(lib.get(r.sample_id)?.name||'')} · ${(r.len||32)/BAR()} bars${r.key?' · '+esc(r.key):''}`,act:1}));empty='No melodies yet — make one in the Melody tab and tap Save.'}
+ if(k==='rhy'){rows=LIBM.rhy.map(r=>libRow({id:r.id,color:rhyColor(r),name:r.name,meta:`${new Set((r.hits||[]).map(h=>h.p)).size} sounds · ${(r.len||64)/BAR()} bars · ${(r.res||2)===1?'16ths':'8ths'}`,act:1}));empty='No rhythms yet — make one in the Rhythm tab and tap Save.'}
+ if(k==='sec'){rows=LIBM.sec.map(r=>libRow({id:r.id,color:'#38bdf8',name:r.name,meta:`${(r.layers||[]).length} layers · ${(r.len||64)/BAR()} bars`,act:1}));empty='No sections yet — build one in the Section tab and tap Save.'}
+ if(k==='pattern'){rows=presetsOf('beat').map(p=>libRow({id:p.id,color:'#f0733f',name:p.name,meta:`${(p.data.hits||[]).length} hits · ${(p.data.len||64)/BAR()} bars · dots only`,act:1,actLbl:'Use'}));empty='No patterns yet — in Rhythm, Presets → Save pattern.'}
+ if(k==='pads'){const kits=presetsOf('kit').map(p=>libRow({id:p.id,color:'#facc15',name:p.name,meta:`${(p.data.pads||[]).filter(Boolean).length} pad sounds + their FX`,act:1,actLbl:'Use'})),snd=presetsOf('sound').map(p=>libRow({id:p.id,color:'#a78bfa',name:'★ '+p.name,meta:esc(lib.get(p.data.sample_id)?.name||'sound')+' · single sound'}));
+  rows=[...kits,...(snd.length?['<small class="ctxh">Single sounds</small>',...snd]:[])];empty='No pads saved yet — in Rhythm, Presets → Save pads. Single sound presets show here too.'}
+ box.innerHTML=rows.length?`<div class="mll">${rows.join('')}</div>`:`<p class="hint mlempty">${empty}</p>`}
+const libRec=(k,id)=>k==='pattern'||k==='pads'?(LIBM.pre||[]).find(x=>x.id===id):(LIBM[k]||[]).find(x=>x.id===id);
+const libTbl=k=>({mel:'melodies',rhy:'rhythms',sec:'sections',pattern:'presets',pads:'presets',taste:'tastes'})[k];
+function libOpen(k,r){if(k==='mel')return loadMelRec(r);if(k==='rhy')return loadRhyRec(r);if(k==='sec')return loadSecRec(r);
+ if(r.kind==='sound')return toast('Pick it from any sound picker → ★ Presets');
+ RHYVIEW='edit';openPage.keepEdit=true;openPage('rhythm');setTimeout(()=>{r.kind==='beat'?applyBeat(r.data,r.name):applyKit(r.data,r.name)},60)}
+function libMenu(k,r,b){const rr=b.getBoundingClientRect(),tbl=libTbl(k),L=k==='pattern'||k==='pads'?LIBM.pre:k==='taste'?LIBM.tastes:LIBM[k];
+ showCtx(Math.max(8,rr.right-200),rr.bottom+4,[{label:'Rename…',fn:()=>askName('Rename',r.name||r.title,async n=>{try{await db.q(`${tbl}?id=eq.${r.id}`,{method:'PATCH',body:JSON.stringify(k==='taste'?{title:n}:{name:n})});k==='taste'?r.title=n:r.name=n;renderLibHub()}catch(err){toast('Couldn’t rename: '+String(err.message).slice(0,60))}})},
+  {label:'Delete',danger:1,fn:async()=>{if(!confirm(`Delete “${r.name||r.title}”?`))return;try{await db.q(`${tbl}?id=eq.${r.id}`,{method:'DELETE'});const i=L.indexOf(r);if(i>=0)L.splice(i,1);renderLibHub()}catch(err){toast('Couldn’t delete: '+String(err.message).slice(0,60))}}}])}
+
+/* ---------- Taste cards ---------- */
+const chordRootPc=name=>{const p=parseChord(name);return p?p.root:null},chordQual=name=>String(name).replace(/^[A-G](#|b|♯|♭)?/,'');
+const tasteRefs=()=>TASTEON?(LIBM.tastes||[]).filter(t=>t.active!==false).slice(0,3).map(t=>({song:`${t.title}${t.artist?' — '+t.artist:''}`,key:t.key,progression:(t.progression||[]).map(p=>p.roman||p.chord).join(' – '),hook:t.hook,tags:t.tags})):[];
+function tasteProgs(){return (LIBM.tastes||[]).filter(t=>t.progression?.length&&t.tonic!=null).map(t=>({n:t.title,m:t.mode==='maj'?'maj':'min',r:t.progression.map(p=>p.roman).join('–'),c:t.progression.map(p=>{const pc=chordRootPc(p.chord);return [pc==null?0:((pc-t.tonic)%12+12)%12,chordQual(p.chord)]}),g:['My songs'],d:[t.artist,t.section].filter(Boolean).join(' · '),beats:t.progression.map(p=>p.beats||4)}))}
+function tasteUse(t){const k=melKey(),off=((k.pc-(t.tonic??k.pc))%12+12)%12,N=keyFlats(k)?NOTEF:NOTE,sc=padSec(),seq=[],tot=t.progression.reduce((a,p)=>a+Math.max(BEAT(),Math.round((p.beats||4)*BEAT())),0);if(tot>sc.len)sc.len=Math.min(BAR()*8,Math.ceil(tot/BAR())*BAR());
+ const names=t.progression.map(p=>{const pc=chordRootPc(p.chord);return pc==null?p.chord:N[(pc+off)%12]+chordQual(p.chord)});
+ let st=0;for(let i=0;st<sc.len;i=(i+1)%names.length){const len=Math.max(BEAT(),Math.round((t.progression[i].beats||4)*BEAT()));seq.push({name:names[i],step:st,len:Math.min(len,sc.len-st),sty:sc.chords?.[0]?.sty||PADO.cst||'long'});st+=len;if(seq.length>64)break}
+ sc.chords=seq;sc.prog=t.title;touched();MELVIEW='edit';openPage.keepEdit=true;openPage('melody');setTimeout(()=>{melEdit()},60);toast(`Chords from “${t.title}” in your key (${kName(k)})`)}
+let THEAR=null;function tasteHear(t,btn){clearTimeout(THEAR);if(btn.classList.contains('on')){btn.classList.remove('on');btn.textContent='▶';return}btn.classList.add('on');btn.textContent='■';let i=0;
+ const go=()=>{if(i>=t.progression.length||!btn.isConnected||!btn.classList.contains('on')){btn.classList.remove('on');btn.textContent='▶';return}const p=t.progression[i++];tapChord(p.chord);$$('#libOther .tch').forEach(x=>x.classList.toggle('lit',x.closest('.tcard')===btn.closest('.tcard')&&+x.dataset.i===i-1));THEAR=setTimeout(go,Math.min(1600,(p.beats||4)*60000/(t.bpm||S.bpm)))};go()}
+function renderTaste(){const box=$('#libOther'),L=LIBM.tastes||[];
+ box.innerHTML=`<div class="tadd"><input id="tQ" placeholder="Song — artist, e.g. Lose Control — Teddy Swims" autocomplete="off"><button class="on" id="tGo">Study</button></div><p class="hint tst"></p>
+ <label class="tuse"><input type="checkbox" id="tOn" ${TASTEON?'checked':''}> Use my taste when writing &amp; remixing <small>(${L.filter(t=>t.active!==false).length} cards on)</small></label>
+ <div class="mll">${L.length?L.map(t=>{const open=TOPEN===t.id;return `<div class="tcard ${t.active!==false?'':'off'}" data-id="${t.id}">
+  <div class="tch-h"><button class="tact ${t.active!==false?'on':''}" data-tact aria-label="Use as reference">★</button><button class="mlo" data-topen><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.key?' · '+esc(t.key):''}${t.bpm?' · '+Math.round(t.bpm)+' BPM':''}${t.section?' · '+esc(t.section):''}</small></button><button class="mlplay" style="--mc:#a78bfa" data-thear>▶</button><button class="ib" data-lmenu aria-label="More">⋯</button></div>
+  <div class="tchords">${(t.progression||[]).map((p,i)=>`<span class="tch" data-i="${i}"><b>${esc(prettyCh(p.chord))}</b><small>${esc(p.roman||'')}</small></span>`).join('')}</div>
+  ${open?`<dl class="thook">${[['Rhythm','rhythm'],['Shape','contour'],['Against the chords','chord_tones'],['Structure','structure'],['Why it works','why']].map(([l,f])=>t.hook?.[f]?`<dt>${l}</dt><dd>${esc(t.hook[f])}</dd>`:'').join('')}</dl>
+   <div class="ttags">${(t.tags||[]).map(x=>`<span>${esc(x)}</span>`).join('')}${t.confidence?`<span class="tconf ${t.confidence}">${esc(t.confidence)} confidence</span>`:''}</div>
+   ${(t.sources||[]).length?`<div class="tsrc">${t.sources.slice(0,4).map(u=>{let h='';try{h=new URL(u).hostname.replace('www.','')}catch(e){h=u}return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`}).join('')}</div>`:''}
+   <div class="mtrow" style="grid-template-columns:1.4fr 1fr"><button class="on" data-tuse>Use these chords</button><button data-tedit>Edit chords</button></div>`:`<button class="tmore" data-topen>Hook analysis ›</button>`}
+ </div>`}).join(''):'<p class="hint mlempty">Add a song you love. It looks up the chords and studies how the hook works — then your melodies and remixes lean on that taste.</p>'}</div>`}
+async function tasteStudy(){const q=$('#tQ').value.trim();if(!q)return $('#tQ').focus();const st=$('#libOther .tst'),go=$('#tGo');go.disabled=true;go.textContent='Studying…';st.textContent='Looking it up and cross-checking sources — this can take up to a minute.';
+ try{const d=await aiCall({mode:'taste',prompt:q});if(!d)return;const c=d.card;
+  const row={title:c.title||q,artist:c.artist||null,key:c.key||null,tonic:Number.isInteger(c.tonic_pc)?c.tonic_pc:null,mode:c.mode||null,bpm:c.bpm||null,section:c.section||null,progression:c.progression||[],hook:c.hook||{},tags:c.tags||[],sources:c.sources||[],confidence:c.confidence||null};
+  const rows=await db.q('tastes',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(row)});(LIBM.tastes=LIBM.tastes||[]).unshift(rows[0]);TOPEN=rows[0].id;renderLibHub();
+  $('#libOther .tst').textContent=`✓ Studied “${row.title}”${d.searched?'':' (from the model’s knowledge — web search wasn’t available)'} · ${d.model}`}
+ catch(err){st.textContent='Couldn’t study it: '+String(err.message).slice(0,140)}finally{const g=$('#tGo');if(g){g.disabled=false;g.textContent='Study'}}}
+$('#lib').addEventListener('click',async e=>{const b=e.target.closest('#libSeg button,#libOther button,#libOther input');if(!b)return;
+ if(b.dataset.lk){LIBK=b.dataset.lk;LS.set('sb.libk',LIBK);return renderLibHub()}
+ if(b.id==='tGo')return tasteStudy();
+ if(b.id==='tOn'){TASTEON=b.checked;LS.set('sb.tasteon',TASTEON);return}
+ const card=b.closest('.tcard'),it=b.closest('.mli'),k=LIBK;
+ if(card){const t=(LIBM.tastes||[]).find(x=>x.id===card.dataset.id);if(!t)return;
+  if(b.dataset.topen!=null){TOPEN=TOPEN===t.id?null:t.id;return renderTaste()}
+  if(b.dataset.thear!=null)return tasteHear(t,b);
+  if(b.dataset.tuse!=null)return tasteUse(t);
+  if(b.dataset.tact!=null){t.active=t.active===false;db.q(`tastes?id=eq.${t.id}`,{method:'PATCH',body:JSON.stringify({active:t.active})}).catch(()=>{});return renderTaste()}
+  if(b.dataset.tedit!=null)return askName('Chords (space separated)',(t.progression||[]).map(p=>p.chord).join(' '),async v=>{const ch=v.split(/[\s,–-]+/).filter(Boolean);if(!ch.length)return;const beats=t.progression?.[0]?.beats||4;
+   t.progression=ch.map((c,i)=>({chord:c,roman:t.progression?.[i]?.chord===c?t.progression[i].roman:'',beats:t.progression?.[i]?.beats||beats}));try{await db.q(`tastes?id=eq.${t.id}`,{method:'PATCH',body:JSON.stringify({progression:t.progression})})}catch(err){toast('Couldn’t save: '+String(err.message).slice(0,60))}renderTaste()});
+  if(b.dataset.lmenu!=null)return libMenu('taste',t,b);return}
+ if(!it)return;const r=libRec(k,it.dataset.id);if(!r)return;
+ if(b.dataset.lopen!=null)return libOpen(k,r);if(b.dataset.lmenu!=null)return libMenu(k,r,b)});
+$('#lib').addEventListener('keydown',e=>{if(e.target.id==='tQ'&&e.key==='Enter')tasteStudy()});
 
 /* ---------- re-saving a melody / rhythm updates every Section that uses it ---------- */
 const MELK=['id','name','color','sample_id','s_start','s_end','env','tune','fx','len','notes','chords','key','bpm','prompt'],RHYK=['id','name','color','pads','pfx','fx','hits','len','res','bpm'];
@@ -2303,7 +2397,7 @@ function insertSection(d){const L=d.layers.filter(l=>!l.mute);if(!L.length)retur
 /* ---------- melody & rhythm library (user-level, any project) ---------- */
 let LIBAT=null;const insAt=()=>{const a=LIBAT;LIBAT=null;return a!=null?a:S.loop&&S.loopEnd>S.loopStart?S.loopStart:Math.floor(S.pos/BAR())*BAR()};
 const LIBM={mel:[],rhy:[],sec:[],loaded:false,proj:LS.get('sb.libproj',false)};
-async function loadLibM(){if(!db.on())return;try{const [m,r,sx,px]=await Promise.all([db.q('melodies?select=*&order=updated_at.desc&limit=500'),db.q('rhythms?select=*&order=updated_at.desc&limit=500'),db.q('sections?select=*&order=updated_at.desc&limit=500').catch(()=>[]),db.q('presets?select=*&order=updated_at.desc&limit=500').catch(()=>[])]);LIBM.mel=m||[];LIBM.rhy=r||[];LIBM.sec=sx||[];LIBM.pre=px||[];LIBM.loaded=true}catch(e){console.warn(e)}}
+async function loadLibM(){if(!db.on())return;try{const [m,r,sx,px,tx]=await Promise.all([db.q('melodies?select=*&order=updated_at.desc&limit=500'),db.q('rhythms?select=*&order=updated_at.desc&limit=500'),db.q('sections?select=*&order=updated_at.desc&limit=500').catch(()=>[]),db.q('presets?select=*&order=updated_at.desc&limit=500').catch(()=>[]),db.q('tastes?select=*&order=updated_at.desc&limit=300').catch(()=>[])]);LIBM.tastes=tx||[];LIBM.mel=m||[];LIBM.rhy=r||[];LIBM.sec=sx||[];LIBM.pre=px||[];LIBM.loaded=true}catch(e){console.warn(e)}}
 const melSnap=(t,sc)=>JSON.stringify({x:fxPack(t),u:t.tune||0,e:t.kenv||null,a:t.sStart||0,z:t.sEnd??1,s:t.sampleId,l:sc.len,n:sc.notes.map(n=>[n.step,n.len,n.note])});
 const melData=()=>{const t=padTrack('mel'),sc=padSec();return {fx:fxPack(t),tune:t.tune||0,env:t.kenv||null,color:t.libColor||null,s_start:+(t.sStart||0).toFixed(4),s_end:+(t.sEnd??1).toFixed(4),name:t.libName||'Melody',sample_id:t.sampleId,len:sc.len,notes:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,key:keyTxtFor(sc),bpm:S.bpm,prompt:sc.gen?.prompt||null}};
 function nameSheet(kind,asNew){const t=padTrack(kind),isM=kind==='mel',def=t.libName||(isM?(padSec().gen?.title||lib.get(t.sampleId)?.name+' melody'):'Rhythm '+(LIBM.rhy.length+1));
@@ -2579,7 +2673,7 @@ let LASTTAB='studio';function setTab(k){$$('#tabs button').forEach(b=>b.classLis
 function renderMix(){$('#mixBody').innerHTML=visT().map(t=>`<div class="strip" data-t="${t.id}"><b><i style="background:${t.color}"></i>${esc(t.name)}</b><div class="krow">${knob(t,'vol')}${knob(t,'pan')}</div><div class="krow">${knob(t,'low')}${knob(t,'mid')}${knob(t,'high')}</div><div class="ms"><button class="m ${t.mute?'on':''}" data-a="m">Mute</button><button class="s ${t.solo?'on':''}" data-a="s">Solo</button></div><button data-a="fx">Effects${t.fx.length?' · '+t.fx.length:''}</button></div>`).join('')||'<p class="hint">No tracks yet.</p>'}
 $('#mixBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=S.tracks.find(x=>x.id===a.closest('.strip').dataset.t);if(a.dataset.a==='m')t.mute=!t.mute;if(a.dataset.a==='s')t.solo=!t.solo;if(a.dataset.a==='fx'){openPage('studio');return openFx(t)}syncChains();touched();renderMix()});
 function closePages(){if(PADP){$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show')}$('#lib').classList.remove('open');$('#mixOv').classList.remove('show');$('#songOv').classList.remove('show')}
-function openPage(k){if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','section','studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'&&!openPage.keepEdit)MELVIEW='list';if(k==='rhythm'&&!openPage.keepEdit)RHYVIEW='list';openPage.keepEdit=false;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds')$('#lib').classList.add('open');if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
+function openPage(k){if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','section','studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'&&!openPage.keepEdit)MELVIEW='list';if(k==='rhythm'&&!openPage.keepEdit)RHYVIEW='list';openPage.keepEdit=false;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds'){$('#lib').classList.add('open');renderLibHub()}if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pgx]'))openPage(LASTTAB||'studio')});
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)openPage(b.dataset.tab)};
 $('#songBtn').onclick=()=>openPage('project');

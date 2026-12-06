@@ -4,7 +4,8 @@
    against its /auth/v1/user), so verify_jwt is off. Returns {title, notes:[{s,l,n,v}]}
    with s/l in 16th-note steps inside the region.
    mode "notes" (default): n is a MIDI note number.
-   mode "drums": n is a pad index (0-15) from the given pad list — used to write or remix beats. */
+   mode "drums": n is a pad index (0-15) from the given pad list — used to write or remix beats.
+   mode "taste": researches a song (web search) and returns key, progression and a hook ANALYSIS (no melody). */
 const SB_URL = "https://lbjpitxfrreqsvpycewq.supabase.co";
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -69,6 +70,58 @@ const DRUM_SCHEMA = {
   },
 };
 
+const TASTE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "artist", "key", "tonic_pc", "mode", "bpm", "section", "progression", "hook", "tags", "confidence", "sources"],
+  properties: {
+    title: { type: "string" },
+    artist: { type: "string" },
+    key: { type: "string", description: "e.g. A minor, Eb major" },
+    tonic_pc: { type: "integer", description: "tonic pitch class 0-11 (C=0)" },
+    mode: { type: "string", enum: ["maj", "min"] },
+    bpm: { type: "number" },
+    section: { type: "string", description: "which part the progression is from, e.g. Chorus, Main loop" },
+    progression: {
+      type: "array",
+      description: "the main repeating progression of that section, in order",
+      items: {
+        type: "object", additionalProperties: false, required: ["chord", "roman", "beats"],
+        properties: {
+          chord: { type: "string", description: "chord symbol as played in the song's key, e.g. Am, Fmaj7, G" },
+          roman: { type: "string", description: "roman numeral relative to the key, e.g. i, VI, III, VII" },
+          beats: { type: "number", description: "how many beats it lasts (4 = one 4/4 bar)" },
+        },
+      },
+    },
+    hook: {
+      type: "object", additionalProperties: false, required: ["rhythm", "contour", "chord_tones", "structure", "why"],
+      properties: {
+        rhythm: { type: "string", description: "rhythm feel of the main hook/motif, in words (no notes)" },
+        contour: { type: "string", description: "shape and range of the hook, in words and intervals (no note-by-note melody)" },
+        chord_tones: { type: "string", description: "how the hook relates to the chords: which chord tones it targets, anticipations, tensions" },
+        structure: { type: "string", description: "repetition / call-and-response structure" },
+        why: { type: "string", description: "one or two sentences on why it works" },
+      },
+    },
+    tags: { type: "array", items: { type: "string" }, description: "3-6 short style tags, e.g. dark, bouncy, R&B, trap" },
+    confidence: { type: "string", enum: ["high", "medium", "low"] },
+    sources: { type: "array", items: { type: "string" }, description: "URLs used" },
+  },
+};
+
+function systemTaste() {
+  return [
+    "You are a music theory researcher helping a producer build a personal 'taste' library.",
+    "Given a song name, search the web (chord sites, theory breakdowns, interviews) and cross-check at least two sources.",
+    "Return the key, tempo and the main repeating chord progression of the song's most iconic section, plus an ANALYSIS of its main hook/motif.",
+    "Hard rules:",
+    "- Never output the melody as notes, note names in sequence, tabs, sheet music or lyrics. Describe the hook only in general musical terms: rhythm feel, contour, intervals used, which chord tones it lands on, repetition structure.",
+    "- Chord progressions are fine to give exactly.",
+    "- If sources disagree or are thin, pick the most credible and set confidence to medium or low.",
+  ].join("\n");
+}
+
 function system() {
   return [
     "You are a hit-making producer and session musician writing MIDI for a phone beat app.",
@@ -82,6 +135,7 @@ function system() {
     "- Melodies: mostly one note at a time. Basslines: mostly one note at a time, follow chord roots, use octaves and passing tones.",
     "- If existing notes are given and the prompt asks to change them (busier, simpler, higher, add a fill, remix, etc.), return the full revised part. A remix keeps the recognizable identity (some of the rhythm or contour) but clearly changes it the way the prompt asks. Otherwise write a fresh part.",
     "- Return between 1 and 256 notes.",
+    "- If taste_references are given, they are the user's favourite hooks, analysed. Borrow their BEHAVIOURS (rhythm feel, which chord tones are targeted, repetition and call-and-response, contour) to write something ORIGINAL in this key. Never recreate those songs' melodies.",
   ].join("\n");
 }
 
@@ -101,6 +155,7 @@ function systemDrums() {
     "- Variations must be subtle: each variation changes only 1-3 cells of that pad compared with the core. Never rewrite a whole bar, never move the main kick/snare backbone, never change the feel. The final bar must still clearly be the same groove.",
     "- Only go bigger (a real fill, drop or break) when the prompt explicitly asks for one, and keep it to the last beat or two of the bar.",
     "- When a pad you are not allowed to touch is in `existing`, leave it out of `core`.",
+    "- If taste_references are given, let their tags and feel (e.g. bouncy, dark, half-time) inform the groove's feel.",
   ].join("\n");
 }
 
@@ -128,6 +183,46 @@ function notesToGrids(hits: any[], cells: number, stepPerCell: number, barSteps:
   return [...by.entries()].map(([pad, rows]) => ({ pad, bars: rows.map((r) => r.join("")) }));
 }
 
+async function taste(song: string, key: string) {
+  const models = [...new Set([Deno.env.get("SAMPLEBOY_MIDI_MODEL"), "gpt-6.2-astra", "gpt-6-astra", "gpt-5.6-sol", Deno.env.get("OPENAI_MODEL"), "gpt-5-mini"].map((m) => (m || "").trim()).filter(Boolean))];
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort("timeout"), 120000);
+  try {
+    let lastErr = "";
+    for (const model of models) {
+      for (const tools of [[{ type: "web_search" }], []]) {
+        for (const withReasoning of [/^(gpt-[5-9]|o\d)/i.test(model), false]) {
+          const r = await fetch("https://api.openai.com/v1/responses", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model, tools,
+              input: [{ role: "system", content: systemTaste() }, { role: "user", content: `Song: ${song}` }],
+              text: { format: { type: "json_schema", name: "taste_card", schema: TASTE_SCHEMA, strict: true } },
+              ...(withReasoning ? { reasoning: { effort: "low" } } : {}),
+            }),
+            signal: ctl.signal,
+          });
+          if (r.ok) {
+            const d = await r.json();
+            let txt = typeof d.output_text === "string" ? d.output_text : "";
+            if (!txt && Array.isArray(d.output)) for (const o of d.output) for (const c of (o.content || [])) if (c.type === "output_text" && c.text) txt += c.text;
+            try { const card = JSON.parse(txt); return json({ card, model, searched: tools.length > 0 }); } catch (_) { return json({ error: "Couldn't read the research result — try again." }, 502); }
+          }
+          lastErr = await r.text();
+          if (r.status === 400 && /reasoning/i.test(lastErr) && withReasoning) continue; // retry without reasoning
+          break; // other errors: try without tools / next model
+        }
+        if (!/tool|web_search/i.test(lastErr)) break; // only drop tools when tools were the problem
+      }
+      if (!/model|not found|does not exist|access/i.test(lastErr)) break;
+    }
+    return json({ error: `Research failed: ${lastErr.slice(0, 240)}` }, 502);
+  } catch (e) {
+    return json({ error: String(e).includes("timeout") ? "Research took too long — try again." : `Failed: ${String(e).slice(0, 200)}` }, 502);
+  } finally { clearTimeout(to); }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -144,6 +239,7 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch (_) { return json({ error: "Bad request body." }, 400); }
   const prompt = String(b.prompt || "").trim().slice(0, 600);
   if (!prompt) return json({ error: "Say or type what you want first." }, 400);
+  if (b.mode === "taste") return await taste(prompt, key);
   const drums = b.mode === "drums";
   const len = Math.max(4, Math.min(256, Number(b.len) || 32));
   const pads = drums && Array.isArray(b.pads) ? b.pads.slice(0, 16).map((p: any) => ({ i: Number(p.i), name: String(p.name || "").slice(0, 40) })).filter((p: any) => p.i >= 0 && p.i < 16) : [];
@@ -158,6 +254,7 @@ Deno.serve(async (req) => {
     key: String(b.key || "unknown"),
     chord_timeline: Array.isArray(b.chords) ? b.chords.slice(0, 64) : [],
   };
+  if (Array.isArray(b.taste) && b.taste.length) ctx.taste_references = b.taste.slice(0, 4);
   const barSteps = Number(b.bar) || 16, stepPerCell = Math.max(1, Math.min(4, Number(b.res) || 1)), cells = Math.max(2, Math.round(barSteps / stepPerCell)), bars = Math.max(1, Math.round(len / barSteps));
   if (drums) {
     ctx.pads = pads;
