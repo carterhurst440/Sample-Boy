@@ -56,7 +56,7 @@ const DRUM_SCHEMA = {
     },
     variations: {
       type: "array",
-      description: "Bar-specific replacements. EMPTY unless the prompt explicitly asks for a fill, drop, build or change in particular bars.",
+      description: "Small per-bar tweaks that keep the loop alive. Each one changes only a few cells of that pad versus the core.",
       items: {
         type: "object", additionalProperties: false, required: ["bar", "pad", "grid"],
         properties: {
@@ -97,7 +97,9 @@ function systemDrums() {
     "- Keep a solid backbone: kick and snare/clap patterns should be clear and genre-idiomatic; hats carry the subdivision.",
     "- Stay on the grid. Count characters carefully: every grid must be exactly cells_per_bar long.",
     "- If `existing` grids are given this is a REMIX: keep the recognizable core of that groove (especially kick and snare placement) and change it the way the prompt asks.",
-    "- `variations` must be an EMPTY array unless the prompt explicitly asks for a fill, drop, build, break or a change in specific bars. When it does, only change those bars, and keep them in time.",
+    "- Use `variations` to make the bars feel alive, like a real producer would: an extra kick or ghost note in bar 2, a hat skip in bar 3, and a SHORT turnaround in the LAST beat of the final bar (a couple of extra hats, a ghost snare, an open hat).",
+    "- Variations must be subtle: each variation changes only 1-3 cells of that pad compared with the core. Never rewrite a whole bar, never move the main kick/snare backbone, never change the feel. The final bar must still clearly be the same groove.",
+    "- Only go bigger (a real fill, drop or break) when the prompt explicitly asks for one, and keep it to the last beat or two of the bar.",
     "- When a pad you are not allowed to touch is in `existing`, leave it out of `core`.",
   ].join("\n");
 }
@@ -203,10 +205,21 @@ Deno.serve(async (req) => {
     if (drums) {
       const ok = new Set<number>(allowed.length ? allowed : pads.map((p: any) => p.i));
       let notes = gridsToNotes(out.core, cells, stepPerCell, barSteps, bars, ok);
+      // guard: a variation may only nudge a few cells; big rewrites are trimmed to the last beat of the bar
+      const askedBig = /\b(fill|drop|break|build|roll|switch ?up|turnaround)\b/i.test(prompt);
+      const coreOf = (pad: number) => String((out.core || []).find((c: any) => Math.round(Number(c.pad)) === pad)?.grid || "").replace(/\s/g, "").slice(0, cells).padEnd(cells, ".");
+      const padName = (pad: number) => (pads.find((p: any) => p.i === pad)?.name || "").toLowerCase();
+      const beatCells = Math.max(1, Math.round(cells / 4));
       for (const v of (out.variations || [])) {
         const bar = Math.round(Number(v.bar)) - 1, pad = Math.round(Number(v.pad)); if (bar < 0 || bar >= bars || !ok.has(pad)) continue;
+        const base = coreOf(pad), want = String(v.grid || "").replace(/\s/g, "").slice(0, cells).padEnd(cells, "."), backbone = /kick|808|bd|snare|clap/.test(padName(pad));
+        const maxDiff = backbone ? (askedBig ? 3 : 1) : (askedBig ? 6 : 3), tailStart = cells - (askedBig ? beatCells * 2 : beatCells);
+        const g = base.split(""); let used = 0;
+        // changes in the final beat(s) first, then anywhere, until the budget runs out
+        const order = [...Array(cells).keys()].sort((a, c) => (c >= tailStart ? 1 : 0) - (a >= tailStart ? 1 : 0) || c - a);
+        for (const i of order) { if (used >= maxDiff) break; if (want[i] !== base[i]) { if (backbone && i < tailStart && want[i] === "." ) continue; g[i] = want[i]; used++; } }
         notes = notes.filter((x) => !(x.n === pad && x.s >= bar * barSteps && x.s < (bar + 1) * barSteps));
-        notes.push(...gridsToNotes([{ pad, grid: v.grid }], cells, stepPerCell, barSteps, bars, ok, bar));
+        notes.push(...gridsToNotes([{ pad, grid: g.join("") }], cells, stepPerCell, barSteps, bars, ok, bar));
       }
       notes = notes.filter((x) => x.s < len).sort((a, c) => a.s - c.s || a.n - c.n);
       if (!notes.length) return json({ error: "The groove came back empty — try again." }, 502);
