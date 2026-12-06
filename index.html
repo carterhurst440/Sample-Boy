@@ -839,7 +839,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: clean-audio 4</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -892,10 +892,13 @@ const FX={
 function newFx(type){const f={id:uid(),type,on:true};for(const [k,p] of Object.entries(FX[type].p))f[k]=p.def;return f}
 
 /* ---------- audio engine ---------- */
-/* master safety limiter: only catches peaks, so the full beat keeps the same low end as a single sample */
-function lim(cp){cp.threshold.value=-2;cp.knee.value=0;cp.ratio.value=20;cp.attack.value=.004;cp.release.value=.12}
+/* master output guard: perfectly clean (bit-identical) below 0.8, then a soft curve that only rounds off overs.
+   No compressor anywhere: Web Audio's compressor colours bass even when it isn't compressing. */
+let SAFE_CURVE=null;
+function safeOut(c,dest){if(!SAFE_CURVE){const N=4097;SAFE_CURVE=new Float32Array(N);for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x),k=.8;SAFE_CURVE[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))/2}}
+ const pre=c.createGain(),ws=c.createWaveShaper(),post=c.createGain();pre.gain.value=.5;ws.curve=SAFE_CURVE;ws.oversample='none';post.gain.value=2;pre.connect(ws);ws.connect(post);post.connect(dest);return pre}
 let ctx=null,master=null;const chains=new Map(),voices=new Set();
-function ensureCtx(){if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});const cp=ctx.createDynamicsCompressor();lim(cp);master=ctx.createGain();master.gain.value=.9;master.connect(cp);cp.connect(ctx.destination);return ctx}
+function ensureCtx(){if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=.85;master.connect(safeOut(ctx,ctx.destination));return ctx}
 const audible=t=>t.pad?!t.mute:S.tracks.some(x=>x.solo&&!x.pad)?t.solo:!t.mute;
 function makeChain(c,t,dest){const n={input:c.createGain(),fx:new Map(),low:c.createBiquadFilter(),mid:c.createBiquadFilter(),high:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner()};
  let last=n.input;for(const f of t.fx||[]){if(!f.on)continue;const u=FX[f.type].build(c);u.set(f);last.connect(u.in);last=u.out;n.fx.set(f.id,u)}
@@ -2772,7 +2775,7 @@ function wavBlob(b){const ch=b.numberOfChannels,n=b.length,sr=b.sampleRate,ab=ne
  W(0,'RIFF');v.setUint32(4,36+n*ch*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*ch*2,true);
  const d=[];for(let c=0;c<ch;c++)d.push(b.getChannelData(c));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=clamp(d[c][i],-1,1);v.setInt16(o,s<0?s*32768:s*32767,true);o+=2}return new Blob([ab],{type:'audio/wav'})}
 $('#export').onclick=async()=>{const b=$('#export');b.disabled=true;b.textContent='Rendering…';try{ensureCtx();await preload(8000);const sd=stepDur(),sr=44100,len=total()*sd+3;const oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr);
- const m=oc.createGain();m.gain.value=.9;const cp=oc.createDynamicsCompressor();lim(cp);m.connect(cp);cp.connect(oc.destination);const chs=new Map();const get=t=>{if(!chs.has(t.id))chs.set(t.id,makeChain(oc,t,m));return chs.get(t.id)};
+ const m=oc.createGain();m.gain.value=.85;m.connect(safeOut(oc,oc.destination));const chs=new Map();const get=t=>{if(!chs.has(t.id))chs.set(t.id,makeChain(oc,t,m));return chs.get(t.id)};
  for(let s=0;s<total();s++)scheduleStep(oc,get,s,s*sd+swingOff(s));const out=await oc.startRendering();const a=document.createElement('a');a.href=URL.createObjectURL(wavBlob(out));a.download=(S.name||'mix').replace(/[^\w\- ]+/g,'')+'.wav';document.body.appendChild(a);a.click();a.remove();toast('Exported '+a.download)}
  catch(e){toast('Export failed: '+e.message)}finally{b.disabled=false;b.textContent='Export WAV'}};
 
