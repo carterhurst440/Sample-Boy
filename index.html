@@ -893,7 +893,7 @@ function newFx(type){const f={id:uid(),type,on:true};for(const [k,p] of Object.e
 
 /* ---------- audio engine ---------- */
 let ctx=null,master=null;const chains=new Map(),voices=new Set();
-function ensureCtx(){if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();const cp=ctx.createDynamicsCompressor();cp.threshold.value=-6;cp.ratio.value=8;master=ctx.createGain();master.gain.value=.9;master.connect(cp);cp.connect(ctx.destination);return ctx}
+function ensureCtx(){if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});const cp=ctx.createDynamicsCompressor();cp.threshold.value=-6;cp.ratio.value=8;master=ctx.createGain();master.gain.value=.9;master.connect(cp);cp.connect(ctx.destination);return ctx}
 const audible=t=>t.pad?!t.mute:S.tracks.some(x=>x.solo&&!x.pad)?t.solo:!t.mute;
 function makeChain(c,t,dest){const n={input:c.createGain(),fx:new Map(),low:c.createBiquadFilter(),mid:c.createBiquadFilter(),high:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner()};
  let last=n.input;for(const f of t.fx||[]){if(!f.on)continue;const u=FX[f.type].build(c);u.set(f);last.connect(u.in);last=u.out;n.fx.set(f.id,u)}
