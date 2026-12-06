@@ -739,6 +739,9 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 .ttags{display:flex;gap:5px;flex-wrap:wrap}.ttags span{font-size:12px;padding:2px 8px;border-radius:10px;background:#2a2e36}.tconf.low{background:#7a2e2e}.tconf.medium{background:#6b5a1d}.tconf.high{background:#2f5a2e}
 .tsrc{display:flex;gap:8px;flex-wrap:wrap}.tsrc a{font-size:12px;color:#8fd3ff}
 #tGo{background:var(--lime)!important;border-color:var(--lime)!important;color:#141517!important}.tact.on{background:#facc1522!important;color:#facc15!important;border-color:#facc1588!important}.tuse input{accent-color:#d4f36b;width:18px;height:18px}
+
+#liveMic{position:relative}#liveMic.on{color:#141517!important;background:#ff6b8a!important;border-color:#ff6b8a!important;box-shadow:0 0 calc(4px + var(--lv,0)*22px) #ff6b8acc}
+#liveMic.on svg{stroke:#141517}
 </style></head><body>
 
 <header id="tp">
@@ -783,6 +786,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <button id="rec" class="tb" aria-label="Record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
  <button id="play" aria-label="Play / stop">▶</button>
  <button id="loop" class="tb on" aria-label="Loop"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
+ <button id="liveMic" class="tb" aria-label="Hear your mic (live, not recording)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
  <button id="clickBtn" class="tb" aria-label="Metronome"><svg viewBox="0 0 24 24"><path d="M8 21h8L13.5 4h-3z"/><path d="M12 15l6-9"/></svg></button>
 </div>
 <nav id="tabs">
@@ -1295,9 +1299,9 @@ function renderFx(){const t=fxT;if(!t)return;
  <h3>Effects — signal runs top to bottom, then into the mixer</h3>
  ${t.fx.length?t.fx.map((f,i)=>{const D=FX[f.type];return `<div class="fxc ${f.on?'':'off'}" data-f="${f.id}"><div class="fxh"><b>${D.name}</b><button data-a="on" class="${f.on?'on':''}">${f.on?'On':'Off'}</button><button data-a="up" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-a="dn" ${i<t.fx.length-1?'':'disabled'} aria-label="Move down">↓</button><button data-a="rm" aria-label="Remove">✕</button></div><div class="fxk">${Object.entries(D.p).map(([k,p])=>p.opts?`<label>${p.lab} <select data-a="opt" data-p="${k}">${p.opts.map(o=>`<option ${o===f[k]?'selected':''}>${o}</option>`).join('')}</select></label>`:knob(t,k,f)).join('')}</div></div>`}).join(''):'<p class="hint">No effects yet.</p>'}
  <div class="gr">${Object.entries(FX).map(([k,d])=>`<button data-a="add" data-k="${k}">+ ${d.name}</button>`).join('')}</div>`}
-const fxRebuild=()=>{dropChain(fxT.id);renderFx();touched()};
+const fxRebuild=()=>{dropChain(fxT.id);if(fxT?.id==='livemic'){LS.set('sb.livefx',LIVEFX);if(LIVE){try{LIVE.src.disconnect()}catch(e){}LIVE.src.connect(LIVE.an);LIVE.src.connect(liveChain().input)}}renderFx();touched()};
 $('#fxCard').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a||!fxT)return;const t=fxT,k=a.dataset.a,card=a.closest('.fxc'),i=card?t.fx.findIndex(f=>f.id===card.dataset.f):-1;
- if(k==='close'){$('#fxOv').classList.remove('show');renderInsp();if(PADP==='rhy')renderRhy();else if(PADP==='mel')paintMel();return}
+ if(k==='close'){if(fxT?.id==='livemic')LS.set('sb.livefx',LIVEFX);$('#fxOv').classList.remove('show');renderInsp();if(PADP==='rhy')renderRhy();else if(PADP==='mel')paintMel();return}
  if(k==='add'){t.fx.push(newFx(a.dataset.k));return fxRebuild()}
  if(k==='rm'){t.fx.splice(i,1);return fxRebuild()}
  if(k==='on'){t.fx[i].on=!t.fx[i].on;return fxRebuild()}
@@ -1409,9 +1413,10 @@ $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toas
  catch(e){toast(e instanceof TypeError?'Couldn’t reach ElevenLabs (network or browser blocked it)':'ElevenLabs: '+e.message)}finally{b.disabled=false;b.textContent='Generate'}};
 
 /* ---------- vocal recording (loop takes) ---------- */
+
 let mic=null,vox=null;
 async function getMic(){const tr=mic?.getAudioTracks()[0];if(mic&&mic.active&&tr&&tr.readyState==='live'&&!tr.muted)return mic;try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null;if(!navigator.mediaDevices?.getUserMedia)throw new Error('recording needs the page served over https');mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return mic}
-navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(mic&&!vox&&!hum&&!lsn){try{mic.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}});
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(mic&&!vox&&!hum&&!lsn&&!LIVE){try{mic.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}});
 let MON=LS.get('sb.mon',false);
 function micHelp(e){const framed=(()=>{try{return window.self!==window.top}catch(x){return true}})();
  const msg=!window.isSecureContext?'Mic needs a secure page — open Sample Boy from an https:// address (or the file directly in Chrome on a computer).'
@@ -1419,11 +1424,30 @@ function micHelp(e){const framed=(()=>{try{return window.self!==window.top}catch
   :e.name==='NotAllowedError'?'Mic is blocked for this page. Tap the icon left of the address bar → Microphone → Allow, then reload. On iPhone: Settings → Safari → Microphone → Allow (or aA → Website Settings).'
   :e.name==='NotFoundError'?'No microphone found — plug one in or check your input device.':'Microphone: '+e.message;
  const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),9000)}
+/* ---------- live mic: hear yourself over the music without recording ---------- */
+let LIVE=null;const LIVEFX=LS.get('sb.livefx',{id:'livemic',name:'Mic (live)',padFx:true,fx:[],vol:1,pan:0,low:0,mid:0,high:0});LIVEFX.id='livemic';LIVEFX.name='Mic (live)';LIVEFX.padFx=true;
+function liveChain(){if(!chains.has('livemic')){const n=makeChain(ctx,LIVEFX,master);applyChain(n,{...LIVEFX,mute:false,solo:false});chains.set('livemic',n)}return chains.get('livemic')}
+async function liveOn(){ensureCtx();try{await ctx.resume()}catch(e){}try{await getMic()}catch(e){return micHelp(e)}
+ const src=ctx.createMediaStreamSource(mic),an=ctx.createAnalyser();an.fftSize=256;src.connect(an);src.connect(liveChain().input);LIVE={src,an,buf:new Uint8Array(an.fftSize)};
+ if(vox?.monG)vox.monG.gain.setTargetAtTime(0,ctx.currentTime,.02);$('#liveMic').classList.add('on');
+ if(!LS.get('sb.livetip',false)){LS.set('sb.livetip',true);sheet('Mic is live','mic',`<p class="hint" style="font-size:15px;line-height:1.45;margin:0 0 10px">You’ll hear yourself over the music — nothing is recorded.</p>
+  <p class="hint" style="font-size:14px;line-height:1.45;margin:0 0 6px"><b>Use wired headphones</b> (or the phone speaker off). Bluetooth earbuds add a noticeable delay, and when their mic is in use iPhone switches them to phone-call quality.</p>
+  <p class="hint" style="font-size:14px;line-height:1.45;margin:0 0 12px">Press and hold the mic button for reverb, delay and volume on your voice.</p><div class="mtrow" style="grid-template-columns:1fr"><button class="on" data-a="x">Got it</button></div>`);$('#genCard').onclick=e=>{if(e.target.closest('[data-a=x]'))closeSheet()}}
+ else toast('🎤 Mic live — headphones on. Hold the mic button for effects')}
+function liveOff(){if(!LIVE)return;try{LIVE.src.disconnect();LIVE.an.disconnect()}catch(e){}LIVE=null;$('#liveMic').classList.remove('on');$('#liveMic').style.removeProperty('--lv');
+ if(vox?.monG)vox.monG.gain.setTargetAtTime(MON?1:0,ctx.currentTime,.02);if(!vox&&!hum&&!lsn){try{mic?.getTracks().forEach(x=>x.stop())}catch(e){}mic=null}}
+(function liveMeter(){requestAnimationFrame(liveMeter);if(!LIVE)return;LIVE.an.getByteTimeDomainData(LIVE.buf);let pk=0;for(const v of LIVE.buf)pk=Math.max(pk,Math.abs(v-128));$('#liveMic').style.setProperty('--lv',Math.min(1,pk/70).toFixed(2))})();
+(function liveBtn(){const b=$('#liveMic');let tm=null,held=false;
+ b.addEventListener('pointerdown',()=>{held=false;clearTimeout(tm);tm=setTimeout(()=>{held=true;navigator.vibrate?.(10);openFx(LIVEFX)},450)});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>clearTimeout(tm));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',e=>{if(held){held=false;return}LIVE?liveOff():liveOn()})})();
+
 async function startVox(t){ensureCtx();try{await ctx.resume()}catch(e){}
  try{await getMic()}catch(e){return micHelp(e)}
  if(S.playing)stop();if(!loopOn()){S.loop=true;$('#loop').classList.add('on')}
  try{await ctx.resume()}catch(e){}
- const src=ctx.createMediaStreamSource(mic),proc=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain(),monG=ctx.createGain();z.gain.value=0;monG.gain.value=MON?1:0;src.connect(proc);proc.connect(z);z.connect(ctx.destination);src.connect(monG);monG.connect(ctx.destination);
+ const src=ctx.createMediaStreamSource(mic),proc=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain(),monG=ctx.createGain();z.gain.value=0;monG.gain.value=MON&&!LIVE?1:0;src.connect(proc);proc.connect(z);z.connect(ctx.destination);src.connect(monG);monG.connect(ctx.destination);
  vox={t,src,proc,z,monG,chunks:[],t0:null,ls:S.loopStart,le:S.loopEnd,mr:null,mrc:[],mrT0:null};
  if(window.MediaRecorder){try{const mr=new MediaRecorder(mic);vox.mr=mr;mr.ondataavailable=e=>{if(e.data?.size)r0.mrc.push(e.data)};const r0=vox;mr.onstart=()=>{r0.mrT0=ctx.currentTime};mr.start(1000)}catch(e){vox.mr=null}}
  setTimeout(()=>{if(vox&&vox.t0==null){ctx.resume?.();toast('Mic isn’t sending sound yet — keep going, a backup recorder is running')}},2500);proc.onaudioprocess=e=>{if(!vox)return;const d=e.inputBuffer.getChannelData(0);if(vox.t0==null)vox.t0=ctx.currentTime-d.length/ctx.sampleRate;vox.chunks.push(new Float32Array(d))};
