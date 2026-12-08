@@ -1305,6 +1305,12 @@ function pick(o,t){if(S.multi){S.selSet.has(o)?S.selSet.delete(o):S.selSet.add(o
 /* rename a track right in the panel title */
 document.addEventListener('keydown',e=>{if(e.target.matches?.('[data-tname]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches?.('[data-tname]'))return;const t=cur();if(!t)return;const n=el.value.trim();if(!n){el.value=t.name;return}if(n===t.name)return;t.name=n;touched();renderArr();toast('Renamed')});
+/* iOS: after the keyboard closes, put the app shell back where it belongs */
+(function kbFix(){const typing=()=>document.activeElement?.matches?.('input,textarea,select,[contenteditable]');
+ const fix=()=>{if(typing())return;if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
+ document.addEventListener('focusout',()=>{setTimeout(fix,50);setTimeout(fix,350)});
+ if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(fix,80));visualViewport.addEventListener('scroll',()=>{if(!typing())setTimeout(fix,80)})}
+ addEventListener('scroll',()=>{if(!typing())fix()},{passive:true})})();
 let TTAP=null;
 function tapTrack(t){clearSel();S.editSec=null;S.sel=t.id;renderArr();updAbar()}
 function selectTrack(t){if(!t)return;const items=t.mode==='audio'?t.clips:t.sections;for(const o of items)S.selSet.add(o);S.editClip=null;S.sel=t.id;renderArr();renderInsp();updSelbar();toast(`Selected ${items.length} ${t.mode==='audio'?'clips':'sections'} on ${t.name}`)}
