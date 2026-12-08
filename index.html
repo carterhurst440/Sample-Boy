@@ -965,6 +965,21 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #rhyPg .rname b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #rhyPg .rhyrow .mini,#rhyPg .rhyrow .rremix{height:36px;min-height:36px}
 
+/* library / saved-item rows: flat list on the design tokens */
+.mli{gap:var(--s3)!important;padding:var(--s2) var(--s2) var(--s2) var(--s3)!important;border-radius:var(--r2)!important;background:var(--surface)!important;border:0!important;box-shadow:inset 3px 0 0 var(--mc)!important;margin-bottom:var(--s1)}
+.mli.mcur{outline:1px dashed var(--divider);outline-offset:-1px}
+.mldot{width:10px!important;height:10px!important;border-radius:var(--r1)!important;border:0!important}
+:is(#lib,.page,.padpg) .mli .mlo{background:transparent!important;padding:0!important}
+.mlo b{font-size:15px!important;font-weight:600}
+.mlo small{font-size:12px!important;color:var(--ink2)!important}
+:is(#lib,.page,.padpg) .mli .mini{min-height:36px!important;height:36px;padding:0 var(--s3)!important;background:var(--control)!important;color:var(--ink)!important;font-size:14px!important}
+:is(#lib,.page,.padpg) .mli .ib{background:transparent!important;color:var(--ink2)!important;width:36px;min-width:36px;height:36px}
+/* drawer handle: big grab strip + the title row also drags */
+#dgrab{height:40px!important;margin-bottom:-8px;position:relative;z-index:2}
+#dgrab i{width:56px!important;height:5px!important;border-radius:3px!important;background:var(--divider)!important}
+#dgrab.drag i,#dgrab:active i{background:var(--yellow)!important}
+#insp .ihead,#insp .ihead2{touch-action:none;cursor:row-resize}
+#insp .ihead :is(button,input,select),#insp .ihead2 :is(button,input,select){cursor:auto;touch-action:manipulation}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3246,10 +3261,12 @@ function revealSel(){const el=$('.sec.open')||$('.clip.sel')||$('.sec.sel');if(!
 function syncDrawer(){if(PADP==='mel'){paintMel();document.body.classList.add('dopen');layoutDrawer();padLayout();updAbar();return}const open=!!(S.editSec||S.editClip||S.trackEd||S.optSec)&&!!cur(),was=document.body.classList.contains('dopen');document.body.classList.toggle('dopen',open);layoutDrawer();if(open&&!was)requestAnimationFrame(revealSel);updAbar()}
 function closeDrawer(){S.editSec=null;S.editClip=null;S.trackEd=false;S.optSec=null;S.selSet=new Set([...S.selSet].filter(o=>!isNote(o)));renderArr();renderInsp();updSelbar()}
 {const dg=document.createElement('div');dg.id='dgrab';dg.innerHTML='<i></i>';ins.prepend(dg);
- dg.addEventListener('pointerdown',e=>{e.preventDefault();dgd={y:e.clientY,h:ins.offsetHeight,moved:false};dg.setPointerCapture(e.pointerId)});
- dg.addEventListener('pointermove',e=>{if(!dgd)return;const dy=e.clientY-dgd.y;if(Math.abs(dy)>4)dgd.moved=true;const avail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--availH'))||500;document.documentElement.style.setProperty('--drawH',Math.round(clamp(dgd.h-dy,80,avail-24))+'px')});
- const up=e=>{if(!dgd)return;const d=dgd;dgd=null;const h=ins.offsetHeight,avail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--availH'))||500;if(!d.moved)return;if(h<150){closeDrawer();return}DRH=clamp(h/avail,.25,.95);LS.set('sb.drawH',DRH);layoutDrawer();requestAnimationFrame(()=>{drawEnv();drawInst();drawClipWave()})};
- dg.addEventListener('pointerup',up);dg.addEventListener('pointercancel',up)}
+ const dgStart=(e,el)=>{e.preventDefault();dgd={y:e.clientY,h:ins.offsetHeight,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}dg.classList.add('drag')};
+ dg.addEventListener('pointerdown',e=>dgStart(e,dg));
+ ins.addEventListener('pointerdown',e=>{if(e.target.closest('#dgrab'))return;const hd=e.target.closest('.ihead,.ihead2');if(!hd||e.target.closest('button,input,select,textarea,a,.knob'))return;dgStart(e,hd)});
+ document.addEventListener('pointermove',e=>{if(!dgd)return;const dy=e.clientY-dgd.y;if(Math.abs(dy)>4)dgd.moved=true;const avail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--availH'))||500;document.documentElement.style.setProperty('--drawH',Math.round(clamp(dgd.h-dy,80,avail-24))+'px')});
+ const up=e=>{if(!dgd)return;dg.classList.remove('drag');const d=dgd;dgd=null;const h=ins.offsetHeight,avail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--availH'))||500;if(!d.moved)return;if(h<150){closeDrawer();return}DRH=clamp(h/avail,.25,.95);LS.set('sb.drawH',DRH);layoutDrawer();requestAnimationFrame(()=>{drawEnv();drawInst();drawClipWave()})};
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 addEventListener('resize',layoutDrawer);
 spl.addEventListener('pointerdown',e=>{e.preventDefault();sp={y:e.clientY,h:ins.offsetHeight,tot:shared()};spl.classList.add('drag');spl.setPointerCapture(e.pointerId)});
 spl.addEventListener('pointermove',e=>{if(!sp)return;setInsH(sp.h-(e.clientY-sp.y),sp.tot)});
