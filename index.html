@@ -768,7 +768,15 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 /* Library + Project are tab pages: the bottom tab bar switches between them, no close button */
 #libClose,#songOv .pgx{display:none!important}
 #edgeCap{display:none}
-@media (display-mode:standalone){#edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background-color:#141517;z-index:200}}
+@media (display-mode:standalone){
+ :root{--edgeClr:34px}
+ #edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + var(--edgeClr));background-color:#141517;z-index:200;pointer-events:none}
+ body{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
+ .page,aside#lib{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
+ .ov.top .card{padding-top:calc(10px + env(safe-area-inset-top) + var(--edgeClr))!important}
+ #authOv.gate .card{padding-top:calc(28px + env(safe-area-inset-top) + var(--edgeClr))!important}
+ #updBtn{top:calc(env(safe-area-inset-top) + var(--edgeClr) + 64px)}
+}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
 
 <header id="tp">
