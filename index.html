@@ -993,6 +993,11 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #rows .row.sel .lane{background-color:color-mix(in srgb,var(--c) 10%,var(--bg))!important}
 #abar button.lit{color:var(--yellow)!important}
 #abar button.arm{background:var(--rec)!important;color:var(--ink)!important}
+/* sound editor: current sound as a picker at the top */
+.mtsnd{display:flex;align-items:center;gap:var(--s2);width:100%;height:40px;padding:0 var(--s3)!important;margin-bottom:var(--s2);background:var(--control)!important;border:0!important;border-radius:var(--r2)!important;color:var(--ink)!important;font-weight:600;text-align:left}
+.mtsnd svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round}
+.mtsnd span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtsnd .pkchev{flex:none;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);opacity:.7}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1342,7 +1347,7 @@ function updAbar(){const ab=$('#abar');if(!ab)return;const dopen=document.body.c
   h+=B('dup','Duplicate','dup')+B('copy','Copy','copy');if(S.cb?.length)h+=B('paste','Paste at playhead','paste');if(one&&ot?.mode!=='vocal')h+=B('split','Split at playhead','cut');h+=B('del','Delete','trash','dng');if(!one)h+=B('desel','Deselect all','xx','x')}
  else if(S.ins){const it=S.tracks.find(x=>x.id===S.ins.tid);if(it){
   if(it.mode==='audio')h+=B('addSound','Add a sound here','addnote','pri');if(it.drum)h+=B('addRegion','New section','addbox','pri');else if(it.mode==='keys')h+=B('prompt','Prompt — AI writes a part here','spark','pri')+B('addRegion','New region','addbox');if(S.cb?.length)h+=B('paste','Paste here','paste');h+=B('desel','Clear','xx','x')}}
- else if(t){if(t.mode==='audio')h+=B('addSound','Add a sound at the playhead','addnote','pri');if(t.drum)h+=B('addRegion','New section','addbox','pri');else if(t.mode==='keys')h+=B('prompt','Prompt — AI writes a part','spark','pri')+B('addRegion','New region','addbox');if(t.mode==='vocal')h+=B('rec','Record','dot','pri rec');h+=`<i class="absep"></i>`+B('tfx','Effects & filters','fx',t.fx?.length?'lit':'')+(t.mode==='keys'&&!t.drum?B('trim','Trim · shape · tune the sound','trim'):'')+B('track','Track options','wave');if(S.cb?.length)h+=B('paste','Paste at playhead','paste');h+=B('deltrk',DELARM===t.id?'Tap again to delete this track':'Delete track','trash','dng'+(DELARM===t.id?' arm':''))}
+ else if(t){if(t.mode==='audio')h+=B('addSound','Add a sound at the playhead','addnote','pri');if(t.drum)h+=B('addRegion','New section','addbox','pri');else if(t.mode==='keys')h+=B('prompt','Prompt — AI writes a part','spark','pri')+B('addRegion','New region','addbox');if(t.mode==='vocal')h+=B('rec','Record','dot','pri rec');h+=`<i class="absep"></i>`+B('tfx','Effects & filters','fx',t.fx?.length?'lit':'')+(t.mode==='keys'&&!t.drum?B('snd','Sound — trim · shape · tune','wave'):B('track','Track options','wave'));if(S.cb?.length)h+=B('paste','Paste at playhead','paste');h+=B('deltrk',DELARM===t.id?'Tap again to delete this track':'Delete track','trash','dng'+(DELARM===t.id?' arm':''))}
  ab.innerHTML=h;ab.hidden=dopen||pg||!!PADP}
 function setTmode(m){S.tmode=m;S.multi=m==='sel';LS.set('sb.tmode',m);for(const k of ['hand','pen','sel'])document.body.classList.toggle('tm-'+k,m===k);if(m!=='sel'&&S.selSet.size>1){const f=[...S.selSet][0];S.selSet=new Set(f?[f]:[])}S.ins=null;renderArr();updSelbar();
  toast(m==='pen'?'Pencil: tap a MIDI lane (or drag across bars) to draw a region · tap a sample lane to drop its last sound':m==='sel'?'Select: drag a box over clips/regions or tap several, then drag one to move them all':'Hand: scroll, pinch to zoom, tap to pick')}
@@ -1350,7 +1355,7 @@ function abAct(k,el){const items=[...S.selSet].filter(o=>!isNote(o)),one=items.l
  const it=S.ins?S.tracks.find(q=>q.id===S.ins.tid):cur();
  if(k==='tfx'&&it)return openFx(it);
  if(k==='deltrk'&&it){if(DELARM!==it.id){DELARM=it.id;updAbar();toast('Tap the trash again to delete “'+it.name+'”');setTimeout(()=>{if(DELARM===it.id){DELARM=null;updAbar()}},3000);return}DELARM=null;stop();dropChain(it.id);const nm=it.name;S.tracks=S.tracks.filter(x=>x!==it);S.sel=S.tracks[0]?.id||null;clearSel();S.editSec=null;S.trackEd=false;S.optSec=null;renderArr();renderInsp();updSelbar();touched();updAbar();return toast('Deleted '+nm)}
- if(k==='trim'&&it){const smp=lib.get(it.sampleId);if(!smp)return pickSample(it,x,y);return sndEdit({s:smp,o:it,title:`${it.name} · sound`,color:it.color,keys:true,onChange:()=>renderInsp(),fxOpen:()=>openFx(it)})}
+ if((k==='snd'||k==='trim')&&it){const smp=lib.get(it.sampleId);if(!smp)return pickSample(it,x,y);return sndEdit({s:smp,o:it,title:`${it.name} · sound`,color:it.color,keys:true,onChange:()=>{renderInsp();renderArr()},fxOpen:()=>openFx(it),pick:()=>pickSample(it,x,y)})}
  if(k==='edit'&&one){if(ot.clips.includes(one)){S.editClip=one;S.sel=ot.id;renderInsp();return updSelbar()}return openSec(ot,one)}
  if(k==='libm'||k==='librh'){LIBTGT=it&&(k==='librh'?it.drum:it.mode==='keys'&&!it.drum)?{id:it.id,at:Date.now()}:null;LIBAT=S.ins?Math.floor(S.ins.step/BAR())*BAR():null;return openLibM(k==='libm'?'mel':'rhy')}
  if(k==='sound'&&one)return pickSample(ot,x,y,'clip');
@@ -2620,8 +2625,9 @@ const envBuf=o=>{const st=o.sStart||0,en=o.sEnd??1;return o.kenv?.length?o.kenv.
 const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.padFx&&padFxOn(o)));
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
-function sndEdit({s,o,title,color,onChange,keys,fxOpen}){if(!s)return toast('Pick a sound first');
- sheet(title||'Sound','cut',`<div class="seg mtseg"><button data-mm="trim">✂ Trim</button><button data-mm="shape">⟋ Shape</button><button data-mm="tune">♪ Tune</button>${fxOpen?`<button data-mm="fx">🎛 FX${o.fx?.some(f=>f.on)?` <i class="fxn" style="position:static;display:inline-block">${o.fx.filter(f=>f.on).length}</i>`:''}</button>`:''}</div><p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>▶ Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>💾 Save as sound preset</button>`);
+function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast('Pick a sound first');
+ sheet(title||'Sound','wave',`${pick?`<button class="mtsnd" data-tpick><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span><i class="pkchev"></i></button>`:''}<div class="seg mtseg"><button data-mm="trim">Trim</button><button data-mm="shape">Shape</button><button data-mm="tune">Tune</button>${fxOpen?`<button data-mm="fx">FX${o.fx?.some(f=>f.on)?` <i class="fxn" style="position:static;display:inline-block">${o.fx.filter(f=>f.on).length}</i>`:''}</button>`:''}</div><p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
+ {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick()}}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
  const changed=()=>{touched();onChange&&onChange()};
  const rootOf=()=>{if(s.root!=null&&!keys)return s.root;if(s._dr===undefined&&s.buffer)s._dr=detectRoot(s.buffer);return keys?(s.root??s._dr??null):(s._dr??null)};
