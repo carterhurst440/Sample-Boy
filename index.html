@@ -816,9 +816,10 @@ header#tp::after{content:"";position:absolute;left:12px;right:12px;bottom:0;heig
 #ph{background:var(--sk-lime)!important;width:2px!important;box-shadow:0 0 10px #d4f36b66!important}
 #ph::before{content:""!important;position:absolute!important;top:28px!important;left:-5px!important;width:0!important;height:0!important;border-radius:0!important;background:none!important;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--sk-lime)}
 /* track header cards */
-#rows .row:not(.loopr):not(.ruler):not(.addrow) .th{background:linear-gradient(180deg,var(--sk-card2),var(--sk-card))!important;border:1px solid var(--sk-edge)!important;border-right:1px solid var(--sk-edge)!important;border-radius:10px;margin:3px 6px 3px 0;width:calc(var(--hw) - 6px)!important;height:calc(var(--lh) - 6px);padding:6px 10px 6px 0!important;gap:9px!important;box-shadow:inset 0 1px 0 #ffffff0a,0 2px 6px #0006}
-#rows .row.sel .th{border-color:color-mix(in srgb,var(--c) 55%,var(--sk-edge))!important;background:linear-gradient(180deg,#222731,#1a1e25)!important}
-.th .cbar{width:6px!important;margin:6px 0 6px 6px!important;border-radius:4px!important;background:var(--c)!important;box-shadow:0 0 8px color-mix(in srgb,var(--c) 45%,transparent)}
+#rows .row:not(.loopr):not(.ruler):not(.addrow) .th{background:var(--bg)!important;border:0!important;border-radius:0;margin:0;width:var(--hw)!important;height:var(--lh);padding:0 16px 0 0!important;gap:9px!important;box-shadow:none!important;isolation:isolate}
+#rows .row:not(.loopr):not(.ruler):not(.addrow) .th::before{content:"";position:absolute;top:3px;bottom:3px;left:0;right:6px;z-index:-1;border-radius:10px;background:linear-gradient(180deg,var(--sk-card2),var(--sk-card));border:1px solid var(--sk-edge);box-shadow:inset 0 1px 0 #ffffff0a,0 2px 6px #0006;pointer-events:none}
+#rows .row.sel .th::before{border-color:color-mix(in srgb,var(--c) 55%,var(--sk-edge))!important;background:linear-gradient(180deg,#222731,#1a1e25)!important}
+.th .cbar{width:6px!important;margin:9px 0 9px 7px!important;border-radius:4px!important;background:var(--c)!important;box-shadow:0 0 8px color-mix(in srgb,var(--c) 45%,transparent)}
 .th .grip{display:none!important}
 .th .tl b{font-size:15px!important;font-weight:600!important;color:var(--sk-ink)}
 .th .tl small{font-size:12px!important;color:var(--sk-mute)!important}
@@ -843,7 +844,7 @@ header#tp::after{content:"";position:absolute;left:12px;right:12px;bottom:0;heig
 .sec.sel,.sec.open{background:color-mix(in srgb,var(--c) 26%,#121519)!important;border:2px solid var(--c)!important;box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent)!important}
 .sec .mn{height:5px!important;border-radius:3px!important;background:var(--c)!important;box-shadow:0 0 6px color-mix(in srgb,var(--c) 55%,transparent)}
 /* add track + zoom row */
-.addrow .th{background:transparent!important;border:0!important;box-shadow:none!important}
+.addrow .th{background:var(--bg)!important;border:0!important;box-shadow:none!important}
 .addt{background:transparent!important;border:0!important;color:var(--sk-ink)!important;font-size:13px!important;font-weight:600;letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:12px;padding:0 4px!important}
 .addt i{font-style:normal;color:var(--sk-lime);font-size:22px;letter-spacing:0;font-weight:400}
 /* tool / action dock */
@@ -872,19 +873,19 @@ header#tp::after{content:"";position:absolute;left:12px;right:12px;bottom:0;heig
 @media(min-width:761px){#transport{width:min(560px,calc(100% - 16px));margin:6px auto 8px!important}#tabs button.on::after{left:calc(50% - 40px);right:calc(50% - 40px)}}
 /* track cards adapt to row height (pinch zoom): full -> compact -> slim */
 #rows .row:not(.loopr):not(.ruler):not(.addrow) .th{container-type:size;container-name:trk}
-@container trk (max-height:76px){
+@container trk (max-height:84px){
  .th .tl small{display:none}
  .th .tl{gap:3px}
  .th .knob,.th .knob svg{width:36px!important;height:36px!important}
 }
-@container trk (max-height:52px){
+@container trk (max-height:60px){
  .th .tl{display:flex!important;align-items:center;gap:6px}
  .th .tl b{flex:1 1 auto;min-width:0;font-size:14px!important;line-height:1.1}
  .th .tl .ms{flex:none;margin:0!important;gap:4px!important}
  .th .knob,.th .knob svg{width:26px!important;height:26px!important}
  .th .msb{height:20px!important;min-height:20px!important;min-width:22px;font-size:11px!important;padding:0 5px!important}
 }
-@container trk (max-height:34px){
+@container trk (max-height:42px){
  .th{gap:7px!important}
  .th .knob{display:none!important}
  .th .cbar{width:4px!important;margin:4px 0 4px 6px!important}
