@@ -1380,7 +1380,7 @@ function safeOut(c,dest){if(!SAFE_CURVE){const N=4097;SAFE_CURVE=new Float32Arra
 function setAudioSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
 let ctx=null,master=null;const chains=new Map(),voices=new Set();
 function ensureCtx(){if(ctx)return ctx;setAudioSession('playback');ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.85;master.connect(outChain(ctx,ctx.destination));return ctx}
-const audible=t=>t.pad?!t.mute:S.tracks.some(x=>x.solo&&!x.pad)?t.solo:!t.mute;
+const audible=t=>t.pad||t.padFx?!t.mute:S.tracks.some(x=>x.solo&&!x.pad)?t.solo:!t.mute;
 function makeChain(c,t,dest){const n={input:c.createGain(),fx:new Map(),low:c.createBiquadFilter(),mid:c.createBiquadFilter(),high:c.createBiquadFilter(),vol:c.createGain(),pan:c.createStereoPanner()};
  let last=n.input;for(const f of t.fx||[]){if(!f.on)continue;const u=FX[f.type].build(c);u.set(f);last.connect(u.in);last=u.out;n.fx.set(f.id,u)}
  n.low.type='lowshelf';n.low.frequency.value=200;n.mid.type='peaking';n.mid.frequency.value=1200;n.mid.Q.value=.9;n.high.type='highshelf';n.high.frequency.value=5000;
@@ -2860,8 +2860,8 @@ const padClip=pf=>!pf||!sndEdited(pf)?{}:{ts:pf.sStart||0,te:pf.sEnd??1,pitch:pf
 function dropPadChains(t){for(const k of [...chains.keys()])if(typeof k==='string'&&(t?k.startsWith(t.id+':p'):/:p\d+$/.test(k)))dropChain(k)}
 const padFxOn=o=>!!o&&(o.fx?.some(f=>f.on)||(o.vol!=null&&o.vol!==1)||!!o.pan||!!o.low||!!o.mid||!!o.high);const padFxShown=o=>!!o&&(o.fx?.some(f=>f.on)||!!o.pan||!!o.low||!!o.mid||!!o.high);
 function padChainFor(c,tr,pi,dest){const o=tr.pfx[pi],id=`${tr.id}:p${pi}`;
- if(c===ctx){if(!chains.has(id)){const n=makeChain(ctx,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});chains.set(id,n)}return chains.get(id)}
- const M=c.__pc||(c.__pc=new Map());if(!M.has(id)){const n=makeChain(c,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});M.set(id,n)}return M.get(id)}
+ if(c===ctx){if(!chains.has(id)){const n=makeChain(ctx,{...o,id},dest);applyChain(n,{...o,pad:true,mute:false,solo:false});chains.set(id,n)}return chains.get(id)}
+ const M=c.__pc||(c.__pc=new Map());if(!M.has(id)){const n=makeChain(c,{...o,id},dest);applyChain(n,{...o,pad:true,mute:false,solo:false});M.set(id,n)}return M.get(id)}
 
 /* per-pad volume knob: drag up/down on the knob, double-tap to reset */
 function pknobRot(v){return -135+270*clamp(v/1.25,0,1)}
