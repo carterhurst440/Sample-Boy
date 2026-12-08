@@ -852,7 +852,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-15</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-16</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1307,6 +1307,7 @@ new ResizeObserver(()=>drawEnv()).observe($('#ibody'));
 
 /* ---------- arrangement interactions ---------- */
 let sup=0,cd=null,ld=null,rz=null,lastTap={};
+const dblTap=o=>{const now=performance.now(),hit=lastTap.o===o&&now-lastTap.t<450;lastTap=hit?{}:{o,t:now};return hit};
 const objOf=el=>{const t=S.tracks.find(x=>x.id===el.closest('.row').dataset.t);return el.classList.contains('clip')?t.clips[+el.dataset.i]:t.sections[+el.dataset.i]};
 function openSec(t,sc){if(!PADP&&t&&!t.pad&&t.mode==='keys')return t.drum?editSecRhy(t,sc):editSecMel(t,sc);S.sel=t.id;S.editSec=sc;S.optSec=null;if(!S.multi)S.selSet=new Set([sc]);else S.selSet.add(sc);S.editClip=null;const ins=$('#insp');if(ins.classList.contains('min')){ins.classList.remove('min');if(ins.offsetHeight<160)ins.style.height=Math.round(innerHeight*.42)+'px'}renderArr();renderInsp();updSelbar()}
 function selTrack(id){if(S.ins&&S.ins.tid!==id)S.ins=null;if(S.sel===id){updAbar();return}S.sel=id;if(S.trackEd)S.trackEd=true;renderArr();renderInsp();updAbar()}
@@ -1350,9 +1351,11 @@ $('#rows').addEventListener('click',e=>{if(!e.target.classList.contains('lane')&
   if(!t)return;if(k==='edit')return openFx(t);if(k==='expand'){t.expand=!t.expand;S.sel=t.id;touched();renderInsp();return}if(k==='mode'){t.mode=t.mode==='keys'?'audio':'keys';clearSel();S.sel=t.id;renderInsp();updSelbar()}if(k==='mute')t.mute=!t.mute;if(k==='solo')t.solo=!t.solo;syncChains();touched();return}
  if(performance.now()-sup<250)return;
  if(e.target.closest('.sx')&&t){const ce=e.target.closest('.clip');if(ce){const c=t.clips[+ce.dataset.i];t.clips.splice(+ce.dataset.i,1);S.selSet.delete(c);if(S.editClip===c){S.editClip=null}renderInsp();touched();updSelbar();return toast('Clip deleted')}const el=e.target.closest('.sec'),sc=t.sections[+el.dataset.i];t.sections.splice(+el.dataset.i,1);S.selSet.delete(sc);if(S.editSec===sc){S.editSec=null;renderInsp()}touched();updSelbar();return toast('Section deleted')}
- const secEl=e.target.closest('.sec');if(secEl&&t){const sc=t.sections[+secEl.dataset.i];if(S.multi)return pick(sc,t);S.ins=null;S.sel=t.id;S.trackEd=false;S.editClip=null;S.optSec=null;return t.drum?editSecRhy(t,sc):editSecMel(t,sc)}
+ const secEl=e.target.closest('.sec');if(secEl&&t){const sc=t.sections[+secEl.dataset.i];if(S.multi)return pick(sc,t);S.ins=null;S.sel=t.id;S.trackEd=false;S.editClip=null;S.optSec=null;S.editSec=null;
+  /* tap = select (action bar); double-tap = open the editor */
+  if(dblTap(sc))return t.drum?editSecRhy(t,sc):editSecMel(t,sc);S.selSet=new Set([sc]);renderArr();renderInsp();return updSelbar()}
  const tk=e.target.closest('.take');if(tk&&t){const c=t.clips[+tk.dataset.ci];c.take=+tk.dataset.k;S.selSet=new Set([c]);S.editClip=c;S.sel=t.id;loadSample(clipSmp(t,c));touched();renderInsp();updSelbar();if(!S.playing){const s=clipSmp(t,c);if(s?.buffer){ensureCtx();ctx.resume();release(prevV);prevV=voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{env:c.env})}}return}
- const clip=e.target.closest('.clip');if(clip&&t){const c=t.clips[+clip.dataset.i];if(S.multi)return pick(c,t);S.ins=null;if(S.selSet.has(c)&&S.selSet.size===1&&S.editClip===c){S.sel=t.id;renderInsp();return updSelbar()}S.selSet=new Set([c]);S.editClip=t.mode==='audio'?c:null;S.optSec=null;S.trackEd=false;S.sel=t.id;const cs=clipSmp(t,c);if(cs?.buffer&&!S.playing&&t.mode==='audio'){ensureCtx();ctx.resume();release(prevV);const A=clipArgs(cs,c);prevV=voice(ctx,chainFor(t).input,A.b,ctx.currentTime,{off:A.off,rate:A.rate,dur:Math.min(A.dur,1.2),rel:.05})}renderArr();renderInsp();return updSelbar()}
+ const clip=e.target.closest('.clip');if(clip&&t){const c=t.clips[+clip.dataset.i];if(S.multi)return pick(c,t);S.ins=null;if(dblTap(c)){S.selSet=new Set([c]);S.editClip=t.mode==='audio'?c:null;S.optSec=null;S.trackEd=false;S.sel=t.id;renderArr();renderInsp();return updSelbar()}S.selSet=new Set([c]);S.editClip=null;S.optSec=null;S.trackEd=false;S.sel=t.id;const cs=clipSmp(t,c);if(cs?.buffer&&!S.playing&&t.mode==='audio'){ensureCtx();ctx.resume();release(prevV);const A=clipArgs(cs,c);prevV=voice(ctx,chainFor(t).input,A.b,ctx.currentTime,{off:A.off,rate:A.rate,dur:Math.min(A.dur,1.2),rel:.05})}renderArr();renderInsp();return updSelbar()}
  if(e.target.id==='rl')return seek(lanePos(e,e.target));
  if(e.target.id==='ll'){const b=Math.floor(lanePos(e,e.target)/BAR())*BAR();S.loopStart=b;S.loopEnd=Math.min(total(),b+BAR());S.loop=true;$('#loop').classList.add('on');touched();return}
  if(!t)return;if(e.target.closest('.th')){if(e.target.closest('.knob')||e.target.closest('.grip')||(e.target.closest('input')&&!S.multi))return;if(S.multi)return selectTrack(t);return openTrackPanel(t)}
