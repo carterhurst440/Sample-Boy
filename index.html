@@ -870,6 +870,28 @@ header#tp::after{content:"";position:absolute;left:12px;right:12px;bottom:0;heig
 #ttlName{font-size:22px!important}
 .th .tl{gap:1px}
 @media(min-width:761px){#transport{width:min(560px,calc(100% - 16px));margin:6px auto 8px!important}#tabs button.on::after{left:calc(50% - 40px);right:calc(50% - 40px)}}
+/* track cards adapt to row height (pinch zoom): full -> compact -> slim */
+#rows .row:not(.loopr):not(.ruler):not(.addrow) .th{container-type:size;container-name:trk}
+@container trk (max-height:76px){
+ .th .tl small{display:none}
+ .th .tl{gap:3px}
+ .th .knob,.th .knob svg{width:36px!important;height:36px!important}
+}
+@container trk (max-height:52px){
+ .th .tl{display:flex!important;align-items:center;gap:6px}
+ .th .tl b{flex:1 1 auto;min-width:0;font-size:14px!important;line-height:1.1}
+ .th .tl .ms{flex:none;margin:0!important;gap:4px!important}
+ .th .knob,.th .knob svg{width:26px!important;height:26px!important}
+ .th .msb{height:20px!important;min-height:20px!important;min-width:22px;font-size:11px!important;padding:0 5px!important}
+}
+@container trk (max-height:34px){
+ .th{gap:7px!important}
+ .th .knob{display:none!important}
+ .th .cbar{width:4px!important;margin:4px 0 4px 6px!important}
+ .th .tl b{font-size:12px!important}
+ .th .msb{height:16px!important;min-height:16px!important;min-width:20px;font-size:10px!important;padding:0 4px!important;border-radius:4px!important}
+}
+#rows .row:not(.loopr):not(.ruler):not(.addrow) .th{padding-top:0!important;padding-bottom:0!important}
 /* tabs */
 #tabs{border-top:1px solid #262b34!important;background:var(--bg)!important}
 #tabs button{color:#9aa1ae!important;font-weight:600!important;font-size:12px!important;letter-spacing:.02em;position:relative}
