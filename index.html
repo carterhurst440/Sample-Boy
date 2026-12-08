@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141517">
+<script>if(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)document.documentElement.classList.add("pwa")</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -769,16 +770,16 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 #libClose,#songOv .pgx{display:none!important}
 /* app shell pinned to the real screen edges: iOS home-screen apps report a wrong 100dvh, which left a gap under the tabs and let pages overlap them */
 body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto!important;width:auto}
+body{padding-bottom:0!important}
 #edgeCap{display:none}
-@media (display-mode:standalone){
- :root{--edgeClr:34px}
- #edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + var(--edgeClr));background-color:#141517;z-index:200;pointer-events:none}
- body{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
- .page,aside#lib{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
- .ov.top .card{padding-top:calc(10px + env(safe-area-inset-top) + var(--edgeClr))!important}
- #authOv.gate .card{padding-top:calc(28px + env(safe-area-inset-top) + var(--edgeClr))!important}
- #updBtn{top:calc(env(safe-area-inset-top) + var(--edgeClr) + 64px)}
-}
+/* installed home-screen app (html.pwa is set by the small script in <head>) */
+html.pwa{--edgeClr:34px}
+html.pwa #edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + var(--edgeClr));background-color:#141517;z-index:200;pointer-events:none}
+html.pwa body{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
+html.pwa .page,html.pwa aside#lib{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
+html.pwa .ov.top .card{padding-top:calc(10px + env(safe-area-inset-top) + var(--edgeClr))!important}
+html.pwa #authOv.gate .card{padding-top:calc(28px + env(safe-area-inset-top) + var(--edgeClr))!important}
+html.pwa #updBtn{top:calc(env(safe-area-inset-top) + var(--edgeClr) + 64px)}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
 
 <header id="tp">
