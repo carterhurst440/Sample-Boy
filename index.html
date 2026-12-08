@@ -1136,10 +1136,10 @@ html body .mtools .mfx .fxn{position:absolute;top:2px;right:2px;min-width:14px;h
 html body .msound .msel{flex:1 1 100%}
 html body .mctl{grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr) 42px minmax(0,1.15fr) 34px 34px!important;gap:5px!important;align-items:center!important}
 html body .mctl>*{height:40px!important;min-height:40px!important;max-height:40px;align-self:center!important;margin:0!important;box-sizing:border-box}
-html body .mctl .mbox{padding:0 4px 0 8px!important;position:relative}
+html body .mctl .mbox{padding:0 4px 0 7px!important;position:relative}
 html body #melPg .mctl :is(.mbox,.msnap) select{-webkit-appearance:none;appearance:none;padding:0 12px 0 0!important;width:100%!important;font-size:14px!important;text-overflow:clip}
 html body #melPg .mctl .msnap select{padding:0!important;text-align:center}
-html body .mctl .mbox:not(.mprog)::after{content:'';top:50%;bottom:auto;right:8px;width:5px;height:5px;margin-top:-4px;border-right:1.6px solid var(--ink2);border-bottom:1.6px solid var(--ink2);transform:rotate(45deg);font-size:0}
+html body .mctl .mbox:not(.mprog)::after{content:'';top:50%;bottom:auto;right:6px;width:5px;height:5px;margin-top:-4px;border-right:1.6px solid var(--ink2);border-bottom:1.6px solid var(--ink2);transform:rotate(45deg);font-size:0}
 html body .mctl .mprog{padding:0 6px!important;justify-content:center}
 html body .mctl .mprog b{font-size:14px!important;text-align:center}
 html body .mctl .mprog::after{display:none}
@@ -1164,6 +1164,9 @@ html body #rhyPg .bpad b{padding-right:4px}
 html body #genCard .mtw{position:relative}
 html body #genCard .mtplay{position:absolute;left:10px;bottom:10px;width:44px!important;height:44px!important;min-height:44px!important;border-radius:50%!important;background:var(--yellow)!important;color:var(--onyellow)!important;border:0!important;display:flex;align-items:center;justify-content:center;padding:0!important;z-index:3;box-shadow:0 2px 10px #0008!important}
 html body #genCard .mtplay svg{width:20px;height:20px;fill:currentColor;stroke:none;margin-left:2px}
+html body select:not(#__):not(#___){-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%2390949E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 12px!important;padding-right:34px!important;color:var(--ink)}
+html body :is(.mbox,.msnap,.mpillsel) select:not(#__):not(#___){background-image:none!important;padding-right:12px!important}
+html body .msnap select:not(#__):not(#___){padding-right:0!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
