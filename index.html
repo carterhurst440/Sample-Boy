@@ -1427,7 +1427,10 @@ $('#ibody').addEventListener('click',e=>{const t=cur(),sc=S.editSec;if(!t||t.mod
 
 /* ---------- playing notes: mouse, computer keys, MIDI ---------- */
 const held=new Map();let prevV=null;
-function preview(s){ensureCtx();ctx.resume();if(!s.buffer){loadSample(s).then(()=>s.buffer&&preview(s));return}release(prevV);prevV=voice(ctx,master,s.buffer,ctx.currentTime)}
+/* one preview at a time: a new ▶ cuts the last one, even if the last one was still loading */
+let prevTok=0;
+function stopPreviews(){prevTok++;release(prevV);prevV=null;try{if(typeof impAud!=='undefined'&&impAud){impAud.pause();impAud=null}}catch(e){}}
+function preview(s){ensureCtx();ctx.resume();stopPreviews();const my=prevTok;if(!s.buffer){loadSample(s).then(()=>{if(my===prevTok&&s.buffer)prevV=voice(ctx,master,s.buffer,ctx.currentTime)});return}prevV=voice(ctx,master,s.buffer,ctx.currentTime)}
 function auditionRaw(t){const s=lib.get(t.sampleId);if(!s?.buffer||S.playing)return;ensureCtx();ctx.resume();voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{dur:.35})}
 function tapNote(m){const t=cur(),s=t&&lib.get(t.sampleId);if(!s?.buffer)return;ensureCtx();ctx.resume();const K=keyArgs(t,s,m);voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{off:K.off,env:K.env,rate:K.rate,dur:Math.min(.35,K.max),vel:.8,atk:K.atk,rel:K.rel})}
 function noteOn(m,vel=.9){const t=cur();if(!t)return;const s=lib.get(t.sampleId);if(!s)return toast('Load a sample on this track first');if(!s.buffer){loadSample(s);return}ensureCtx();ctx.resume();if(held.has(m))noteOff(m);
@@ -1775,7 +1778,7 @@ function impShow(keepFocus){const I=IMP,box=$('#impRes');if(!box||!I)return;cons
  if(keepFocus){const q=$('#impQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 function impFoot(){const b=$('#impGo');if(!b||!IMP)return;if(IMP.busy)return;const sel=IMP.items.filter(x=>x.on&&!x.dupe),sz=sel.reduce((a,x)=>a+x.bytes,0);b.disabled=!sel.length;b.textContent=sel.length?`Upload ${sel.length} sound${sel.length>1?'s':''} (${fmtB(sz)})`:'Tick the sounds you want'}
 let impAud=null;
-function impPreview(it){try{impAud?.pause();if(impAud?._it===it){impAud=null;return}const u=URL.createObjectURL(it.file);impAud=new Audio(u);impAud._it=it;impAud.onended=()=>URL.revokeObjectURL(u);impAud.play().catch(()=>toast('This browser can’t play that format — it will still upload'))}catch(e){}}
+function impPreview(it){try{const same=impAud?._it===it;stopPreviews();if(same)return;impAud?.pause();if(impAud?._it===it){impAud=null;return}const u=URL.createObjectURL(it.file);impAud=new Audio(u);impAud._it=it;impAud.onended=()=>URL.revokeObjectURL(u);impAud.play().catch(()=>toast('This browser can’t play that format — it will still upload'))}catch(e){}}
 function impStop(){try{impAud?.pause()}catch(e){}impAud=null;if(IMP)IMP.stop=true}
 async function impUpload(){const I=IMP,todo=I.items.filter(x=>x.on&&!x.dupe);if(!todo.length||I.busy)return;I.busy=true;I.stop=false;const b=$('#impGo');let done=0,fail=0;b.disabled=true;
  const one=async it=>{try{const bytes=await it.file.arrayBuffer(),path=db.newPath(it.ext);await db.upload(path,bytes,it.mime);
