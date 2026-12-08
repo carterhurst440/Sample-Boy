@@ -848,7 +848,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-3</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-4</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1203,7 +1203,7 @@ function renderInsp(){S.trackEd=S.trackEd&&!!cur();const t=cur(),ib=$('#ibar'),b
 /* ---------- tap-to-select option panels (track / MIDI section / clip) ---------- */
 const TPB=(k,l,c='')=>`<button data-tp="${k}" class="${c}">${l}</button>`;
 function trackPanel(t,smp){const cb=S.cb||[],pk=t.mode==='keys'?cb.some(c=>c.kind==='sec'):cb.some(c=>c.kind==='clip');
- const top=t.drum?TPB('beat','🥁 Open<br>beat pad','pri')+TPB('insrhy','＋ Insert<br>rhythm','pri')+TPB('fx','🎛 Effects<br>& EQ')+TPB('region','＋ Empty<br>section')+(pk?TPB('paste','📋 Paste at<br>playhead'):'')
+ const top=t.drum?TPB('beat','🥁 Open<br>beat pad','pri')+TPB('insrhy','＋ Insert<br>rhythm','pri')+TPB('fx','🎛 Effects<br>& EQ')+TPB('region','＋ Empty<br>section')+TPB('genkit','✨ New kit<br>from my sounds')+(pk?TPB('paste','📋 Paste at<br>playhead'):'')
   :t.mode==='keys'?TPB('edsnd','✂ Edit sound<br><small>trim · shape · tune</small>','pri')+TPB('snd','♪ Change<br>sound')+TPB('fx','🎛 Effects<br>& EQ')+TPB('write','✨ Write it','pri')+TPB('insmel','＋ Insert<br>melody')+(pk?TPB('paste','📋 Paste at<br>playhead'):TPB('region','＋ Empty<br>section'))
   :TPB('inssmp','＋ Place at<br>playhead','pri')+TPB('snd','♪ Change<br>sample','pri')+TPB('fx','🎛 Effects<br>& EQ')+(pk?TPB('paste','📋 Paste at<br>playhead'):'')+TPB('selall','Select all<br>clips');
  return `<div class="tphead"><b>${esc(t.name)}</b> · ${t.drum?'Rhythm track — '+(t.pads||[]).filter(Boolean).length+' pads':t.mode==='keys'?'MIDI track — '+esc(smp?.name||'no sound yet'):'Audio track'}</div><div class="tpan">${top}</div>
@@ -1217,13 +1217,13 @@ function saveSecAsMel(t,sc){if(!db.on())return openAuth('Sign in to save melodie
  askName('Save as melody',sc.gen?.title||(lib.get(t.sampleId)?.name||t.name)+' melody',async name=>{
   const body={name,sample_id:t.sampleId,len:sc.len,notes:sc.notes.filter(n=>n.step<sc.len).map(n=>({s:n.step,l:n.len,n:n.note,v:+(n.vel??.9).toFixed(2)})),chords:sc.chords||null,key:keyTxtFor(sc),bpm:S.bpm,prompt:sc.gen?.prompt||null,fx:fxPack(t),tune:t.tune||0,env:t.kenv||null,color:null,s_start:+(t.sStart||0).toFixed(4),s_end:+(t.sEnd??1).toFixed(4),project_id:S.projectId,updated_at:new Date().toISOString()};
   try{const rows=await db.q('melodies',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});LIBM.mel.unshift(rows[0]);closeSheet();toast(`Saved “${name}” to your melodies`)}catch(e){toast('Couldn’t save: '+String(e.message).slice(0,100))}})}
-function openTrackPanel(t){if(S.trackEd&&S.sel===t.id&&!S.optSec&&!S.editSec&&!S.editClip)return closeDrawer();S.sel=t.id;S.ins=null;clearSel();S.editSec=null;S.editClip=null;S.optSec=null;S.trackEd=true;renderArr();renderInsp();updSelbar()}
+function openTrackPanel(t){if(t.drum&&!t.sections.length&&!S.multi){S.sel=t.id;return rhyStart(t)}if(S.trackEd&&S.sel===t.id&&!S.optSec&&!S.editSec&&!S.editClip)return closeDrawer();S.sel=t.id;S.ins=null;clearSel();S.editSec=null;S.editClip=null;S.optSec=null;S.trackEd=true;renderArr();renderInsp();updSelbar()}
 $('#ibody').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;const t=cur();if(!t)return;const k=b.dataset.tp,r=b.getBoundingClientRect(),x=r.left+r.width/2,y=Math.max(60,r.top-380),smp=lib.get(t.sampleId),sc=S.optSec&&t.sections.includes(S.optSec)?S.optSec:null,here=()=>{S.ins={tid:t.id,step:t.mode==='keys'?Math.floor(curPos()/BAR())*BAR():Math.floor(curPos())}};
  if(k==='edsnd'){if(!smp)return pickSample(t,x,y);return sndEdit({s:smp,o:t,title:`${t.name} · sound`,color:t.color,keys:true,onChange:()=>renderInsp(),fxOpen:()=>openFx(t)})}
  if(k==='snd')return pickSample(t,x,y);if(k==='csnd')return abAct('sound',b);
  if(k==='fx')return openFx(t);
  if(k==='write')return sc?openPrompt(t,sc):openPrompt(t,null,Math.floor(curPos()));
- if(k==='beat'){let sc=t.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len)||t.sections[0];if(!sc){const st=Math.floor(curPos()/BAR())*BAR();sc={step:st,len:Math.min(BAR()*2,total()-st),notes:[]};t.sections.push(sc);touched()}return editSecRhy(t,sc)}
+ if(k==='beat')return editSecRhy(t,t.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len)||t.sections[0]||drumBlank(t,true));if(k==='genkit'){const kk=genKit();if(!kk)return toast('Import or generate a few drum sounds first');t.pads=kk.pads;t.pfx=null;dropPadChains(t);touched();renderInsp();return toast('New kit from your sounds'+(kk.pack?' — mostly '+kk.pack:''))}
  if(k==='insmel'||k==='insrhy'){LIBTGT={id:t.id,at:Date.now()};LIBAT=Math.floor(curPos()/BAR())*BAR();return openLibM(k==='insmel'?'mel':'rhy')}
  if(k==='inssmp'){here();const sm=lib.get(t.sampleId);if(sm){S.ins=null;return addClipAt(t,Math.floor(curPos()),sm)}return pickSample(t,x,y,'add')}
  if(k==='region'){here();return abAct('addRegion',b)}
@@ -1891,6 +1891,27 @@ function rbCommit(){const t=rbTrack();if(!t||!t.sections.includes(RB.sc))return;
  const nxt=t.sections.filter(q=>q!==sc&&q.step>=sc.step).sort((a,b)=>a.step-b.step)[0];sc.len=Math.max(4,Math.min(rt.plen||sc.len,(nxt?nxt.step:total())-sc.step,total()-sc.step));
  if(rt.libId){sc.libId=rt.libId;sc.libName=rt.libName}
  const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(rt.fx||[]);t.pads=[...rt.pads];t.pfx=J(rt.pfx)||null;t.res=rt.res;t.fx=J(rt.fx)||[];dropPadChains(t);if(fxChanged)dropChain(t.id)}
+/* ✨ build a 16-pad kit from the user's own one-shots: one role per pad, leaning on a single pack so it sounds cohesive */
+const KIT_ROLES=[['kick',/kick|\bbd\b|kik/],['snare',/snare|\bsnr\b|\bsd\b/],['clap',/clap|\bclp\b/],['hat',/closed.?hat|hi.?hat|\bhh\b|\bhat\b|cymbal.?hihat/],['open hat',/open.?hat|\boh\b|ohh/],['perc',/perc|bongo|conga|cajon|doumbek|block|clave/],['808',/808|\bsub\b|bass/],['rim',/rim|snap|click/],['perc',/perc|tamb|cowbell|tom/],['shaker',/shaker|tamb|jangle/],['tom',/\btom/],['crash',/crash|ride|cymbal/],['vox',/vox|vocal|shout|chant|\bhey\b|\bay\b/],['fx',/fx|sweep|riser|impact|noise|foley/],['kick',/kick/],['snare',/snare|clap/]];
+function genKit(){const pool=[...lib.values()].filter(x=>x.kind!=='take'&&!x.loop&&!/loop/i.test(x.name)&&(catOf(x)==='drums'||/808|kick|snare|hat|clap|perc|rim|snap|shaker|tom|cymbal|vox|vocal|fx/i.test(x.name)));
+ if(pool.length<3)return null;const nm=x=>(x.name+' '+(x.src_name||x.src||'')).toLowerCase();
+ const packs={};for(const x of pool)if(x.pack)packs[x.pack]=(packs[x.pack]||0)+1;const ranked=Object.entries(packs).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]),main=ranked[Math.floor(Math.random()*ranked.length)]||null;
+ const used=new Set(),pads=[];for(const [,re] of KIT_ROLES){const hits=pool.filter(x=>!used.has(x.id)&&re.test(nm(x)));const pref=hits.filter(x=>main&&x.pack===main),pick=(pref.length?pref:hits)[Math.floor(Math.random()*(pref.length?pref:hits).length)];if(pick){used.add(pick.id);pads.push(pick.id)}else pads.push(null)}
+ const rest=pool.filter(x=>!used.has(x.id));for(let i=0;i<16;i++)if(!pads[i]&&rest.length)pads[i]=rest.splice(Math.floor(Math.random()*rest.length),1)[0].id;return {pads,pack:main}}
+function drumBlank(t,auto){let sc=t.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len);if(sc)return sc;const st=Math.floor(curPos()/BAR())*BAR();sc={step:Math.min(st,Math.max(0,total()-BAR()*2)),len:Math.min(BAR()*2,total()),notes:[]};if(auto)sc.auto=true;t.sections.push(sc);touched();return sc}
+/* first stop for a new / empty Rhythm track: saved rhythm, saved pad kit, generated kit, or blank */
+function rhyStart(t){const kits=presetsOf('kit');
+ sheet(`${t.name} — start with`,'spark',`<div class="startc"><button data-rs="rhythm"><span>🥁</span><b>A saved rhythm</b><small>Drop one of your rhythms here</small></button>
+  <button data-rs="kit" ${kits.length?'':'disabled'}><span>🎛</span><b>A saved pad kit</b><small>${kits.length?kits.length+' saved':'None saved yet — save pads from the beat pad'}</small></button>
+  <button data-rs="gen"><span>✨</span><b>Generate a kit</b><small>Pick 16 sounds from your library that work together</small></button>
+  <button data-rs="blank"><span>▦</span><b>Empty beat pad</b><small>Start from the default kit</small></button></div><div class="rskits" hidden></div>`);
+ const open=()=>{closeSheet();const sc=drumBlank(t,true);editSecRhy(t,sc)};
+ $('#genCard').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();
+  if(b.dataset.rs==='rhythm'){closeSheet();LIBTGT={id:t.id,at:Date.now()};LIBAT=Math.floor(curPos()/BAR())*BAR();return openLibM('rhy')}
+  if(b.dataset.rs==='blank')return open();
+  if(b.dataset.rs==='gen'){const k=genKit();if(!k)return toast('Import or generate a few drum sounds first');t.pads=k.pads;t.pfx=null;dropPadChains(t);touched();toast(`Kit built from your sounds${k.pack?' — mostly '+k.pack:''}. Re-roll it anytime: Presets → ✨ Generate a kit`);return open()}
+  if(b.dataset.rs==='kit'){const box=$('#genCard .rskits');box.hidden=false;box.innerHTML=kits.map(p=>`<button class="mini" data-kit="${esc(p.id)}" style="display:block;width:100%;margin:6px 0;min-height:42px;text-align:left">🎛 ${esc(p.name)}</button>`).join('');return}
+  if(b.dataset.kit){const p=kits.find(x=>x.id===b.dataset.kit);if(!p)return;t.pads=Array.from({length:16},(_,i)=>p.data.pads?.[i]&&lib.get(p.data.pads[i])?p.data.pads[i]:null);t.pfx=J(p.data.pfx)||null;dropPadChains(t);touched();return open()}}}
 /* old projects: a rhythm placed as loose audio hits becomes a Rhythm track */
 function drumifyT(t){if(t.mode!=='audio'||!t.rhyId||!t.clips.length||!t.clips.every(c=>c.pad!=null))return t;const pads=Array(16).fill(null);for(const c of t.clips)if(c.pad<16&&!pads[c.pad])pads[c.pad]=c.sampleId;
  const lo=Math.floor(Math.min(...t.clips.map(c=>c.step))/BAR())*BAR(),hi=Math.ceil((Math.max(...t.clips.map(c=>c.step))+1)/BAR())*BAR();
@@ -1900,7 +1921,7 @@ function padEnter(k){layoutDrawer();if(S.playing)stop();if(!PADST)PADST={sel:S.s
  if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=ms;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
  else if(k==='sec'){S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#secPg').classList.add('show');renderInsp();renderSec()}
  else{S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#rhyPg').classList.add('show');renderInsp();renderRhy()}}
-function padLeave(){if(!PADP)return;if(S.playing)stop();if(MB){mbCommit();MB=null}if(RB){rbCommit();RB=null}PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}dropPrev();dropRPrev();document.body.classList.remove('padmel','padrhy','padsec','mlist','rlist');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
+function padLeave(){if(!PADP)return;if(S.playing)stop();if(MB){mbCommit();MB=null}if(RB){rbCommit();const t=rbTrack();if(t&&RB.sc.auto&&!RB.sc.notes.length)t.sections=t.sections.filter(x=>x!==RB.sc);else delete RB.sc.auto;RB=null}PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}dropPrev();dropRPrev();document.body.classList.remove('padmel','padrhy','padsec','mlist','rlist');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
  const st=PADST;PADST=null;if(st){const t=S.tracks.find(x=>x.id===st.sel&&!x.pad);S.sel=t?.id||visT()[0]?.id||null;S.editSec=t&&t.sections.includes(st.editSec)?st.editSec:null;S.editClip=t&&t.clips.includes(st.editClip)?st.editClip:null;S.trackEd=false;S.selSet=new Set(st.sel2.filter(o=>trackOf(o)&&!trackOf(o).pad))}
  renderTitle();renderArr();renderInsp();updSelbar()}
 function padLayout(){const pg=PADP==='mel'?$('#melPg'):null;if(!pg)return;document.documentElement.style.setProperty('--padTop',Math.round(pg.getBoundingClientRect().bottom)+'px')}
@@ -2074,6 +2095,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#rhyPg [da
   ...(beats.length?[{html:'<small class="ctxh">My patterns (dots only)</small>'},...beats.map(p=>({label:p.name,fn:()=>applyBeat(p.data,p.name)}))]:[]),
   ...(kits.length?[{html:'<small class="ctxh">My pads (sounds + their FX)</small>'},...kits.map(p=>({label:p.name,fn:()=>applyKit(p.data,p.name)}))]:[]),
   '-',{label:'💾 Save pattern (dots only)…',fn:()=>{if(!t.clips.length)return toast('Tap some dots first');askName('Save pattern',(t.libName||'My')+' pattern',n=>savePreset('beat',n,beatData(t)))}},
+  {label:'✨ Generate a kit from my sounds',fn:()=>{const k=genKit();if(!k)return toast('Import or generate a few drum sounds first');dropPadChains(t);t.pads=k.pads;t.pfx=null;for(const c of t.clips)c.sampleId=t.pads[c.pad];touched();renderRhy();toast('New kit'+(k.pack?' — mostly '+k.pack:'')+' · tap again for another')}},
   {label:'💾 Save pads (sounds + FX)…',fn:()=>askName('Save pads',(t.libName?t.libName+' pads':'My pads'),n=>savePreset('kit',n,{pads:[...t.pads],pfx:t.pfx?t.pfx.map(x=>x?(({id,name,padFx,...r})=>r)(x):null):null}))},
   ...((LIBM.pre||[]).length?[{label:'Manage presets…',fn:managePresets}]:[]),{label:'Clear all dots',danger:1,fn:()=>builtin('')}])},true);
 document.addEventListener('click',e=>{if(e.target.closest('#rhyPg [data-redit]')){e.stopPropagation();rhyEdit()}if(e.target.closest('#rhyPg [data-rfx]')){e.stopPropagation();openFx(padTrack('rhy'))}},true);
@@ -2781,7 +2803,7 @@ function longPress(el,x,y){const row=el.closest('.row');
  const o=el.classList.contains('clip')?t.clips[+el.dataset.i]:t.sections[+el.dataset.i];if(!S.selSet.has(o)){S.selSet=new Set([o]);if(t.clips.includes(o))S.editClip=o}S.sel=t.id;renderArr();renderInsp();updSelbar();
  const isSec=t.sections.includes(o);showCtx(x,y+8,[{label:'Duplicate',fn:dupSel},{label:'Split at playhead',fn:()=>isSec?splitSection(t,o):splitClip(t,o)},...(isSec?[{label:'Edit notes',fn:()=>openSec(t,o)}]:[]),{label:'Select all on track',fn:()=>selectTrack(t)},'-',{label:'Delete',danger:1,fn:deleteSel}])}
 // ----- + Track -----
-function addTrackMenu(x,y){showCtx(x,y,[{label:'Audio — one sample, tap the grid to place it',fn:()=>addT('audio')},{label:'Keys — play a sample across pitch',fn:()=>addT('keys')},{label:'Rhythm — beat pad (drums)',fn:()=>{const n=newDrumTrack();save();$('#arr').scrollTop=1e6;openTrackPanel(n)}},{label:'Vocal — record takes',fn:()=>addT('vocal')}])}
+function addTrackMenu(x,y){showCtx(x,y,[{label:'Audio — one sample, tap the grid to place it',fn:()=>addT('audio')},{label:'Keys — play a sample across pitch',fn:()=>addT('keys')},{label:'Rhythm — beat pad (drums)',fn:()=>{const n=newDrumTrack();save();$('#arr').scrollTop=1e6;S.sel=n.id;renderArr();rhyStart(n)}},{label:'Vocal — record takes',fn:()=>addT('vocal')}])}
 function addT(mode){const n=newTrack(mode==='vocal'?{mode,name:'Vocal '+(S.tracks.filter(x=>x.mode==='vocal').length+1),expand:true}:mode==='keys'?{mode,name:'Keys',sampleId:'b:bell'}:{mode,name:'Audio',sampleId:'b:clap'});S.sel=n.id;clearSel();S.editSec=null;touched();$('#arr').scrollTop=1e6;if(mode!=='vocal')openTrackPanel(n);else renderInsp()}
 // ----- undo / redo -----
 let hist=[],hix=-1,restoring=false;const snapState=()=>JSON.stringify({sec:S.sec||null,tsig:S.tsig,swing:S.swing,key:S.key,bpm:S.bpm,bars:S.bars,loop:S.loop,loopStart:S.loopStart,loopEnd:S.loopEnd,name:S.name,tracks:S.tracks.filter(t=>t.pad!=='mprev'&&t.pad!=='rprev')});
