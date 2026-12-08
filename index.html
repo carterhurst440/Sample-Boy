@@ -913,6 +913,9 @@ header#tp{padding:8px 12px 12px!important;position:relative;gap:4px!important}
 #rhyPg .rname{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;min-height:36px;font-size:14px;text-align:left}
 #rhyPg .rname b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #rhyPg .rhyrow .mini,#rhyPg .rhyrow .rremix{height:36px;min-height:36px}
+/* selected track: its clips light up */
+#rows .row.sel .clip,#rows .row.sel .sec{box-shadow:0 0 0 2px #ffffffcc,0 4px 16px color-mix(in srgb,var(--c) 55%,transparent)!important;filter:brightness(1.12)}
+#rows .row.tdrag .th::before{border-color:var(--sk-lime)!important;box-shadow:0 8px 24px #000a}
 /* tabs */
 #tabs{border-top:1px solid #1c2741!important;background:var(--bg)!important}
 #tabs button{color:#cfd7e6!important;font-weight:700!important;font-size:12px!important;letter-spacing:.2em;text-transform:uppercase;position:relative}
@@ -1276,6 +1279,8 @@ S.tmode=LS.get('sb.tmode','hand');setTimeout(()=>{for(const k of ['hand','pen','
 function updSelbar(){updAbar();document.body.classList.toggle('multi',S.multi);const n=S.selSet.size;$('#selCount').textContent=n+' selected';$('#dup').disabled=$('#del').disabled=$('#clr').disabled=!n;$('#multi').classList.toggle('on',S.multi);$('#multi').textContent=(S.multi?'☑':'☐')+' Multi-select'}
 function pick(o,t){if(S.multi){S.selSet.has(o)?S.selSet.delete(o):S.selSet.add(o)}else if(S.selSet.has(o)&&S.selSet.size===1)S.selSet.clear();else S.selSet=new Set([o]);
  S.editClip=t.clips.includes(o)&&S.selSet.has(o)?o:(S.editClip&&S.selSet.has(S.editClip)?S.editClip:null);const was=S.sel;S.sel=t.id;if(isNote(o))paintNotes();else renderArr();if(was!==t.id||t.clips.includes(o))renderInsp();updSelbar()}
+let TTAP=null;
+function tapTrack(t){clearSel();S.editSec=null;S.sel=t.id;renderArr();updAbar()}
 function selectTrack(t){if(!t)return;const items=t.mode==='audio'?t.clips:t.sections;for(const o of items)S.selSet.add(o);S.editClip=null;S.sel=t.id;renderArr();renderInsp();updSelbar();toast(`Selected ${items.length} ${t.mode==='audio'?'clips':'sections'} on ${t.name}`)}
 function deleteSel(){if(!S.selSet.size)return;for(const t of S.tracks){t.clips=t.clips.filter(o=>!S.selSet.has(o));t.sections=t.sections.filter(o=>!S.selSet.has(o));for(const sc of t.sections)sc.notes=sc.notes.filter(o=>!S.selSet.has(o))}if(S.editSec&&!trackOf(S.editSec))S.editSec=null;clearSel();touched();renderInsp();updSelbar()}
 function dupSel(){if(!S.selSet.size)return;const sd=stepDur(),top=[],nts=[];let hasSec=false;
@@ -1545,7 +1550,7 @@ $('#rows').addEventListener('click',e=>{if(!e.target.classList.contains('lane')&
  const clip=e.target.closest('.clip');if(clip&&t){const c=t.clips[+clip.dataset.i];if(S.multi)return pick(c,t);S.ins=null;if(dblTap(c)){S.selSet=new Set([c]);S.editClip=t.mode==='audio'?c:null;S.optSec=null;S.trackEd=false;S.sel=t.id;renderArr();renderInsp();return updSelbar()}S.selSet=new Set([c]);S.editClip=null;S.optSec=null;S.trackEd=false;S.sel=t.id;const cs=clipSmp(t,c);if(cs?.buffer&&!S.playing&&t.mode==='audio'){ensureCtx();ctx.resume();release(prevV);const A=clipArgs(cs,c);prevV=voice(ctx,chainFor(t).input,A.b,ctx.currentTime,{off:A.off,rate:A.rate,dur:Math.min(A.dur,1.2),rel:.05})}renderArr();renderInsp();return updSelbar()}
  if(e.target.id==='rl')return seek(lanePos(e,e.target));
  if(e.target.id==='ll'){const b=Math.floor(lanePos(e,e.target)/BAR())*BAR();S.loopStart=b;S.loopEnd=Math.min(total(),b+BAR());S.loop=true;$('#loop').classList.add('on');touched();return}
- if(!t)return;if(e.target.closest('.th')){if(e.target.closest('.knob')||e.target.closest('.grip')||(e.target.closest('input')&&!S.multi))return;if(S.multi)return selectTrack(t);return openTrackPanel(t)}
+ if(!t)return;if(e.target.closest('.th')){if(e.target.closest('.knob')||e.target.closest('.grip')||(e.target.closest('input')&&!S.multi))return;if(S.multi)return selectTrack(t);const now=performance.now();if(TTAP&&TTAP.id===t.id&&now-TTAP.at<380){TTAP=null;return openTrackPanel(t)}TTAP={id:t.id,at:now};return tapTrack(t)}
  if(e.target.classList.contains('lane')){const step=lanePos(e,e.target);const was=S.sel;S.sel=t.id;
   if(t.mode==='vocal'){renderArr();if(was!==t.id)renderInsp();return}
   if(S.multi){renderArr();if(was!==t.id)renderInsp();return}
@@ -3008,18 +3013,20 @@ let lp=null;
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea')&&!(e.target.parentElement?.closest('input,textarea')))e.preventDefault()});
 function lpStart(e){const el=e.target.closest('.clip,.sec,.nt,.row[data-t] .th');if(!el||e.button>0)return;const x=e.clientX,y=e.clientY;clearTimeout(lp?.tm);
- lp={x,y,el,tm:setTimeout(()=>{lp=null;cd=null;rz=null;nd=null;sup=performance.now()+250;navigator.vibrate?.(10);longPress(el,x,y)},380)}}
+ const pid=e.pointerId;lp={x,y,el,tm:setTimeout(()=>{lp=null;cd=null;rz=null;nd=null;sup=performance.now()+250;navigator.vibrate?.(10);if(el.classList.contains('th'))return startTDrag(el.closest('.row'),y,el,pid);longPress(el,x,y)},380)}}
 const lpCancel=e=>{if(!lp)return;if(e.type==='pointermove'&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)<9)return;clearTimeout(lp.tm);lp=null};
 for(const sel of ['#rows','#ibody']){const el=$(sel);el.addEventListener('pointerdown',lpStart,true);el.addEventListener('pointermove',lpCancel,true);el.addEventListener('pointerup',lpCancel,true);el.addEventListener('pointercancel',lpCancel,true)}
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#rows,#ibody'))e.preventDefault()});
 
 /* ----- drag a track's grip to reorder ----- */
 let tdrag=null;
-document.addEventListener('pointerdown',e=>{const g=e.target.closest('.row[data-t] .grip');if(!g||e.button>0)return;e.preventDefault();e.stopPropagation();clearTimeout(lp?.tm);lp=null;
- const rows=$$('#rows .row[data-t]'),row=g.closest('.row'),idx=rows.indexOf(row),arr=$('#arr');
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.row[data-t] .grip');if(!g||e.button>0)return;e.preventDefault();e.stopPropagation();clearTimeout(lp?.tm);lp=null;startTDrag(g.closest('.row'),e.clientY,g,e.pointerId)},true);
+document.addEventListener('touchmove',e=>{if(tdrag)e.preventDefault()},{passive:false});
+function startTDrag(row,y0,capEl,pid){
+ const rows=$$('#rows .row[data-t]'),idx=rows.indexOf(row),arr=$('#arr');if(idx<0)return;const e={clientY:y0};
  tdrag={row,rows,idx,to:idx,y0:e.clientY,st0:arr.scrollTop,h:row.offsetHeight,mid:rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2}),y:e.clientY,raf:0};
- try{g.setPointerCapture(e.pointerId)}catch(x){}row.classList.add('tdrag');document.body.classList.add('tdragging');navigator.vibrate?.(8);
- const scrollLoop=()=>{if(!tdrag)return;const r=arr.getBoundingClientRect(),y=tdrag.y;let v=0;if(y<r.top+90)v=-Math.min(14,(r.top+90-y)/5);else if(y>r.bottom-50)v=Math.min(14,(y-r.bottom+50)/5);if(v){arr.scrollTop+=v;tdMove()}tdrag.raf=requestAnimationFrame(scrollLoop)};tdrag.raf=requestAnimationFrame(scrollLoop)},true);
+ try{if(capEl&&pid!=null)capEl.setPointerCapture(pid)}catch(x){}row.classList.add('tdrag');document.body.classList.add('tdragging');navigator.vibrate?.(8);
+ const scrollLoop=()=>{if(!tdrag)return;const r=arr.getBoundingClientRect(),y=tdrag.y;let v=0;if(y<r.top+90)v=-Math.min(14,(r.top+90-y)/5);else if(y>r.bottom-50)v=Math.min(14,(y-r.bottom+50)/5);if(v){arr.scrollTop+=v;tdMove()}tdrag.raf=requestAnimationFrame(scrollLoop)};tdrag.raf=requestAnimationFrame(scrollLoop)}
 function tdMove(){const d=tdrag;if(!d)return;const dy=d.y-d.y0+($('#arr').scrollTop-d.st0),c=d.mid[d.idx]+dy;d.row.style.transform=`translateY(${dy}px)`;
  let to=0;d.mid.forEach((m,j)=>{if(j!==d.idx&&m<c)to++});d.to=to;
  d.rows.forEach((r,j)=>{if(j===d.idx)return;const sh=j>d.idx&&j<=to?-d.h:j<d.idx&&j>=to?d.h:0;r.style.transform=sh?`translateY(${sh}px)`:''})}
