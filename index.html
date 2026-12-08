@@ -998,6 +998,11 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 .mtsnd svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round}
 .mtsnd span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtsnd .pkchev{flex:none;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);opacity:.7}
+/* sound editor: trim + shape + tune on one screen */
+#genCard .mtpre,#genCard .mtune{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s3)}
+#genCard .mtune{display:block}
+#genCard .mtlbl{display:block;width:100%;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:var(--s1)}
+#genCard .mtpre button{min-height:32px;padding:0 var(--s3)}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2626,7 +2631,7 @@ const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
 function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
- sheet(title||'Sound','wave',`${pick?`<button class="mtsnd" data-tpick><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span><i class="pkchev"></i></button>`:''}<div class="seg mtseg"><button data-mm="trim">Trim</button><button data-mm="shape">Shape</button><button data-mm="tune">Tune</button>${fxOpen?`<button data-mm="fx">FX${o.fx?.some(f=>f.on)?` <i class="fxn" style="position:static;display:inline-block">${o.fx.filter(f=>f.on).length}</i>`:''}</button>`:''}</div><p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
+ sheet(title||'Sound','wave',`${pick?`<button class="mtsnd" data-tpick><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span><i class="pkchev"></i></button>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
  {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick()}}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
  const changed=()=>{touched();onChange&&onChange()};
@@ -2634,22 +2639,21 @@ function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast
  const geo=()=>{const svg=$('#mtSvg'),r=svg.getBoundingClientRect();return {svg,r,W:r.width,H:r.height,st:o.sStart||0,en:o.sEnd??1}};
  const draw=()=>{const {svg,W,H,st,en}=geo();if(!svg||!s.buffer)return;drawWaveInto(svg,s.buffer,st,en,col);
   $$('#genCard [data-mm]').forEach(b=>b.classList.toggle('on',b.dataset.mm===MTMODE));
-  $('#genCard .mthint').textContent=MTMODE==='trim'?'Drag the two handles to keep just part of the sound.':MTMODE==='shape'?'Draw the volume curve with your finger, or drag a dot.':keys?'Shift the whole sound up or down. Use this if the keys play out of tune.':'Shift the pitch, or tap a note to retune the sound to it.';
-  $('#genCard .mtpre').innerHTML=MTMODE==='shape'?Object.keys(ENVP).map(k=>`<button data-ep="${k}">${k}</button>`).join(''):'';
+  $('#genCard .mthint').textContent='Drag the edge handles to trim. Draw on the wave, or drag a dot, to shape the volume.';
+  $('#genCard .mtpre').innerHTML=`<small class="mtlbl">Shape</small>`+Object.keys(ENVP).map(k=>`<button data-ep="${k}">${k}</button>`).join('');
   const tn=o.tune||0,R=rootOf();
-  $('#genCard .mtune').innerHTML=MTMODE==='tune'?`<div class="mtst"><button data-tu="-12">−12</button><button data-tu="-1">−1</button><b>${tn>0?'+':''}${tn} <small>semitone${Math.abs(tn)===1?'':'s'}</small></b><button data-tu="1">+1</button><button data-tu="12">+12</button></div>
+  $('#genCard .mtune').innerHTML=true?`<small class="mtlbl">Tune</small><div class="mtst"><button data-tu="-12">−12</button><button data-tu="-1">−1</button><b>${tn>0?'+':''}${tn} <small>semitone${Math.abs(tn)===1?'':'s'}</small></b><button data-tu="1">+1</button><button data-tu="12">+12</button></div>
    ${keys?'':R!=null?`<p class="hint" style="margin:8px 0 6px">Sounds like <b>${NOTE[((R+tn)%12+12)%12]}</b> now · tap a note to retune to it</p><div class="mtnotes">${NOTE.map((n,i)=>`<button data-tn="${i}" class="${((R+tn)%12+12)%12===i?'on':''}">${n}</button>`).join('')}</div>`:'<p class="hint" style="margin:8px 0 0">Couldn’t detect this sound’s note (common for drums), so use the semitone buttons.</p>'}`:'';
-  $('#genCard .mtw').hidden=MTMODE==='tune';
-  if(MTMODE!=='shape')return;const env=o.kenv||[{x:0,y:1},{x:1,y:1}],X=p=>(st+p.x*(en-st))*W,Y=p=>PAD+(1-p.y)*(H-2*PAD),pts=env.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join(' ');
-  svg.insertAdjacentHTML('beforeend',`<rect x="0" y="0" width="${st*W}" height="${H}" fill="#000a"/><rect x="${en*W}" y="0" width="${W-en*W}" height="${H}" fill="#000a"/><polygon points="${X(env[0])},${H-PAD} ${pts} ${X(env[env.length-1])},${H-PAD}" fill="#fff" opacity=".08"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${env.map(p=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${env.length>10?4:6}" fill="${col}" stroke="#fff" stroke-width="2"/>`).join('')}`)};
+  const env=o.kenv||[{x:0,y:1},{x:1,y:1}],X=p=>(st+p.x*(en-st))*W,Y=p=>PAD+(1-p.y)*(H-2*PAD),pts=env.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join(' ');
+  svg.insertAdjacentHTML('beforeend',`<rect x="0" y="0" width="${st*W}" height="${H}" fill="#000a"/><rect x="${en*W}" y="0" width="${W-en*W}" height="${H}" fill="#000a"/><polygon points="${X(env[0])},${H-PAD} ${pts} ${X(env[env.length-1])},${H-PAD}" fill="#fff" opacity=".08"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${env.map(p=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${env.length>10?4:6}" fill="${col}" stroke="#fff" stroke-width="2"/>`).join('')}${[st,en].map(v=>`<line x1="${v*W}" x2="${v*W}" y1="0" y2="${H}" stroke="${col}" stroke-width="2"/><rect x="${v*W-6}" y="0" width="12" height="16" rx="2" fill="${col}"/>`).join('')}`)};
  const loc=e=>{const {r,W,H,st,en}=h||geo();const bx=clamp((e.clientX-r.left)/W,0,1);return {x:clamp((bx-st)/((en-st)||1),0,1),y:clamp(1-(e.clientY-r.top-PAD)/(H-2*PAD),0,1),px:e.clientX-r.left,py:e.clientY-r.top}};
  const prev=()=>{if(!s.buffer)return;ensureCtx();ctx.resume();const D=s.buffer.duration,st=o.sStart||0,en=o.sEnd??1,rate=2**((o.tune||0)/12);release(prevV);prevV=voice(ctx,master,s.buffer,ctx.currentTime,{off:st*D,env:envBuf(o),rate,dur:Math.min((en-st)*D/rate,6),vel:.9,atk:.004,rel:.04})};
  (s.buffer?Promise.resolve():loadSample(s)).then(()=>requestAnimationFrame(draw));
  card.onpointerdown=e=>{const svg=e.target.closest('#mtSvg');if(!svg)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}const G=geo();h={...G};const L=loc(e);
-  if(MTMODE==='trim'){const bx=clamp((e.clientX-G.r.left)/G.W,0,1);h.w=Math.abs(bx-G.st)<Math.abs(bx-G.en)?'a':'z';return mv(e)}
+  {const px=e.clientX-G.r.left,da=Math.abs(px-G.st*G.W),dz=Math.abs(px-G.en*G.W);if(Math.min(da,dz)<22){h.trim=1;h.w=da<dz?'a':'z';return mv(e)}}
   if(!o.kenv)o.kenv=[{x:0,y:1},{x:1,y:1}];const env=o.kenv,X=p=>(G.st+p.x*(G.en-G.st))*G.W,Y=p=>PAD+(1-p.y)*(G.H-2*PAD);
   const hit=env.findIndex(p=>Math.hypot(X(p)-L.px,Y(p)-L.py)<22);if(hit>=0){h.pt=hit}else{h.dx=L.x;envSet2(env,L.x,L.y);draw()}};
- const mv=e=>{if(!h)return;if(MTMODE==='trim'){const x=clamp((e.clientX-h.r.left)/h.W,0,1);if(h.w==='a')o.sStart=Math.min(x,(o.sEnd??1)-.01);else o.sEnd=Math.max(x,(o.sStart||0)+.01);return draw()}
+ const mv=e=>{if(!h)return;if(h.trim){const x=clamp((e.clientX-h.r.left)/h.W,0,1);if(h.w==='a')o.sStart=Math.min(x,(o.sEnd??1)-.01);else o.sEnd=Math.max(x,(o.sStart||0)+.01);return draw()}
   const L=loc(e),env=o.kenv;if(h.pt!=null){const i=h.pt,p=env[i];p.y=L.y;if(i>0&&i<env.length-1)p.x=clamp(L.x,env[i-1].x+.005,env[i+1].x-.005);return draw()}
   if(Math.abs(L.x-h.dx)<.006)return;const a=Math.min(h.dx,L.x),b=Math.max(h.dx,L.x);o.kenv=env.filter((p,i)=>i===0||i===env.length-1||p.x<=a+1e-4||p.x>=b-1e-4);envSet2(o.kenv,L.x,L.y);h.dx=L.x;draw()};
  card.onpointermove=mv;card.onpointerup=card.onpointercancel=()=>{if(h){h=null;if(o.kenv&&o.kenv.length>40)o.kenv=o.kenv.filter((p,i,a)=>i===0||i===a.length-1||i%2===0);changed();prev()}};
@@ -2662,7 +2666,7 @@ function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast
   if(b.dataset.tn){const R=rootOf(),cur=R+(o.tune||0),want=+b.dataset.tn;let d=((want-cur)%12+12)%12;if(d>6)d-=12;o.tune=clamp((o.tune||0)+d,-36,36)||0;changed();draw();return prev()}
   if(b.dataset.tsave!=null){const d={sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0};card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=null;return askName('Save sound preset',s.name+(sndEdited(o)?' (edited)':''),n=>savePreset('sound',n,d))}
   if(b.dataset.tp!=null)return prev();
-  if(b.dataset.tr!=null){if(MTMODE==='trim'){o.sStart=0;o.sEnd=1}else if(MTMODE==='shape')o.kenv=null;else o.tune=0;changed();draw()}}}
+  if(b.dataset.tr!=null){o.sStart=0;o.sEnd=1;o.kenv=null;o.tune=0;changed();draw()}}}
 function melTrim(){const t=padTrack('mel');sndEdit({s:lib.get(t.sampleId),o:t,title:'Sound',color:t.libColor,keys:true,onChange:paintMel})}
 // rhythm pads: settings live in t.pfx[pad]
 const padOpts=(t,pi)=>{if(!t.pfx)t.pfx=Array(16).fill(null);return t.pfx[pi]||(t.pfx[pi]={})};
