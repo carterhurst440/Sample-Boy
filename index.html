@@ -2625,7 +2625,7 @@ const envBuf=o=>{const st=o.sStart||0,en=o.sEnd??1;return o.kenv?.length?o.kenv.
 const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.padFx&&padFxOn(o)));
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
-function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast('Pick a sound first');
+function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
  sheet(title||'Sound','wave',`${pick?`<button class="mtsnd" data-tpick><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span><i class="pkchev"></i></button>`:''}<div class="seg mtseg"><button data-mm="trim">Trim</button><button data-mm="shape">Shape</button><button data-mm="tune">Tune</button>${fxOpen?`<button data-mm="fx">FX${o.fx?.some(f=>f.on)?` <i class="fxn" style="position:static;display:inline-block">${o.fx.filter(f=>f.on).length}</i>`:''}</button>`:''}</div><p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
  {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick()}}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
