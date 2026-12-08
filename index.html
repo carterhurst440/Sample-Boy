@@ -977,6 +977,23 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 header#tp::after{display:none!important}
 #songBtn{overflow:hidden!important;min-width:0!important}
 #ttlSub,#ttlName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== same filled, borderless controls across Library, Project, pad pages and the track panel ===== */
+:is(#lib,.page,.padpg,#insp,#genOv,.ov) :is(button,input,select,textarea,.box,.li,.libname,.mpill,.bpad,.chips button,.libseg button,.libcats button):not(.sel):not(.on):not(.ldb){border-color:transparent!important}
+:is(#lib,.page,.padpg,#insp) :is(input,select,textarea){background:#0b1222!important}
+:is(#lib,.page,.padpg,#insp) .box{background:#141d31!important}
+#lib .li{background:transparent!important}
+#lib .ldb{border-color:transparent!important;background:#fbbf241f!important;color:var(--lime)!important}
+#lib .libcats button.on,#lib .libseg button.on{border-color:transparent!important}
+#lib .libcats button.on{background:#fbbf2426!important;color:var(--lime)!important}
+#lib .lt{border:0!important}
+#lib .gen{border:0!important}
+.padpg .bpad:not(.sel){border-color:transparent!important;background:#151e33!important}
+.padpg .dots i:not(.on){border-color:transparent!important}
+#lib,.page,.padpg{border:0!important}
+#lib *{border-top-color:transparent;border-bottom-color:transparent}
+#insp .ihead2 .tname{background:transparent!important}
+#insp .ihead2 .tname:focus{background:#0b1222!important}
+#envBox{border-color:transparent!important}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
 
 <header id="tp">
