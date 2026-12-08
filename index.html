@@ -1167,6 +1167,18 @@ html body #genCard .mtplay svg{width:20px;height:20px;fill:currentColor;stroke:n
 html body select:not(#__):not(#___){-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%2390949E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 12px!important;padding-right:34px!important;color:var(--ink)}
 html body :is(.mbox,.msnap,.mpillsel) select:not(#__):not(#___){background-image:none!important;padding-right:12px!important}
 html body .msnap select:not(#__):not(#___){padding-right:0!important}
+html body #rhyPg .bpad{overflow:visible!important;isolation:isolate;box-shadow:inset 3px 0 0 var(--pc)!important}
+html body #rhyPg .bpad.empty{box-shadow:none!important}
+html body #rhyPg .bpad .plt{position:absolute;inset:0;border-radius:inherit;background:var(--pc);opacity:0;pointer-events:none;z-index:0}
+html body #rhyPg .bpad>b,html body #rhyPg .bpad>i,html body #rhyPg .bpad>.pknob{position:relative;z-index:1}
+html body #rhyPg .bpad>i,html body #rhyPg .bpad>.pknob{position:absolute}
+html body #rhyPg .bpad.hit,html body #rhyPg .bpad.hit b{background:var(--surface)!important;color:inherit!important;box-shadow:inset 3px 0 0 var(--pc)!important}
+html body #rhyPg .bpad .pknob .pka{stroke:var(--pc)!important}
+html body #rhyPg .bpad.has i{background:var(--pc)!important}
+#ctx .pcolrow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:6px 8px 8px}
+#ctx .pcolrow button{width:26px;height:26px;min-height:26px!important;padding:0!important;border-radius:50%!important;background:var(--sw)!important;border:0!important;box-shadow:none}
+#ctx .pcolrow button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)!important}
+html body #rhyPg .dots i.on{background:var(--pc)!important;border-color:var(--pc)!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2593,8 +2605,8 @@ function rhyNorm(t){if(!t.pads){const p=Array(16).fill(null);(t.rows||['b:kick',
   for(const c of t.clips)if(c.pad==null)c.pad=Math.max(0,p.indexOf(c.sampleId));delete t.rows}
  if(!t.plen||t.plen<BAR())t.plen=BAR()*4;if(!t.res)t.res=2;if(t.cur==null)t.cur=0;return t}
 function renderRhy(){if(RHYVIEW==='list')return paintRhyList();document.body.classList.remove('rlist');const t=rhyNorm(padTrack('rhy')),B=BAR(),nb=t.plen/B,res=t.res,per=B/res,pi=t.cur,psid=t.pads[pi],ps=lib.get(psid),hitPads=new Set(t.clips.map(c=>c.pad));
- const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'} ${sndEdited(t.pfx?.[i])?'edited':''} ${padFxShown(t.pfx?.[i])?'pfx':''} ${t.pmute?.[i]?'pm':''} ${t.psolo?.[i]?'ps':''} ${t.psolo?.some(Boolean)&&!t.psolo[i]?'pq':''}" data-pad="${i}"><b>${s?esc(s.name):'＋'}</b><i></i>${s?pknob(t.pfx?.[i]?.vol??1,i):''}</button>`}).join('');
- const dots=range(0,nb,1).map(b=>`<div class="dbar"><span>${b+1}</span><div class="dots" style="--n:${per}">${range(0,per,1).map(k=>{const st=b*B+k*res,on=t.clips.some(c=>c.pad===pi&&c.step===st);return `<i data-st="${st}" class="${on?'on':''} ${(k*res)%BEAT()===0?'bt':''}"></i>`}).join('')}</div></div>`).join('');
+ const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'} ${sndEdited(t.pfx?.[i])?'edited':''} ${padFxShown(t.pfx?.[i])?'pfx':''} ${t.pmute?.[i]?'pm':''} ${t.psolo?.[i]?'ps':''} ${t.psolo?.some(Boolean)&&!t.psolo[i]?'pq':''}" data-pad="${i}" style="--pc:${padCol(t,i)}"><u class="plt"></u><b>${s?esc(s.name):'＋'}</b><i></i>${s?pknob(t.pfx?.[i]?.vol??1,i):''}</button>`}).join('');
+ const dots=range(0,nb,1).map(b=>`<div class="dbar"><span>${b+1}</span><div class="dots" style="--n:${per};--pc:${padCol(t,pi)}">${range(0,per,1).map(k=>{const st=b*B+k*res,on=t.clips.some(c=>c.pad===pi&&c.step===st);return `<i data-st="${st}" class="${on?'on':''} ${(k*res)%BEAT()===0?'bt':''}"></i>`}).join('')}</div></div>`).join('');
  $('#rhyPg').innerHTML=`<div class="libbar"><button class="mback" data-rback aria-label="Close">✕</button><button class="libname padpick" data-rkit aria-label="Choose pad"><small>Pad</small><b>${esc(t.kitName||(t.pads.some(Boolean)?'Custom pad':'Empty pad'))}</b><i class="pkchev"></i></button><button class="mfold mfx rfx ${t.fx?.some(f=>f.on)?'on':''}" data-rfx aria-label="Effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>FX</span></button>${RB?'':'<button class="psend" data-rsend>＋ Song</button>'}</div>
  <div class="padopts"><div class="seg"><span class="seglab">Bars</span>${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div></div>
  <div class="rhyrow"><button class="libname rname" data-rlib style="border-left:4px solid ${t.libColor||'#3a404c'}"><small>Rhythm</small><b>${esc(t.libName||'New rhythm')}${!t.libId||rhyDirty(t)?' <i class="udot"></i>':''}</b></button><button class="mfold rremix" data-rremix aria-label="Write or remix the rhythm with AI"><svg viewBox="0 0 24 24">${IC.spark}</svg></button><button class="mini" data-rsave>Save</button><button class="mini rpm" data-rpm>Presets</button></div>
@@ -2628,10 +2640,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#rhyPg [data-rpfx]'))
   tm=setTimeout(()=>{fired=true;const t=rhyNorm(padTrack('rhy')),i=+b.dataset.pad;t.cur=i;renderRhy();const s=lib.get(t.pads[i]),r=b.getBoundingClientRect();navigator.vibrate?.(10);
    const mk=k=>{if(!t[k])t[k]=Array(16).fill(false);t[k][i]=!t[k][i];touched();renderRhy()};
    showCtx(Math.max(8,Math.min(innerWidth-250,r.left)),r.bottom+4,[{html:`<small class="ctxh">Pad ${i+1}${s?' · '+esc(s.name.slice(0,22)):''}</small>`},
-    ...(s?[{label:'🎛 Effects for this pad…',fn:()=>openPadFx(t,i)},{label:'✂ Trim / shape / tune…',fn:rhyEdit}]:[]),
+    ...(s?[{html:`<div class="pcolrow">${PADCOLS.map(c=>`<button data-pcol="${c}" data-pi="${i}" class="${padCol(t,i)===c?'on':''}" style="--sw:${c}" aria-label="Pad color"></button>`).join('')}</div>`},{label:'Effects for this pad…',fn:()=>openPadFx(t,i)},{label:'Trim / shape / tune…',fn:rhyEdit}]:[]),
     {label:s?'Change sound…':'Load a sound…',fn:()=>pickSample(t,r.left+10,Math.max(60,r.top-200),x=>rhySetPad(i,x))},
     ...(s?[{label:t.pmute?.[i]?'Unmute':'Mute',fn:()=>mk('pmute')},{label:t.psolo?.[i]?'Unsolo':'Solo',fn:()=>mk('psolo')},
-     {label:'💾 Save sound as preset…',fn:()=>{const o=t.pfx?.[i]||{};askName('Save sound preset',s.name,n=>savePreset('sound',n,{sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0}))}},
+     {label:'Save sound as preset…',fn:()=>{const o=t.pfx?.[i]||{};askName('Save sound preset',s.name,n=>savePreset('sound',n,{sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0}))}},
      {label:'Clear this pad’s dots',danger:1,fn:()=>{t.clips=t.clips.filter(c=>c.pad!==i);touched();renderRhy()}}]:[])])},430)},true);
  document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(tm);tm=null}},true);
  for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{clearTimeout(tm);tm=null},true);
@@ -2643,7 +2655,7 @@ function rhyAud(sid,pi){const s=sid&&lib.get(sid);if(!s)return;const t=padTrack(
 function rhySetPad(pi,s){const t=rhyNorm(padTrack('rhy'));t.pads[pi]=s.id;if(t.pfx)t.pfx[pi]=null;dropChain(`${t.id}:p${pi}`);for(const c of t.clips)if(c.pad===pi)c.sampleId=s.id;touched();renderRhy();if(!S.playing)rhyAud(s.id)}
 let rpaint=null;
 $('#rhyPg').addEventListener('pointerdown',e=>{const d=e.target.closest('.dots i');if(d){e.preventDefault();const t=rhyNorm(padTrack('rhy'));if(!t.pads[t.cur]){toast('Load a sound onto this pad first');return}rpaint={on:!d.classList.contains('on'),done:new Set()};rhyDot(d);return}
- const p=e.target.closest('.bpad');if(p){const t=rhyNorm(padTrack('rhy')),i=+p.dataset.pad;p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),120);if(t.pads[i])rhyAud(t.pads[i],i)}});
+ const p=e.target.closest('.bpad');if(p){const t=rhyNorm(padTrack('rhy')),i=+p.dataset.pad;padLight(p,1);if(t.pads[i])rhyAud(t.pads[i],i)}});
 $('#rhyPg').addEventListener('pointermove',e=>{if(!rpaint)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.dots i');if(el)rhyDot(el)});
 addEventListener('pointerup',()=>{if(rpaint){rpaint=null;touched();const t=padTrack('rhy');$$('#rhyPg .bpad').forEach((b,i)=>b.classList.toggle('has',t.clips.some(c=>c.pad===i)))}});
 function rhyDot(el){const P=rpaint,st=+el.dataset.st;if(P.done.has(st))return;P.done.add(st);const t=padTrack('rhy'),sid=t.pads[t.cur],i=t.clips.findIndex(c=>c.pad===t.cur&&c.step===st);
@@ -2680,7 +2692,7 @@ function insertRhythm(d){if(!d.hits.length)return toast('Tap some dots first');c
 /* playhead + pad flashes on the beat pad */
 (function rhyHead(){requestAnimationFrame(rhyHead);if(PADP!=='rhy')return;const g=$('#rhyPg'),t=padTrack('rhy');if(!t.plen)return;const c=S.playing?Math.floor(curPos())%Math.max(1,padLoopLen())%t.plen:-1;if(g._c===c)return;g._c=c;
  g.querySelectorAll('.dots i.now').forEach(x=>x.classList.remove('now'));if(c<0)return;const res=t.res||2;g.querySelectorAll(`.dots i[data-st="${c-(c%res)}"]`).forEach(x=>x.classList.add('now'));
- for(const h of t.clips)if(h.step===c){const p=g.querySelector(`.bpad[data-pad="${h.pad}"]`);if(p){p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),110)}}})();
+ for(const h of t.clips)if(h.step===c){const p=g.querySelector(`.bpad[data-pad="${h.pad}"]`);if(p)padLight(p,h.vel)}})();
 
 
 /* ---------- aura: smooth full-screen light that follows the whole mix ---------- */
@@ -2865,6 +2877,14 @@ function pkArc(v){const f=clamp(v/1.25,0,1),a0=-225*Math.PI/180,a1=a0+f*270*Math
  const end=()=>{if(!K)return;const m=K.moved;K=null;if(m){touched();setTimeout(renderRhy,600)}};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
  addEventListener('click',e=>{if(e.target.closest('#rhyPg .pknob')){e.stopPropagation();e.preventDefault()}},true);
  addEventListener('touchmove',e=>{if(K)e.preventDefault()},{passive:false,capture:true})})();
+
+/* pad colors + light-up */
+const PADCOLS=['#E78063','#EFC34E','#62CBB0','#AA98E5','#6FA8F5','#E77FB3','#A8D46A','#F2F1ED'];
+function padCol(t,i){return t?.pfx?.[i]?.col||'#E78063'}
+function padLight(p,vel){const L=p.querySelector('.plt');const v=clamp(vel??1,.35,1);if(!L||!L.animate)return;
+ L.animate([{opacity:.95*v},{opacity:.55*v,offset:.18},{opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
+ p.animate([{transform:'scale(.955)',boxShadow:`0 0 0 1px var(--pc),0 0 ${Math.round(26*v)}px ${Math.round(5*v)}px color-mix(in srgb,var(--pc) 70%,transparent)`},{transform:'scale(1)',boxShadow:'0 0 0 0 transparent'}],{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'})}
+document.addEventListener('click',e=>{const b=e.target.closest('#ctx [data-pcol]');if(!b)return;e.stopPropagation();const t=rhyNorm(padTrack('rhy')),i=+b.dataset.pi,o=padOpts(t,i);o.col=b.dataset.pcol;touched();hideCtx();renderRhy();const p=$(`#rhyPg .bpad[data-pad="${i}"]`);if(p)padLight(p,1)},true);
 function openPadFx(t,pi){const o=padOpts(t,pi);o.id=`${t.id}:p${pi}`;o.name=`Pad ${pi+1} · ${(lib.get(t.pads[pi])?.name||'').slice(0,18)}`;o.padFx=true;if(!Array.isArray(o.fx))o.fx=[];if(o.vol==null)o.vol=1;for(const k of ['pan','low','mid','high'])if(o[k]==null)o[k]=0;openFx(o)}
 function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi]);if(!s)return toast('Load a sound onto this pad first');sndEdit({s,o:padOpts(t,pi),title:`Pad ${pi+1}`,color:'#f0733f',onChange:renderRhy,fxOpen:()=>openPadFx(t,pi),pick:()=>pickSample(t,20,120,ns=>rhySetPad(pi,ns)),back:rhyEdit,step:d=>{const L=drumList(lib.get(t.pads[pi]));if(!L.length)return null;let i=L.findIndex(x=>x.id===t.pads[pi]);const ns=L[(i+d+L.length)%L.length];rhySetPad(pi,ns);return {s:ns,o:padOpts(t,pi)}}})}
 
