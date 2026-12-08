@@ -401,6 +401,7 @@ body.multi #selbar{display:none!important}
 .padpg{position:fixed;left:0;right:0;z-index:29;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:10px 12px}
 .padpg.show{display:flex}
 html,body{overflow-x:hidden}#songOv,#songOv .pg{overflow-x:hidden;touch-action:pan-y}#songOv .pg *{min-width:0;max-width:100%;box-sizing:border-box}#songOv .plisten,#songOv .plisten span,#songOv .plisten small,#songOv .plisten b{white-space:normal;overflow-wrap:anywhere}
+.li.newgen{background:#d4f36b22;box-shadow:inset 3px 0 0 var(--lime);animation:ngpulse 1.2s ease 3}@keyframes ngpulse{50%{background:#d4f36b44}}
 .ticons{display:flex;align-items:center;gap:5px;padding:8px 12px;flex-wrap:nowrap;overflow:hidden}.ticons .ti{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;display:grid;place-items:center}.ticons .ti svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ticons .ti b{font-size:15px}
 .ticons .ti.pri{background:#5b2b8640;border-color:#8a4fc4}.ticons .ti.on{background:var(--lime);color:#141517;border-color:var(--lime)}.ticons .ti.dng{color:#ff8a7a}.ticons .tsep{flex:1;min-width:2px}.tpstep{padding:10px 12px 0}
 .tpan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px 4px}.tpan button{min-height:50px;font-size:13px;line-height:1.15;border-radius:12px;padding:4px 6px}
@@ -850,7 +851,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-6</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-7</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1156,6 +1157,9 @@ const CATS=[['loops','Loops',/\(bounce\)|\bbounced?\b/],['drums','Drums',/kick|s
  ['vox','Vocals',/vocal|\bvox|voice|\bsing|chant|\bhey\b|shout|whisper|\booh|\baah/],['fx','FX',/riser|impact|whoosh|sweep|noise|crackle|ambien|atmos|drone|glitch|reverse|\bfx\b|\bboom|transition|\brain\b|\bwind\b|sfx/]];
 const catOf=s=>{if(s.category)return s.category;if(s._cat&&s._ck===s.name)return s._cat;const txt=(' '+s.name+' '+(s.prompt||'')+' ').toLowerCase().replace(/[_\-]+/g,' ').replace(/\bkik\b|\bkck\b/g,' kick ').replace(/\bsnr\b/g,' snare ').replace(/\bhh\b|\boh\b/g,' hat ').replace(/\bgtr\b/g,' guitar ');const c=CATS.find(([,,re])=>re.test(txt));s._ck=s.name;return s._cat=c?c[0]:'other'};
 let libCat=LS.get('sb.libcat','all');
+function showNewSound(s){LIBK='sounds';libCat=catOf(s);$('#lq').value='';renderLibHub();renderLib();
+ requestAnimationFrame(()=>{const el=document.querySelector(`#lib .li[data-s="${CSS.escape(s.id)}"]`);if(!el)return;el.classList.add('newgen');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.classList.remove('newgen'),6000)});
+ const cn=([...CATS.map(c=>[c[0],c[1]]),['other','Other']].find(c=>c[0]===libCat)||[0,'Other'])[1];toast(`✓ Generated “${s.name}” — it's in ${cn}`)}
 function renderLib(){const q=$('#lq').value.trim().toLowerCase();const all=[...lib.values()].filter(s=>s.kind!=='take'&&(!q||(s.name+' '+(s.prompt||'')).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
  const cnt={};for(const s of all){const c=catOf(s);cnt[c]=(cnt[c]||0)+1}const cats=[...CATS.map(c=>[c[0],c[1]]),['other','Other']].filter(([k])=>cnt[k]);if(libCat!=='all'&&!cnt[libCat])libCat='all';
  $('#libCats').innerHTML=`<button data-cat="all" class="${libCat==='all'?'on':''}">All <small>${all.length}</small></button>`+cats.map(([k,n])=>`<button data-cat="${k}" class="${libCat===k?'on':''}">${n} <small>${cnt[k]}</small></button>`).join('');
@@ -1437,7 +1441,7 @@ const held=new Map();let prevV=null;
 /* one preview at a time: a new ▶ cuts the last one, even if the last one was still loading */
 let prevTok=0;
 function stopPreviews(){prevTok++;release(prevV);prevV=null;try{if(typeof impAud!=='undefined'&&impAud){impAud.pause();impAud=null}}catch(e){}}
-function preview(s){ensureCtx();ctx.resume();stopPreviews();const my=prevTok;if(!s.buffer){loadSample(s).then(()=>{if(my===prevTok&&s.buffer)prevV=voice(ctx,master,s.buffer,ctx.currentTime)});return}prevV=voice(ctx,master,s.buffer,ctx.currentTime)}
+function preview(s){ensureCtx();stopPreviews();const my=prevTok;const go=()=>{if(my!==prevTok||!s.buffer)return;const wake=ctx.state!=='running';ctx.resume().then(()=>{if(my===prevTok)prevV=voice(ctx,master,s.buffer,ctx.currentTime+(wake?.12:.03))})};if(!s.buffer){loadSample(s).then(go);return}go()}
 function auditionRaw(t){const s=lib.get(t.sampleId);if(!s?.buffer||S.playing)return;ensureCtx();ctx.resume();voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{dur:.35})}
 function tapNote(m){const t=cur(),s=t&&lib.get(t.sampleId);if(!s?.buffer)return;ensureCtx();ctx.resume();const K=keyArgs(t,s,m);voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{off:K.off,env:K.env,rate:K.rate,dur:Math.min(.35,K.max),vel:.8,atk:K.atk,rel:K.rel})}
 function noteOn(m,vel=.9){const t=cur();if(!t)return;const s=lib.get(t.sampleId);if(!s)return toast('Load a sample on this track first');if(!s.buffer){loadSample(s);return}ensureCtx();ctx.resume();if(held.has(m))noteOff(m);
@@ -1481,7 +1485,7 @@ $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toas
  const b=$('#gg');b.disabled=true;b.textContent='Generating…';ensureCtx();
  try{const r=cfg.xi?await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format='+(wantWav?'wav_44100':'mp3_44100_128'),{method:'POST',headers:{'xi-api-key':cfg.xi,'Content-Type':'application/json'},body:JSON.stringify(body)})
    :await fetch(SFX_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error||t}catch(_){}throw new Error((cfg.xi?r.status+' ':'')+m.slice(0,160))}const fmt=r.headers.get('x-sfx-format')||(cfg.xi&&wantWav?'wav':'mp3'),isWav=fmt.startsWith('wav');const s=await addSample({name:text.slice(0,40),bytes:await r.arrayBuffer(),mime:isWav?'audio/wav':'audio/mpeg',ext:isWav?'wav':'mp3',prompt:text});const gf=genInto;genInto=null;if(gf){openPage('studio');gf(s)}else preview(s);if(!gf)toast(`Generated “${s.name}”${s.tonal?' · root '+nn(s.root):''}${isWav?' · WAV':wantWav?' · MP3 (WAV needs ElevenLabs Pro)':''}`)}
+  if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error||t}catch(_){}throw new Error((cfg.xi?r.status+' ':'')+m.slice(0,160))}const fmt=r.headers.get('x-sfx-format')||(cfg.xi&&wantWav?'wav':'mp3'),isWav=fmt.startsWith('wav');const s=await addSample({name:text.slice(0,40),bytes:await r.arrayBuffer(),mime:isWav?'audio/wav':'audio/mpeg',ext:isWav?'wav':'mp3',prompt:text});const gf=genInto;genInto=null;if(gf){openPage('studio');gf(s)}else{showNewSound(s);setTimeout(()=>preview(s),350)}if(!gf&&wantWav&&!isWav)setTimeout(()=>toast('Saved as MP3 — WAV needs ElevenLabs Pro'),2500)}
  catch(e){toast(e instanceof TypeError?'Couldn’t reach ElevenLabs (network or browser blocked it)':'ElevenLabs: '+e.message)}finally{b.disabled=false;b.textContent='Generate'}};
 
 /* ---------- vocal recording (loop takes) ---------- */
