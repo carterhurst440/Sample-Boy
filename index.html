@@ -1189,6 +1189,38 @@ html body #rhyPg .bpad>i,html body #rhyPg .bpad>.pknob{position:absolute}
 #ctx .pcolrow button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)!important}
 html body #rhyPg .dots i.on{background:var(--pc)!important;border-color:var(--pc)!important}
 html body #genCard:has(.mtplay) .sh .splay{display:none!important}
+/* ---------- sign-in gate (design system) ---------- */
+html body #authOv.gate{background:var(--bg)!important}
+html body #authOv.gate .card{max-width:420px;padding:calc(24px + env(safe-area-inset-top)) var(--s5,20px) calc(20px + env(safe-area-inset-bottom))!important}
+html body #authOv.gate .gh{display:flex;flex-direction:column;gap:20px}
+html body #authOv.gate .gbrand{display:flex;align-items:center;gap:10px}
+html body #authOv.gate .gstripes{width:34px;height:24px;flex:none}
+html body #authOv.gate .gname{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+html body #authOv.gate .gpads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+html body #authOv.gate .gpads b{aspect-ratio:2.1/1;border-radius:var(--r2);background:var(--c);opacity:.28;animation:gpad 2s cubic-bezier(.25,.6,.35,1) infinite;animation-delay:var(--d)}
+@keyframes gpad{0%{opacity:.28;transform:scale(1);box-shadow:none}6%{opacity:1;transform:scale(1.05);box-shadow:0 0 22px 3px color-mix(in srgb,var(--c) 60%,transparent)}30%{opacity:.55;transform:scale(1.01);box-shadow:0 0 8px 0 color-mix(in srgb,var(--c) 30%,transparent)}55%,100%{opacity:.28;transform:scale(1);box-shadow:none}}
+html body #authOv.gate .gtag{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin:4px 0 0}
+html body #authOv.gate .gtag em{color:var(--yellow);font-style:normal}
+html body #authOv.gate .gsub{color:var(--ink2);font-size:15px;line-height:1.4;margin:-8px 0 0;max-width:32ch}
+html body #authOv.gate .gfeat{display:none}
+html body #authOv.gate #authBody{margin-top:24px;gap:12px}
+html body #authOv.gate #authBody label.blk{font-size:inherit!important;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;margin:0!important}
+html body #authOv.gate .glab{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+html body #authOv.gate :is(#aEmail,#aPw,#aCode){height:52px!important;border-radius:var(--r2)!important;background:var(--surface)!important;border:1px solid var(--divider)!important;padding:0 14px!important;font-size:17px!important;color:var(--ink)!important;width:100%;box-sizing:border-box}
+html body #authOv.gate :is(#aEmail,#aPw,#aCode):focus{border-color:var(--yellow)!important;outline:0}
+html body #authOv.gate #aSend{height:52px!important;border-radius:var(--r2)!important;background:var(--yellow)!important;color:var(--onyellow)!important;border:0!important;font-size:16px!important;font-weight:700!important;margin-top:4px}
+html body #authOv.gate #authBody .gr{display:flex;align-items:center;justify-content:space-between;margin:0!important}
+html body #authOv.gate #authBody .gr .mini{background:transparent!important;border:0!important;padding:8px 2px!important;min-height:40px;color:var(--ink2)!important;font-size:14px!important;font-weight:500;opacity:1!important}
+html body #authOv.gate #authBody #aMode{color:var(--ink)!important;font-weight:600}
+html body #authOv.gate #authBody #aLink{margin:0 auto}
+html body #authOv.gate .gnote{padding:12px 14px;border-radius:var(--r2);background:var(--surface);border:1px solid var(--divider);color:var(--ink);font-size:14px;line-height:1.45}
+html body #authOv.gate .gnote b{display:block;margin-bottom:4px}
+html body #authOv.gate .gnote ol{margin:4px 0 6px;padding-left:18px;color:var(--ink2)}
+html body #authOv.gate .gnote small{color:var(--ink2);font-size:12px}
+html body #authOv.gate #aStep2{background:var(--surface)!important;border:1px solid var(--divider)!important;border-radius:var(--r2)!important}
+html body #authOv.gate #aVerify{background:var(--yellow)!important;color:var(--onyellow)!important;border:0!important}
+html body #authOv.gate .gfine{color:var(--ink2);font-size:12px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){html body #authOv.gate .gpads b{animation:none}}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3538,11 +3570,12 @@ function blankTracks(){const k=[],sn=[],h=[];for(let b=0;b<8;b++){const o=b*16;[
 async function enterApp(){paintAuth();await syncLib();loadLibM();const last=LS.get('sb.last',null);
  try{if(last){const [r]=await db.q('projects?select=id&id=eq.'+encodeURIComponent(last));if(r)return resumeLast()}
   goHome()}catch(e){setCloud('err','Offline');toast('Couldn’t reach the cloud: '+e.message)}}
-function gateHero(){const P=[['#ff5a36',[0,3,8,10]],['#38c7b0',[4,12]],['#EFC34E',[0,2,4,6,8,10,12,14,15]],['#a78bfa',[0,6,11]]],ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
- return `<div class="gh"><div class="gbrand"><span class="gmark">${ic('<path d="M4 12h2M8 8v8M12 5v14M16 9v6M20 11v2"/>')}</span><span class="gname">Sample<i>Boy</i></span></div>
- <div class="gseq" id="gseq"><i class="ph"></i>${P.map(([c,on])=>`<div class="r">${Array.from({length:16},(_,i)=>`<b${on.includes(i)?` class="on" style="--c:${c};--d:${(i*0.125).toFixed(3)}s"`:''}></b>`).join('')}</div>`).join('')}</div>
- <p class="gtag">Make a beat<br>from a <em>sentence.</em></p><p class="gsub">Describe a sound, hum a melody or type some chords, then layer vocals on top. All on your phone.</p>
- <div class="gfeat"><span>${ic('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')}Generate</span><span>${ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>')}Hum</span><span>${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9"/>')}Chords</span></div></div>`}
+function gateHero(){const C=['#E78063','#EFC34E','#62CBB0','#AA98E5'];
+ const mark=`<svg viewBox="0 0 40 28" class="gstripes">${C.map((c,k)=>`<polygon points="${6+k*8.6},2 ${12+k*8.6},2 ${6+k*8.6},26 ${0+k*8.6},26" fill="${c}"/>`).join('')}</svg>`;
+
+ return `<div class="gh"><div class="gbrand">${mark}<span class="gname">Sample Boy</span></div>
+ <div class="gpads" aria-hidden="true">${Array.from({length:16},(_,i)=>`<b style="--c:${C[(i+(i>>2))%4]};--d:${[0,.75,1.5,.25,1,.5,1.75,1.25,.375,1.125,.625,1.875,1.375,.125,.875,1.625][i]}s"></b>`).join('')}</div>
+ <p class="gtag">Make a beat from a <em>sentence.</em></p><p class="gsub">Describe a sound, hum a melody or type some chords. All on your phone.</p></div>`}
 function fitGate(){requestAnimationFrame(()=>{const g=$('#gseq');if(!g)return;const r=g.querySelector('.r');g.style.setProperty('--gw',r.offsetWidth-2)})}
 addEventListener('resize',()=>{if($('#authOv').classList.contains('gate'))fitGate()});
 function showGate(){$('#authOv').classList.add('gate');openAuth()}
@@ -3552,12 +3585,12 @@ function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.emai
 let authEmail=LS.get('sb.email',''),AMODE='in';
 function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');if(!u&&$('#authOv').classList.contains('gate'))msg=null;
  if(u){$('#authH').textContent='Account';body.innerHTML=`<p class="hint">Signed in as <b style="color:var(--ink)">${esc(u.email)}</b>. Your projects, sounds and vocal takes sync to every device where you sign in.</p><div class="gr"><button id="aSetPw">Set / change password</button><span class="grow"></span><button id="aOut" class="danger">Sign out</button></div>`;return}
- const gt=$('#authOv').classList.contains('gate'),up=AMODE==='up';$('#authH').innerHTML=gt?gateHero():(up?'Create account':'Sign in');body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label>
- <label class="blk" style="margin-top:8px">Password <input id="aPw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'At least 8 characters':'Your password'}"></label>
+ const gt=$('#authOv').classList.contains('gate'),up=AMODE==='up';$('#authH').innerHTML=gt?gateHero():(up?'Create account':'Sign in');body.innerHTML=`${msg?`<p class="hint">${esc(msg)}.</p>`:''}<label class="blk"><span class="glab">Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" value="${esc(authEmail)}" placeholder="you@example.com"></label>
+ <label class="blk" style="margin-top:8px"><span class="glab">Password</span><input id="aPw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'At least 8 characters':'Your password'}"></label>
  <button id="aSend" class="on">${up?'Create account':'Sign in'}</button>
  <div class="gr" style="margin-top:10px;font-size:14px"><button id="aMode" class="mini">${up?'I have an account':'Create account'}</button><span class="grow"></span>${up?'':'<button id="aForgot" class="mini">Forgot password?</button>'}</div>
  <div class="gr" style="margin-top:6px"><button id="aLink" class="mini" style="opacity:.75">Email me a sign-in link instead</button></div>
- <div id="aStep2" hidden><p class="hint">Check your email and tap the link — it opens Sample Boy signed in. Or, if the email shows a 6-digit code, enter it here:</p><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><div class="gr" style="margin-top:8px"><button id="aResend">Resend</button><span class="grow"></span><button id="aVerify" class="on">Sign in with code</button></div></div>
+ <div id="aFgt" class="gnote" hidden></div><div id="aStep2" hidden><p class="hint">Check your email and tap the link — it opens Sample Boy signed in. Or, if the email shows a 6-digit code, enter it here:</p><input id="aCode" class="codein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><div class="gr" style="margin-top:8px"><button id="aResend">Resend</button><span class="grow"></span><button id="aVerify" class="on">Sign in with code</button></div></div>
  ${gt?'<p class="gfine">Your projects follow you to any device.</p>':''}`;if(gt)fitGate();setTimeout(()=>$('#aEmail')?.focus(),50)}
 async function sendLink(){const em=$('#aEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email');authEmail=em;LS.set('sb.email',em);const b=$('#aSend');b.disabled=true;b.textContent='Sending…';
  try{const r=await fetch(db.base()+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:cfg.sbKey,'Content-Type':'application/json'},body:JSON.stringify({email:em,create_user:true})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.error_description||r.status)}
@@ -3568,7 +3601,11 @@ async function pwAuth(){const em=$('#aEmail').value.trim().toLowerCase(),pw=$('#
   const x=await auth.call('token?grant_type=password',{email:em,password:pw});auth.set(x);toast('Signed in as '+em);afterSignIn()}
  catch(e){b.disabled=false;b.textContent=AMODE==='up'?'Create account':'Sign in';const m=String(e.message);toast(/invalid login/i.test(m)?'Wrong email or password — no password yet? Use “Forgot password?” to set one':/already registered/i.test(m)?'That email already has an account — sign in instead':'Couldn’t sign in: '+m)}}
 async function forgotPw(){const em=$('#aEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('Type your email first');authEmail=em;LS.set('sb.email',em);
- try{await auth.call('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});toast('Check your email — the link lets you set a new password')}catch(e){toast('Couldn’t send: '+e.message)}}
+ const n=$('#aFgt'),b=$('#aForgot');if(b){b.disabled=true;b.textContent='Sending…'}
+ try{await auth.call('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});
+  if(n){n.hidden=false;n.innerHTML=`<b>Reset link sent to ${esc(em)}</b><ol><li>Open the email on this phone and tap the link.</li><li>It opens Sample Boy in Safari — pick a new password there.</li><li>Come back here and sign in with it.</li></ol><small>No email after a minute? Check spam, then try again.</small>`}else toast('Check your email for the reset link')}
+ catch(e){const m=String(e.message||'');const wait=(m.match(/after (\d+) seconds/)||[])[1];if(n){n.hidden=false;n.innerHTML=/rate|seconds|429/i.test(m)?`<b>Too many emails just now</b><small>${wait?`Try again in ${wait} seconds.`:'Wait a minute and try again.'} Each email address can only get a few per hour.</small>`:`<b>Couldn’t send the reset email</b><small>${esc(m)}</small>`}else toast('Couldn’t send: '+m)}
+ finally{if(b){b.disabled=false;b.textContent='Forgot password?'}if(n&&!n.hidden)n.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function setPwSheet(fromLink){sheet(fromLink?'Set a new password':'Set / change password','lock',`<p class="hint">${fromLink?'You’re signed in from the reset link. Pick a new password for next time.':'Sign in with this password on any device — no email needed.'}</p><input id="npw" type="password" autocomplete="new-password" placeholder="At least 8 characters" style="width:100%;height:46px;font-size:17px;box-sizing:border-box"><div class="mtrow" style="grid-template-columns:1fr 1fr;margin-top:10px"><button data-a="x">Cancel</button><button class="on" data-npw>Save password</button></div>`);
  setTimeout(()=>$('#npw')?.focus(),60);$('#genCard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();if(b.dataset.npw==null)return;const pw=$('#npw').value;if(pw.length<8)return toast('Use at least 8 characters');b.disabled=true;
   try{const tok=await auth.fresh();await auth.call('user',{password:pw},tok,'PUT');closeSheet();$('#authOv').classList.remove('show');toast('Password saved — use it to sign in anywhere')}catch(err){b.disabled=false;toast('Couldn’t save: '+err.message)}}}
