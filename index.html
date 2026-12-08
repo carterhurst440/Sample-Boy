@@ -852,7 +852,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-14</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-15</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -878,6 +878,9 @@ const COLORS=['#ff5a36','#ffb23f','#38c7b0','#6aa8ff','#c47bff','#ff6fa8','#9bd3
 const BAR=()=>S.tsig==='4/4'?16:12,BEAT=()=>S.tsig==='6/8'?6:4;
 const stepDur=()=>60/S.bpm/4, total=()=>S.bars*BAR();
 const swingOff=st=>st%4===2?(S.swing||0)/100*stepDur()*.66:0;
+/* modes: off = where the tonic sits in its parent major scale; b = major- or minor-feeling */
+const MODES={maj:{n:'Major',off:0,b:'maj'},min:{n:'Minor',off:9,b:'min'},mix:{n:'Mixolydian',off:7,b:'maj'},dor:{n:'Dorian',off:2,b:'min'},lyd:{n:'Lydian',off:5,b:'maj'},phr:{n:'Phrygian',off:4,b:'min'}};
+const KQS=['min','maj','mix','dor','lyd','phr'],modeOf=q=>MODES[q]||MODES.maj,relMaj=k=>(k.pc-modeOf(k.q).off+12)%12;
 const keyOf=k=>k&&k!=='auto'?{pc:parseInt(k),q:k.replace(/\d+/,'')}:null;
 const cur=()=>S.tracks.find(t=>t.id===S.sel);
 const trackOf=o=>S.tracks.find(t=>t.clips.includes(o)||t.sections.includes(o)||t.sections.some(sc=>sc.notes.includes(o)));
@@ -1174,7 +1177,7 @@ const IC={wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',fx:'<path d="M
  rev:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',vol:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/>',takes:'<path d="M4 6h16M4 12h16M4 18h10"/>',metro:'<path d="M8 21h8L13.5 4h-3z"/><path d="M12 15l6-9"/>',rec:'<circle cx="12" cy="12" r="7" fill="currentColor"/>',inst:'<path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
 const tool=(a,k,label,cls='')=>`<button class="tool ${cls}" data-a="${a}">${ico(k)}${label}</button>`;
-const KEYN=k=>k?NOTE[k.pc]+(k.q==='maj'?' major':' minor'):'';
+const KEYN=k=>k?NOTE[k.pc]+' '+modeOf(k.q).n.toLowerCase():'';
 const KK_MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],KK_MIN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
 function detectKey(notes){if(!notes||!notes.length)return null;const h=new Array(12).fill(0);for(const n of notes)h[((n.note%12)+12)%12]+=n.len||1;let best=null,bs=-1e9;
  for(const [q,P] of [['maj',KK_MAJ],['min',KK_MIN]])for(let pc=0;pc<12;pc++){let sc=0;for(let i=0;i<12;i++)sc+=h[(i+pc)%12]*P[i];if(sc>bs){bs=sc;best={pc,q}}}return best}
@@ -1819,7 +1822,7 @@ async function impUpload(){const I=IMP,todo=I.items.filter(x=>x.on&&!x.dupe);if(
 const MIDI_FN='https://jfqdjqhqumoqcoivjwbi.supabase.co/functions/v1/sampleboy-midi';
 const PR=Object.assign({bars:2,inKey:true,last:''},LS.get('sb.prompt',{}));
 let prRec=null,prBusy=false;
-function keyTxtFor(sc){const k=(sc&&secKey(sc))||projectKey(sc)||keyOf(S.key);return k?NOTE[k.pc]+(k.q==='maj'?' major':' minor'):'unknown'}
+function keyTxtFor(sc){const k=(sc&&secKey(sc))||projectKey(sc)||keyOf(S.key);return k?KEYN(k):'unknown'}
 function chordsFor(at,len){const out=[];for(const t of S.tracks){if(t.mode!=='keys'||t.drum||(t.pad&&!PADP))continue;for(const sc of t.sections){if(!sc.chords)continue;for(const c of sc.chords){if(c.step>=sc.len)continue;const a=sc.step+c.step,b=a+Math.min(c.len,sc.len-c.step);if(b<=at||a>=at+len)continue;out.push({from:Math.max(0,a-at),to:Math.min(len,b-at),chord:c.name})}}}
  const seen=new Set();return out.sort((x,y)=>x.from-y.from).filter(c=>{const k=c.from+c.chord;if(seen.has(k))return false;seen.add(k);return true})}
 function othersFor(t,at,len){return S.tracks.filter(x=>x!==t&&x.mode==='keys'&&!x.pad).map(x=>{const ns=[];for(const sc of x.sections)for(const n of sc.notes){const a=sc.step+n.step;if(a>=at&&a<at+len&&n.step<sc.len)ns.push(n.note)}return ns.length?{track:x.name,sound:lib.get(x.sampleId)?.name||'',notes:ns.length,low:Math.min(...ns),high:Math.max(...ns)}:null}).filter(Boolean)}
@@ -1854,7 +1857,7 @@ function prMic(c){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
   prRec.onend=()=>{const go=fin.trim();prStopMic(true);if(go)prGen(c)};
   prRec.start();$('#prMic')?.classList.add('on');toast('Listening… say what to play')}catch(e){prStopMic(true);toast('Tap the mic on your keyboard to dictate')}}
 function prStopMic(quiet){try{if(prRec&&!quiet)prRec.stop()}catch(e){}if(quiet)prRec=null;$('#prMic')?.classList.remove('on')}
-const snapKey=(n,k)=>{const sc=SCALES[k.q==='maj'?'maj':'min'].map(d=>(k.pc+d)%12);if(sc.includes(((n%12)+12)%12))return n;for(const d of [-1,1,-2,2])if(sc.includes((((n+d)%12)+12)%12))return n+d;return n};
+const snapKey=(n,k)=>{const sc=(SCALES[k.q]||SCALES.maj).map(d=>(k.pc+d)%12);if(sc.includes(((n%12)+12)%12))return n;for(const d of [-1,1,-2,2])if(sc.includes((((n+d)%12)+12)%12))return n+d;return n};
 async function prGen(c,refine){if(prBusy)return;const t=c.t;let sc=c.sc&&t.sections.includes(c.sc)?c.sc:null;const txt=($('#prT')?.value||'').trim();
  const prompt=refine?`${refine}${txt?` (original idea: ${txt})`:''}`:txt;if(!prompt){$('#prT')?.focus();return toast('Say or type what to play')}
  const tok=await auth.fresh();if(!tok)return openAuth('Sign in to use Prompt');
@@ -2012,15 +2015,15 @@ const PROGLIB=[
 const PGEN=['All','Pop','Hip-Hop','R&B','Lo-fi','Rock','Cinematic'];
 const progFind=k=>PROGLIB.find(p=>p.n===k||p.r===k)||(typeof tasteProgs==='function'?tasteProgs().find(p=>p.n===k):null);
 // chord names for a progression in the user's key (major progressions in a minor key use its relative major, and vice versa)
-function progNames(P,k){const N=keyFlats(k)?NOTEF:NOTE,off=P.m===k.q?0:k.q==='min'?3:9;return P.c.map(([d,q])=>N[(k.pc+off+d)%12]+q)}
+function progNames(P,k){const N=keyFlats(k)?NOTEF:NOTE,b=modeOf(k.q).b,off=P.m===b?0:b==='min'?3:9;return P.c.map(([d,q])=>N[(k.pc+off+d)%12]+q)}
 function applyProg(label){const sc=padSec(),k=melKey(),P=progFind(label);if(!P)return;const names=progNames(P,k),B=BAR(),bars=sc.len/B,n=names.length;
  let seq=names;if(n<bars&&bars%n===0)seq=Array.from({length:bars},(_,i)=>names[i%n]);const span=sc.len/seq.length;
  const sty=sc.chords?.[0]?.sty||PADO.cst||'long';sc.chords=seq.map((name,i)=>({name,step:Math.round(i*span),len:Math.round((i+1)*span)-Math.round(i*span),sty}));sc.prog=P.n;touched();renderInsp()}
 let PFILT=LS.get('sb.pgen','All'),PPREV=null;
 function progPreview(names){if(S.playing)return;clearTimeout(PPREV);let i=0;const go=()=>{if(i>=names.length||S.playing)return;tapChord(names[i++]);PPREV=setTimeout(go,520)};go()}
 function openProgs(){const k=melKey();
- const draw=()=>{const sc=padSec(),L=[...tasteProgs(),...PROGLIB].filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===k.q?0:1)-(b.m===k.q?0:1));
-  $('#genCard').querySelector('.pgl').innerHTML=L.map(p=>{const nm=progNames(p,k);return `<button class="pgi ${sc.prog===p.n?'on':''}" data-pg="${esc(p.n)}"><span class="pgt"><b>${esc(p.n)}</b><small>${p.m===k.q?esc(p.r)+' · ':''}${esc(p.d)}</small></span><span class="pgc">${nm.map(c=>`<i>${prettyCh(c)}</i>`).join('')}</span></button>`}).join('');
+ const draw=()=>{const sc=padSec(),L=[...tasteProgs(),...PROGLIB].filter(p=>PFILT==='All'||p.g.includes(PFILT)).sort((a,b)=>(a.m===modeOf(k.q).b?0:1)-(b.m===modeOf(k.q).b?0:1));
+  $('#genCard').querySelector('.pgl').innerHTML=L.map(p=>{const nm=progNames(p,k);return `<button class="pgi ${sc.prog===p.n?'on':''}" data-pg="${esc(p.n)}"><span class="pgt"><b>${esc(p.n)}</b><small>${p.m===modeOf(k.q).b?esc(p.r)+' · ':''}${esc(p.d)}</small></span><span class="pgc">${nm.map(c=>`<i>${prettyCh(c)}</i>`).join('')}</span></button>`}).join('');
   $$('#genCard .pgf button').forEach(b=>b.classList.toggle('on',b.dataset.f===PFILT));const cs=PADO.hearCh===false?'off':chStyle(sc);$$('#genCard [data-sty]').forEach(b=>b.classList.toggle('on',b.dataset.sty===cs))};
  sheet('Progressions','chords',`<p class="hint pgk">In ${kName(k)} · tap to try it. Press ▶ to hear it under your melody.</p>
   <div class="pgf">${[...(tasteProgs().length?['My songs']:[]),...PGEN].map(g=>`<button data-f="${g}">${g==='My songs'?'✦ My songs':g}</button>`).join('')}</div><div class="pgl"></div>
@@ -2055,12 +2058,12 @@ function insertChordNotes(){const sc=padSec();if(!sc.chords?.length)return toast
 function chStyleMenu(b){const sc=padSec(),cur=PADO.hearCh===false?'off':chStyle(sc),r=b.getBoundingClientRect();
  showCtx(Math.max(8,r.right-220),r.bottom+6,[...Object.entries(CSTY).map(([k,l])=>({label:(cur===k?'✓ ':'   ')+l,fn:()=>setChStyle(k)})),{label:(cur==='off'?'✓ ':'   ')+'Silent (shading only)',fn:()=>setChStyle('off')},'-',{label:'Insert as notes in the roll',fn:insertChordNotes}])}
 function melKey(){const t=padTrack('mel');if(!t.mkey)t.mkey=keyOf(S.key)||{pc:0,q:'min'};return t.mkey}
-const keyFlats=k=>{const rel=k.q==='min'?(k.pc+3)%12:k.pc;return [5,10,3,8,1,6].includes(rel)};
-const kName=k=>(keyFlats(k)?NOTEF:NOTE)[k.pc]+(k.q==='maj'?' Major':' Minor');
+const keyFlats=k=>{const rel=relMaj(k);return [5,10,3,8,1,6].includes(rel)};
+const kName=k=>(keyFlats(k)?NOTEF:NOTE)[k.pc]+' '+modeOf(k.q).n;
 const prettyCh=n=>esc(n).replace(/^([A-G])b/,'$1♭').replace(/^([A-G])#/,'$1♯');
 function fitMel(){const sc=padSec();S.prPps=clamp((innerWidth-46-6)/sc.len,4,120);livePr()}
 function paintMel(){if(MELVIEW==='list')return paintMelList();document.body.classList.remove('mlist');const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),bars=sc.len/BAR(),k=melKey(),dirty=t.libId&&t.libSnap!==melSnap(t,sc),cur=sc.prog&&progFind(sc.prog)?progFind(sc.prog).n:(sc.chords?.length?'Custom':'');
- const keys=[];for(const q of ['min','maj'])for(let pc=0;pc<12;pc++)keys.push({pc,q});
+ const keys=[];for(const q of KQS)for(let pc=0;pc<12;pc++)keys.push({pc,q});
  $('#melPg').innerHTML=`<div class="libbar" style="--mc:${t.libColor||'transparent'}"><button class="mback" data-mback aria-label="Close">✕</button><input id="mName" class="mname" value="${esc(t.libName||'')}" placeholder="Untitled Melody" maxlength="60" aria-label="Melody name">${dirty?'<i class="mdirty" title="Unsaved changes"></i>':''}<button class="mini" data-msave>Save</button><button class="mfold mbnc" data-mbounce aria-label="Bounce to audio" title="Bounce to audio"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 9v6M10 6v12M14 9v6"/><path d="M19 4v10M16 11l3 3 3-3M16 19h6"/></svg></button>${MB?`<span class="hint" style="font-size:11px;white-space:nowrap">${esc((mbTrack()?.name||'').slice(0,10))} · ${barsTxt(MB.sc.step,MB.sc.len).replace(/^Bars? /,'')}</span>`:'<button class="psend" data-msend>＋ Song</button>'}</div>
  <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="${MB?'Track effects':'Effects'}" title="${MB?'These are the track’s effects — the section plays exactly like this in the song':'Effects'}"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>${MB?'Track FX':'FX'}</span>${fxCount(t)?`<i class="fxn">${fxCount(t)}</i>`:''}</button><button class="mfold mtrim ${sndEdited(t)?'on':''}" data-mtrim aria-label="Trim sound"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></button></div>
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
@@ -2220,8 +2223,8 @@ function melChordCells(sc){const B=BAR(),out=[],ch=(sc.chords||[]).slice().sort(
  return out}
 function melShade(sc){let h='';for(const c of (sc.chords||[])){if(c.step>=sc.len)continue;const p=parseChord(c.name);if(!p)continue;const pcs=p.ints.map(i=>(p.root+i)%12),len=Math.min(c.len,sc.len-c.step);
   for(let m=HI;m>=LO;m--){const pc=m%12;if(!pcs.includes(pc))continue;h+=`<i class="${pc===p.root?'rt':''}" style="top:calc(var(--rh)*${HI-m});left:calc(var(--ppps)*${c.step});width:calc(var(--ppps)*${len})"></i>`}}return h}
-function melKeyChords(){const k=melKey(),rel=k.q==='min'?(k.pc+3)%12:k.pc,flats=[5,10,3,8,1,6].includes(rel),N=flats?NOTEF:NOTE;
- const deg=[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[11,'dim']];const list=deg.map(([d,q])=>N[(rel+d)%12]+q);return {list,label:kName(k),first:k.q==='min'?5:0}}
+function melKeyChords(){const k=melKey(),rel=relMaj(k),flats=[5,10,3,8,1,6].includes(rel),N=flats?NOTEF:NOTE;
+ const deg=[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[11,'dim']];const list=deg.map(([d,q])=>N[(rel+d)%12]+q);return {list,label:kName(k),first:deg.findIndex(([d])=>d===modeOf(k.q).off)}}
 function melChordPick(cell){const t=padTrack('mel'),sc=padSec(),B=BAR(),barStart=Math.floor(cell.step/B)*B,isHalf=cell.len<B,kc=melKeyChords(),N=NOTE;
  const sug=[...kc.list.slice(kc.first),...kc.list.slice(0,kc.first)];
  sheet(`Chord for bar ${barStart/B+1}${isHalf?(cell.step>barStart?' (2nd half)':' (1st half)'):''}`,'chords',`<div class="cpk">
@@ -2230,10 +2233,12 @@ function melChordPick(cell){const t=padTrack('mel'),sc=padSec(),B=BAR(),barStart
   <div class="cpq">${[['','maj'],['m','min'],['7','7'],['maj7','maj7'],['m7','m7'],['sus4','sus4'],['dim','dim']].map(([q,l])=>`<button data-cq="${q}">${l}</button>`).join('')}</div>
   <div class="cpact"><button data-csplit class="mini">${isHalf?'Whole bar':'Split bar in two'}</button>${cell.name?'<button data-cdel class="mini danger">Remove chord</button>':''}</div></div>`);
  let root=null;
+ const write=name=>{const a=cell.step,e=cell.step+cell.len;sc.chords=(sc.chords||[]).flatMap(c=>{if(c.step>=e||c.step+c.len<=a)return [c];const r=[];if(c.step<a)r.push({...c,len:a-c.step});if(c.step+c.len>e)r.push({...c,step:e,len:c.step+c.len-e});return r});if(name)sc.chords.push({name,step:a,len:cell.len});sc.chords.sort((x,y)=>x.step-y.step);if(!sc.chords.length)delete sc.chords;sc.prog=sc.chords?'Custom':null;touched();renderInsp();paintMel();if(name)tapChord(name)};
+ const putKeep=name=>{write(name);cell.name=name;$('#genCard .sh b').lastChild.textContent=$('#genCard .sh b').lastChild.textContent.replace(/( — .*)?$/,' — '+name);$$('#genCard [data-cn]').forEach(x=>x.classList.toggle('on',x.dataset.cn===name))};
  const put=name=>{const a=cell.step,e=cell.step+cell.len;sc.chords=(sc.chords||[]).flatMap(c=>{if(c.step>=e||c.step+c.len<=a)return [c];const r=[];if(c.step<a)r.push({...c,len:a-c.step});if(c.step+c.len>e)r.push({...c,step:e,len:c.step+c.len-e});return r});if(name)sc.chords.push({name,step:a,len:cell.len});sc.chords.sort((x,y)=>x.step-y.step);if(!sc.chords.length)delete sc.chords;sc.prog=sc.chords?'Custom':null;touched();closeSheet();renderInsp();paintMel();if(name)tapChord(name)};
  $('#genCard').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();
   if(b.dataset.cn)return put(b.dataset.cn);
-  if(b.dataset.cr){root=+b.dataset.cr;$$('#genCard [data-cr]').forEach(x=>x.classList.toggle('on',x===b));tapChord(N[root]);return}
+  if(b.dataset.cr){root=+b.dataset.cr;$$('#genCard [data-cr]').forEach(x=>x.classList.toggle('on',x===b));putKeep(N[root]);return}
   if(b.dataset.cq!=null){if(root==null)return toast('Pick a root note first');return put(N[root]+b.dataset.cq)}
   if(b.dataset.cdel!=null)return put(null);
   if(b.dataset.csplit!=null){const cur=(sc.chords||[]).find(c=>c.step<=cell.step&&c.step+c.len>cell.step);sc.chords=(sc.chords||[]).filter(c=>!(c.step<barStart+B&&c.step+c.len>barStart));
@@ -2629,7 +2634,7 @@ function startChooser(){sheet('New project — start with','spark',`<div class="
 let rmx=null;
 function remixVariant(sc,base){if(sc.gen){const g=sc.gen,styles=['block','strum','arp','broken','pulse','stabs','push'].filter(s=>s!==rmx.lastStyle),style=styles[Math.random()*styles.length|0],voicing=['close','open','wide'][Math.random()*3|0],reg=[55,60,64][Math.random()*3|0];
   rmx.lastStyle=style;const r=parseProgL(g.prog,g.dpc);return {notes:genChordNotes(r.items,{style,voicing,reg}),gen:{...g,style,voicing,reg},label:`${(STY[style]||RHY[style])[0]} · ${voicing}`}}
- const k=secKey({notes:base})||{pc:0,q:'maj'},scl=SCALES[k.q],inS=n=>scl.includes(((n-k.pc)%12+12)%12),stepS=(n,d)=>{let m=n;do m+=d;while(!inS(m));return m};
+ const k=secKey({notes:base})||{pc:0,q:'maj'},scl=SCALES[k.q]||SCALES.maj,inS=n=>scl.includes(((n-k.pc)%12+12)%12),stepS=(n,d)=>{let m=n;do m+=d;while(!inS(m));return m};
  const out=[];for(let i=0;i<base.length;i++){const n={...base[i]},r=Math.random();
   if(r<.32)n.note=stepS(n.note,Math.random()<.5?-1:1);
   else if(r<.46&&n.len>=2){const a=Math.floor(n.len/2);out.push({...n,len:a});out.push({...n,step:n.step+a,len:n.len-a,note:stepS(n.note,Math.random()<.5?-1:1)});continue}
@@ -2651,7 +2656,7 @@ function openRemix(t){let sc=S.editSec&&t.sections.includes(S.editSec)?S.editSec
 
 /* ---------- hum a melody → notes ---------- */
 let hum=null,lastHum=null;const HM=Object.assign({snap:true,key:'auto',oct:0,q:2},LS.get('sb.hum2',{}));
-const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]};
+const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],mix:[0,2,4,5,7,9,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],phr:[0,1,3,5,7,8,10]};
 function humKey(t,sc0){if(HM.key==='auto'&&keyOf(S.key))return keyOf(S.key);if(HM.key!=='auto'){const pc=parseInt(HM.key);return {pc,q:HM.key.replace(/\d+/,'')}}return (sc0&&secKey(sc0))||projectKey(sc0)||{pc:0,q:'maj'}}
 function openHum(t){const sc0=S.editSec&&t.sections.includes(S.editSec)?S.editSec:null,len=sc0?sc0.len:Math.max(BAR(),S.loopEnd-S.loopStart),at=sc0?sc0.step:S.loopStart;
  const keys=[['auto','Auto ('+KEYN(humKey(t,sc0))+')']];for(const q of ['maj','min'])for(let pc=0;pc<12;pc++)keys.push([pc+q,NOTE[pc]+(q==='maj'?' major':' minor')]);
@@ -2697,7 +2702,7 @@ function transcribe(all,srIn,t0,songT0,len,sd,o){const dsN=Math.max(1,Math.round
  const P=fr.map((f,i)=>{const w=fr.slice(Math.max(0,i-2),i+3).map(g=>g.p).filter(v=>v!=null);if(f.p==null||w.length<3)return f.p;w.sort((a,b)=>a-b);return w[w.length>>1]});
  const Q=o.q||1,cells=[];for(let s=0;s<len;s+=Q){const ps=[],tot=fr.filter((f,i)=>{const ok=f.t>=s*sd&&f.t<(s+Q)*sd;if(ok&&P[i]!=null)ps.push(P[i]);return ok}).length;
   if(!tot||ps.length<tot*.45){cells.push(null);continue}ps.sort((a,b)=>a-b);cells.push(ps[ps.length>>1])}
- const sn=o.key?{pc:o.key.pc,sc:SCALES[o.key.q]}:null,sh=12*(o.oct||0);
+ const sn=o.key?{pc:o.key.pc,sc:SCALES[o.key.q]||SCALES.maj}:null,sh=12*(o.oct||0);
  const q=v=>{const tgt=v+sh;let n=Math.round(tgt);if(!sn)return n;let best=n,bd=99;for(let k=-2;k<=2;k++){const c=Math.round(tgt)+k;if(sn.sc.includes(((c-sn.pc)%12+12)%12)&&Math.abs(c-tgt)<bd){bd=Math.abs(c-tgt);best=c}}return best};
  const notes=[];let curN=null;
  cells.forEach((v,ci)=>{if(v==null){curN=null;return}const n=clamp(q(v),LO,HI);if(curN&&curN.note===n){curN.len+=Q;return}curN={step:ci*Q,len:Q,note:n,vel:.9};notes.push(curN)});
@@ -2864,7 +2869,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)openPag
 $('#songBtn').onclick=()=>{if(!NOPROJ())openPage('project')};
 const navH=()=>document.documentElement.style.setProperty('--navH',$('#tabs').offsetHeight+'px');navH();addEventListener('resize',navH);
 function paintProject(){$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;$('#pTs').value=S.tsig;$('#pSw').value=S.swing;$('#pSwV').textContent=Math.round(S.swing)+'%';$('#pCin').value=String(S.countBars);$('#snap').value=String(S.snap);$('#pname').value=S.name;$('#bars').value=S.bars;
- const det=projectKey(),opts=[['auto','Auto'+(det?' ('+KEYN(det)+')':'')]];for(const q of ['min','maj'])for(let pc=0;pc<12;pc++)opts.push([pc+q,NOTE[pc]+(q==='maj'?' major':' minor')]);$('#pKey').innerHTML=opts.map(([v,n])=>`<option value="${v}" ${v===S.key?'selected':''}>${n}</option>`).join('');$('#pgCloud').textContent=$('#cst').title}
+ const det=projectKey(),opts=[['auto','Auto'+(det?' ('+KEYN(det)+')':'')]];for(const q of KQS)for(let pc=0;pc<12;pc++)opts.push([pc+q,KEYN({pc,q})]);$('#pKey').innerHTML=opts.map(([v,n])=>`<option value="${v}" ${v===S.key?'selected':''}>${n}</option>`).join('');$('#pgCloud').textContent=$('#cst').title}
 const setBpm=v=>{S.bpm=clamp(Math.round(v)||120,40,240);$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;for(const t of S.tracks)if(t.fx.some(f=>f.type==='delay'))dropChain(t.id);renderArr();save()};
 $('#projM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('project')};$('#mixM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('mixer')};
 $('#pListen').onclick=()=>openListen();$('#listenM').onclick=()=>{$('#moreMenu').classList.remove('show');openListen()};
