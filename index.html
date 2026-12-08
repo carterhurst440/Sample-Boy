@@ -1151,6 +1151,8 @@ html body .mctl .msnap select{font-size:15px;font-weight:600;padding:0 2px!impor
 html body .mctl .mprog{min-width:0;padding:0 10px!important}
 html body .mctl .mprog b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 html body .mctl .mbox select{padding-right:2px!important}
+html body #genCard .styles button.sty{background:var(--control)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+html body #genCard#genCard .styles button.sty.on.on{background:var(--control)!important;color:var(--yellow)!important;box-shadow:inset 0 0 0 2px var(--yellow)!important;font-weight:700}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3218,7 +3220,7 @@ function pickSample(t,x,y,mode,opts){const cb=typeof mode==='function'?mode:null
   const q=PSQ.trim().toLowerCase().split(/\s+/).filter(Boolean),L=all.filter(s=>(!PSCAT||q.length||catOf(s)===PSCAT)&&q.every(w=>(s.name+' '+(s.pack||'')+' '+(s.src_name||'')+' '+catOf(s)).toLowerCase().includes(w)));
   $$('#genCard [data-pc]').forEach(b=>b.classList.toggle('on',!q.length&&(b.dataset.pc||null)===PSCAT));
   const N=280;$('#genCard .psl').innerHTML=L.length?L.slice(0,N).map(s=>`<div class="psi ${s.id===curId?'on':''}" data-id="${esc(s.id)}"><button class="psp" data-psp aria-label="Preview">▶</button><button class="psn" data-pspick><b>${esc(s.name)}</b><small>${esc(q.length||!PSCAT?(CATS.find(c=>c[0]===catOf(s))?.[1]||'Other')+(meta(s)?' · ':''):'')}${esc(meta(s))}</small></button>${s.id===curId?'<span class="psck">✓</span>':''}</div>`).join('')+(L.length>N?`<p class="hint">Showing ${N} of ${L.length} — search to narrow it down.</p>`:''):`<p class="hint" style="padding:18px 4px;text-align:center">No sounds match “${esc(PSQ)}”.</p>`}
- draw();const on=card.querySelector('.psi.on');if(on)on.scrollIntoView({block:'center'});card.querySelector('.pscats button.on')?.scrollIntoView({inline:'center',block:'nearest'});
+ draw();{const l=card.querySelector('.psl'),on=card.querySelector('.psi.on');if(l&&on)l.scrollTop=Math.max(0,on.offsetTop-l.offsetTop-l.clientHeight/2+on.offsetHeight/2);const cs=card.querySelector('.pscats'),cb=cs?.querySelector('button.on');if(cs&&cb)cs.scrollLeft=Math.max(0,cb.offsetLeft-cs.offsetLeft-cs.clientWidth/2+cb.offsetWidth/2);card.scrollTop=0}
  $('#psQ').oninput=e=>{PSQ=e.target.value;card.querySelector('[data-psx]').hidden=!PSQ;draw()};
  card.onclick=e=>{const b=e.target.closest('button');if(!b||!$('#psQ'))return;
   if(b.dataset.a==='x')return closeSheet();
