@@ -1500,7 +1500,7 @@ function updAbar(){const ab=$('#abar');if(!ab)return;const dopen=document.body.c
  let h=`<div class="tmode" role="group" aria-label="Timeline tool">${[['hand','Hand — scroll, zoom, tap to pick','hand'],['pen','Pencil — tap or drag to draw regions and clips','pen'],['sel','Select — drag a box or tap several, then move or duplicate','marq']].map(([m,l,ic])=>`<button data-tm="${m}" class="${S.tmode===m?'on':''}" aria-label="${l}" title="${l}">${ico(ic)}</button>`).join('')}</div><i class="absep"></i>`;
  if(items.length){const one=items.length===1?items[0]:null,ot=one&&trackOf(one),isClip=one&&ot&&ot.clips.includes(one),isKeySec=one&&!isClip&&ot?.mode==='keys'&&!ot.drum;
   if(items.length>1)h+=`<span class="abn">${items.length}</span>`;
-  if(one)h+=B('edit','Edit','edit','pri');if(isClip&&ot.mode==='audio')h+=B('sound','Change sound','note');
+  if(one)h+=ot?.drum&&!isClip?B('edit','Open the beat pad','drum','pri'):B('edit','Edit','edit','pri');if(isClip&&ot.mode==='audio')h+=B('sound','Change sound','note');
   h+=B('dup','Duplicate','dup')+B('copy','Copy','copy');if(S.cb?.length)h+=B('paste','Paste at playhead','paste');if(one&&ot?.mode!=='vocal')h+=B('split','Split at playhead','cut');h+=B('del','Delete','trash','dng');if(!one)h+=B('desel','Deselect all','xx','x')}
  else if(S.ins){const it=S.tracks.find(x=>x.id===S.ins.tid);if(it){
   if(it.mode==='audio')h+=B('addSound','Add a sound here','addnote','pri');if(it.drum)h+=B('addRegion','New section','addbox','pri');else if(it.mode==='keys')h+=B('addRegion','New region','addbox','pri');if(S.cb?.length)h+=B('paste','Paste here','paste');h+=B('desel','Clear','xx','x')}}
@@ -1514,7 +1514,7 @@ function abAct(k,el){const items=[...S.selSet].filter(o=>!isNote(o)),one=items.l
  if(k==='beat'&&it&&it.drum){S.sel=it.id;return editSecRhy(it,it.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len)||it.sections[0]||drumBlank(it,true))}
  if(k==='deltrk'&&it){if(DELARM!==it.id){DELARM=it.id;updAbar();toast('Tap the trash again to delete “'+it.name+'”');setTimeout(()=>{if(DELARM===it.id){DELARM=null;updAbar()}},3000);return}DELARM=null;stop();dropChain(it.id);const nm=it.name;S.tracks=S.tracks.filter(x=>x!==it);S.sel=S.tracks[0]?.id||null;clearSel();S.editSec=null;S.trackEd=false;S.optSec=null;renderArr();renderInsp();updSelbar();touched();updAbar();return toast('Deleted '+nm)}
  if((k==='snd'||k==='trim')&&it){const smp=lib.get(it.sampleId);if(!smp)return pickSample(it,x,y);return sndEdit({s:smp,o:it,title:`${it.name} · sound`,color:it.color,keys:true,onChange:()=>{renderInsp();renderArr()},fxOpen:()=>openFx(it),pick:()=>pickSample(it,x,y),cur:()=>lib.get(it.sampleId),step:d=>tonalStep(it,d)})}
- if(k==='edit'&&one){if(ot.clips.includes(one)){S.editClip=one;S.sel=ot.id;renderInsp();return updSelbar()}return openSec(ot,one)}
+ if(k==='edit'&&one){if(ot.clips.includes(one)){S.editClip=one;S.sel=ot.id;renderInsp();return updSelbar()}if(ot.drum){S.sel=ot.id;return editSecRhy(ot,one)}return openSec(ot,one)}
  if(k==='libm'||k==='librh'){LIBTGT=it&&(k==='librh'?it.drum:it.mode==='keys'&&!it.drum)?{id:it.id,at:Date.now()}:null;LIBAT=S.ins?Math.floor(S.ins.step/BAR())*BAR():null;return openLibM(k==='libm'?'mel':'rhy')}
  if(k==='sound'&&one)return pickSample(ot,x,y,'clip');
  if(k==='prompt'){if(one&&ot?.sections.includes(one))return openPrompt(ot,one);if(it?.mode==='keys')return openPrompt(it,null,S.ins?.tid===it.id?S.ins.step:Math.floor(curPos()))}
