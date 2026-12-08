@@ -1227,6 +1227,16 @@ html body .plisten b{color:var(--ink);font-size:15px}html body .plisten small{co
 html body #homePg .plisten{margin:8px 0 6px}
 html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white-space:normal!important;overflow-wrap:anywhere;text-align:left}
 #abar button{position:relative}#abar .abfxn{position:absolute;top:2px;right:2px;min-width:15px;height:15px;border-radius:8px;background:var(--yellow);color:var(--onyellow);font:700 10px/15px var(--sans,inherit);font-style:normal;text-align:center;padding:0 3px;pointer-events:none}
+#genCard .exp{display:flex;flex-direction:column;gap:10px}
+#genCard .exp .glab{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+html body #genCard .exp label.blk{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px}
+#genCard .exp #exName{height:48px;font-size:17px;border-radius:var(--r2);background:var(--bg);border:1px solid var(--divider);padding:0 12px;color:var(--ink)}
+#genCard .exopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #genCard .exopts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px!important;min-height:64px;background:var(--control)!important;border:0!important;border-radius:var(--r2)!important;color:var(--ink)!important;text-align:left}
+html body #genCard .exopts button small{color:var(--ink2);font-size:12px}
+html body #genCard#genCard .exopts button.on.on{background:var(--control)!important;box-shadow:inset 0 0 0 2px var(--yellow)!important;color:var(--ink)!important}
+html body #genCard .exopts button.on b{color:var(--yellow)}
+html body #genCard .exopts button:disabled{opacity:.4}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1256,7 +1266,7 @@ html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white
  <button id="cst" class="ib none" title="Not saved"></button>
  <button id="undoBtn" class="ib" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
  <button id="redoBtn" class="ib" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
- <button id="moreBtn" class="ib" aria-label="More" title="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+ <button id="moreBtn" class="ib" aria-label="Export" title="Export"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
 </header>
 
 <div id="selbar">
@@ -1299,6 +1309,7 @@ html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white
 
  <button data-tab="studio" class="on"><svg viewBox="0 0 24 24"><path d="M3 6h6M12 6h9M3 12h3M9 12h12M3 18h9M15 18h6"/><path d="M10.5 3v18" stroke-width="2.2"/></svg>Studio</button>
  <button data-tab="sounds" id="libBtn"><svg viewBox="0 0 24 24"><path d="M4 5v14M8.5 5v14"/><rect x="12" y="4.5" width="4" height="15" rx="1" transform="rotate(-12 14 12)"/><path d="M19 5v14"/></svg>Library</button>
+ <button data-tab="mixer"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/></svg>Mixer</button>
  <button data-tab="project"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Project</button>
 </nav>
 
@@ -1315,8 +1326,10 @@ html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white
  <h4>Recording &amp; editing</h4><div class="box">
   <div class="srow"><span>Count-in</span><select id="pCin"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option></select></div>
   <div class="srow"><span>Default snap</span><select id="snap"><option value="1">1/16</option><option value="2">1/8</option><option value="4">1/4</option><option value="16">Bar</option></select></div></div>
+ <h4>Timeline</h4><div class="box"><div class="srow"><span>Fit whole song on screen</span><button id="fit2" class="mini">Fit</button></div></div>
+ <h4>App</h4><div class="box"><div class="srow"><span>MIDI keyboard</span><button id="midi2" class="mini">Connect</button></div><div class="srow"><span>Settings</span><button id="cfg2" class="mini">Open</button></div><div class="srow"><span id="acctL">Account</span><button id="auth2" class="mini">Account</button></div></div>
 </div></div>
-<div class="page" id="mixOv"><div class="pg" style="max-width:1100px"><div class="pgh"><button class="ib pgx" data-pgx aria-label="Close">✕</button><b><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mixer</b></div><div class="mix" id="mixBody"></div></div></div>
+<div class="page" id="mixOv"><div class="pg" style="max-width:1100px"><div class="pgh thdr"><button class="ib" data-home aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg></button><span class="thd"><b>Mixer</b><small class="thSub"></small></span></div><div class="mix" id="mixBody"></div></div></div>
 
 <div class="ctx" id="ctx" hidden></div>
 
@@ -1657,7 +1670,7 @@ $('#phOut').onclick=()=>setPrZoom(S.prPps/1.3,S.rh);$('#phIn').onclick=()=>setPr
 $('#pvOut').onclick=()=>setPrZoom(S.prPps,S.rh/1.2);$('#pvIn').onclick=()=>setPrZoom(S.prPps,S.rh*1.2);
 $('#fit').onclick=()=>{const a=$('#arr'),stick=$('.stick')?.offsetHeight||50;setZoom((a.clientWidth-hw-10)/total(),(a.clientHeight-stick-56)/Math.max(1,S.tracks.length)-1);a.scrollLeft=0;a.scrollTop=0;closeMore()};
 const closeMore=()=>$('#moreMenu').classList.remove('show');
-$('#moreBtn').onclick=e=>{e.stopPropagation();const m=$('#moreMenu');if(m.classList.contains('show'))return closeMore();const r=e.currentTarget.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(innerWidth-258,r.right-250))+'px';m.classList.add('show')};
+$('#moreBtn').onclick=e=>{e.stopPropagation();openExport()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#moreMenu,#moreBtn'))closeMore()});
 $('#moreMenu').addEventListener('click',e=>{if(['midi','export','cfgBtn'].includes(e.target.id))closeMore()});
 
@@ -1858,8 +1871,9 @@ $('#rows').addEventListener('pointerdown',e=>{if(pd&&e.pointerId!==pd.id){pdEnd(
  const lo=Math.min(...els.map(x=>x.s0)),hi=Math.max(...els.map(x=>x.s0));cd={x:e.clientX,els,lo,hi,moved:false};clip.setPointerCapture(e.pointerId)});
 $('#rows').addEventListener('pointermove',e=>{
  if(ld){const dx=e.clientX-ld.x;if(Math.abs(dx)>3)ld.moved=true;if(!ld.moved)return;const u=Math.max(S.snap,4),d=Math.round(dx/(S.pps*u))*u,minL=Math.max(S.snap,4);
-  if(ld.mode==='m'){const len=ld.e0-ld.s0;S.loopStart=clamp(ld.s0+d,0,total()-len);S.loopEnd=S.loopStart+len}
-  else if(ld.mode==='l')S.loopStart=clamp(ld.s0+d,0,ld.e0-minL);else S.loopEnd=clamp(ld.e0+d,ld.s0+minL,total());
+  const lm=pos=>{const B=BAR(),nb=Math.round(pos/B)*B;return Math.abs(pos-nb)<=Math.max(B*.45,32/S.pps)?nb:Math.round(pos/4)*4},raw=dx/S.pps;
+  if(ld.mode==='m'){const len=ld.e0-ld.s0;S.loopStart=clamp(lm(ld.s0+raw),0,total()-len);S.loopEnd=S.loopStart+len}
+  else if(ld.mode==='l')S.loopStart=clamp(lm(ld.s0+raw),0,ld.e0-minL);else S.loopEnd=clamp(lm(ld.e0+raw),ld.s0+minL,total());
   const r=$('#loopreg');r.style.left=S.loopStart*S.pps+'px';r.style.width=(S.loopEnd-S.loopStart)*S.pps+'px';return}
  if(rz){const dx=e.clientX-rz.x;if(Math.abs(dx)>3)rz.moved=true;if(!rz.moved)return;if(rz.left){const d=clamp(barMag(rz.s0+dx/S.pps)-rz.s0,-rz.s0,rz.l0-4);rz.d=d;rz.el.style.left=(rz.s0+d)*S.pps+'px';rz.el.style.width=(rz.l0-d)*S.pps+'px';for(const m of rz.el.querySelectorAll('.mn'))m.style.transform=`translateX(${-d*S.pps}px)`;return}if(rz.clip){const t=trackOf(rz.o),s=lib.get(t?.sampleId);if(!s?.buffer)return;const nl=Math.max(.5,rz.l0+Math.round(dx/(S.pps*S.snap))*S.snap),rate=2**((rz.o.pitch||0)/12);rz.o.te=clamp((rz.o.ts||0)+nl*stepDur()*rate/s.buffer.duration,(rz.o.ts||0)+.01,1);rz.el.style.width=clipLen(t,rz.o)*S.pps+'px';return}rz.o.len=clamp(barMag(rz.o.step+rz.l0+dx/S.pps)-rz.o.step,4,total()-rz.o.step);rz.el.style.width=rz.o.len*S.pps+'px';return}
  if(!cd)return;const dx=e.clientX-cd.x;if(Math.abs(dx)>4)cd.moved=true;if(!cd.moved)return;const d=clamp(barMag(cd.lo+dx/S.pps)-cd.lo,-cd.lo,total()-1-cd.hi);for(const x of cd.els){x.o.step=x.s0+d;x.el.style.left=x.o.step*S.pps+'px'}});
@@ -3537,6 +3551,27 @@ $('#export').onclick=async()=>{const b=$('#export');b.disabled=true;b.textConten
  for(let s=0;s<total();s++)scheduleStep(oc,get,s,s*sd+swingOff(s));const out=await oc.startRendering();const a=document.createElement('a');a.href=URL.createObjectURL(wavBlob(out));a.download=(S.name||'mix').replace(/[^\w\- ]+/g,'')+'.wav';document.body.appendChild(a);a.click();a.remove();toast('Exported '+a.download)}
  catch(e){toast('Export failed: '+e.message)}finally{b.disabled=false;b.textContent='Export WAV'}};
 
+
+/* ---------- export: name it, pick loop or whole song, render a WAV ---------- */
+let EXR=null;
+function openExport(){const B=BAR(),hasLoop=S.loopEnd>S.loopStart,lb=`${S.loopStart/B+1}–${S.loopEnd/B}`,wb=Math.ceil(total()/B);if(!EXR)EXR=S.loop&&hasLoop?'loop':'song';if(!hasLoop)EXR='song';
+ sheet('Export','imp',`<div class="exp"><label class="blk"><span class="glab">Name</span><input id="exName" value="${esc(S.name||'Sample Boy mix')}" maxlength="80" autocomplete="off"></label>
+ <span class="glab">What to export</span><div class="exopts"><button data-exr="loop" ${hasLoop?'':'disabled'}><b>Loop</b><small>${hasLoop?`Bars ${lb} · ${fmtT((S.loopEnd-S.loopStart)*stepDur())}`:'No loop set'}</small></button><button data-exr="song"><b>Whole song</b><small>${wb} bars · ${fmtT(total()*stepDur())}</small></button></div>
+ <p class="hint exst" style="min-height:18px;margin:2px 0 0">WAV · 44.1 kHz stereo. On iPhone you can save it to Files or send it anywhere.</p>
+ <button class="cta" id="exGo">Export WAV</button></div>`);
+ const paint=()=>$$('#genCard [data-exr]').forEach(b=>b.classList.toggle('on',b.dataset.exr===EXR));paint();
+ $('#genCard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();if(b.dataset.exr){EXR=b.dataset.exr;return paint()}if(b.id==='exGo')return doExport()}}
+function fmtT(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+async function doExport(){const b=$('#exGo'),st=$('#genCard .exst');const name=($('#exName').value.trim()||'Sample Boy mix').replace(/[\/\\:*?"<>|]+/g,'').slice(0,80);
+ const a0=EXR==='loop'?S.loopStart:0,a1=EXR==='loop'?S.loopEnd:total();if(a1<=a0)return toast('Nothing to export');b.disabled=true;b.textContent='Rendering…';
+ try{ensureCtx();await preload(8000);const sd=stepDur(),sr=44100,tail=EXR==='loop'?.6:3,len=(a1-a0)*sd+tail;const oc=new OfflineAudioContext(2,Math.ceil(len*sr),sr);
+  const m=oc.createGain(),oo=outChain(oc,oc.destination);await oo.ready;m.gain.value=.85;m.connect(oo);const chs=new Map();const get=t=>{if(!chs.has(t.id))chs.set(t.id,makeChain(oc,t,m));return chs.get(t.id)};
+  for(let s=a0;s<a1;s++)scheduleStep(oc,get,s,(s-a0)*sd+swingOff(s));const out=await oc.startRendering();const blob=wavBlob(out),fn=name+'.wav',file=new File([blob],fn,{type:'audio/wav'});
+  b.textContent='Export WAV';b.disabled=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});st.textContent='Exported “'+fn+'”';return}catch(err){if(err&&err.name==='AbortError'){st.textContent='Ready — tap Export WAV to save it again';return}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();st.textContent='Downloaded “'+fn+'”';toast('Exported '+fn)}
+ catch(e){b.disabled=false;b.textContent='Export WAV';st.textContent='Export failed: '+e.message}}
+$('#fit2').onclick=()=>{openPage('studio');setTimeout(()=>$('#fit').click(),80)};$('#midi2').onclick=()=>$('#midi').click();$('#cfg2').onclick=()=>openCfg();$('#auth2').onclick=()=>openAuth();
 /* ---------- partition between timeline and editor ---------- */
 // the editor and the timeline share one space; the partition can go anywhere in it
 const shared=()=>$('main').offsetHeight+ins.offsetHeight;
@@ -3587,7 +3622,7 @@ addEventListener('resize',()=>{if($('#authOv').classList.contains('gate'))fitGat
 function showGate(){$('#authOv').classList.add('gate');openAuth()}
 async function resumeLast(){const last=LS.get('sb.last',null);if(!db.on()||!last)return;try{const [r]=await db.q('projects?select=id,updated_at&id=eq.'+encodeURIComponent(last));if(!r){if(S.projectId===last){S.projectId=null;setCloud('none','Not saved · tap')}return}
  const sv=LS.get('sb.proj',null);if(S.projectId!==last||Date.parse(r.updated_at)>(sv?.savedAt||0)+1000)openProject(last);else setCloud('ok','Saved ✓')}catch(e){setCloud('err','Offline')}}
-function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.email||'Account').split('@')[0]:'Sign in';b.classList.toggle('in',!!u)}
+function paintAuth(){const b=$('#authBtn'),u=auth.user();b.textContent=u?(u.email||'Account').split('@')[0]:'Sign in';b.classList.toggle('in',!!u);const a=$('#auth2'),l=$('#acctL');if(a)a.textContent=u?'Account':'Sign in';if(l)l.textContent=u?(u.email||'Account'):'Not signed in'}
 let authEmail=LS.get('sb.email',''),AMODE='in';
 function openAuth(msg){const u=auth.user(),body=$('#authBody');$('#authOv').classList.add('show');if(!u&&$('#authOv').classList.contains('gate'))msg=null;
  if(u){$('#authH').textContent='Account';body.innerHTML=`<p class="hint">Signed in as <b style="color:var(--ink)">${esc(u.email)}</b>. Your projects, sounds and vocal takes sync to every device where you sign in.</p><div class="gr"><button id="aSetPw">Set / change password</button><span class="grow"></span><button id="aOut" class="danger">Sign out</button></div>`;return}
