@@ -848,15 +848,15 @@ header#tp{padding:8px 12px 12px!important;position:relative;gap:4px!important}
 .th .knob .kb{fill:#0b1120;stroke:#0b1120;stroke-width:1}
 .th .knob .ka{stroke:var(--c)!important;stroke-width:3.4!important;opacity:1}
 .th .knob line{stroke:#f4f7fb!important;stroke-width:2.6!important}
-/* clips: solid track color, light notes */
-.clip,.sec{border-radius:10px!important}
-.clip{background:color-mix(in srgb,var(--c) 88%,#000)!important;border:1px solid color-mix(in srgb,var(--c) 70%,#fff)!important}
-.clip path{fill:#ffffffd9;stroke:#ffffffd9!important;opacity:.9}
-.clip b{text-transform:uppercase;letter-spacing:.08em;font-size:9px!important;color:#ffffffe6!important;opacity:.95!important;top:3px!important;left:8px!important}
-.clip.sel{background:var(--c)!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #0008,0 4px 14px color-mix(in srgb,var(--c) 50%,transparent)!important}
-.sec{background:color-mix(in srgb,var(--c) 85%,#000)!important;border:1px solid color-mix(in srgb,var(--c) 65%,#fff)!important}
-.sec.sel,.sec.open{background:var(--c)!important;border:2px solid #fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--c) 50%,transparent)!important}
-.sec .mn{height:5px!important;border-radius:3px!important;background:#ffffffe0!important;box-shadow:none}
+/* clips: tinted glass in the track color, notes/waveforms in the bright track color */
+.clip,.sec{border-radius:8px!important}
+.clip{background:color-mix(in srgb,var(--c) 16%,#0f1629)!important;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)!important}
+.clip path{fill:var(--c)!important;stroke:var(--c)!important;opacity:.95}
+.clip b{text-transform:uppercase;letter-spacing:.08em;font-size:9px!important;color:color-mix(in srgb,var(--c) 80%,#fff)!important;opacity:.95!important;top:3px!important;left:7px!important}
+.clip.sel{background:color-mix(in srgb,var(--c) 26%,#0f1629)!important;border:2px solid var(--c)!important;box-shadow:0 0 0 1px #0008,0 0 16px color-mix(in srgb,var(--c) 45%,transparent)!important}
+.sec{background:color-mix(in srgb,var(--c) 16%,#0f1629)!important;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)!important}
+.sec.sel,.sec.open{background:color-mix(in srgb,var(--c) 26%,#0f1629)!important;border:2px solid var(--c)!important;box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)!important}
+.sec .mn{height:5px!important;border-radius:3px!important;background:var(--c)!important;box-shadow:0 0 6px color-mix(in srgb,var(--c) 60%,transparent)!important}
 /* tool / action dock */
 #abar{background:#121b2e!important;border:1px solid #26334f!important;border-radius:18px!important;box-shadow:0 10px 28px #0009!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #abar button,#abar .tmode{background:#18223a!important;border:1px solid #2c3a5a!important;border-radius:11px!important;color:var(--sk-ink)!important;box-shadow:none}
@@ -914,7 +914,7 @@ header#tp{padding:8px 12px 12px!important;position:relative;gap:4px!important}
 #rhyPg .rname b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 #rhyPg .rhyrow .mini,#rhyPg .rhyrow .rremix{height:36px;min-height:36px}
 /* selected track: its clips light up */
-#rows .row.sel .clip,#rows .row.sel .sec{box-shadow:0 0 0 2px #ffffffcc,0 4px 16px color-mix(in srgb,var(--c) 55%,transparent)!important;filter:brightness(1.12)}
+#rows .row.sel .clip,#rows .row.sel .sec{border-color:var(--c)!important;box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent)!important;filter:brightness(1.1)}
 #rows .row.tdrag .th::before{border-color:var(--sk-lime)!important;box-shadow:0 8px 24px #000a}
 /* track panel: tidy icon row, inline rename, navy styling, clear the transport */
 .ticons{justify-content:flex-start!important;gap:10px!important;padding:8px 16px 10px!important;overflow:visible!important;flex:none}
