@@ -1087,6 +1087,23 @@ html body .mbox.mprog{background:var(--yellow)!important;border-color:var(--yell
 #rhyPg .padsel .rnm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 html body :is(.mremix,.rremix){display:flex!important;align-items:center;justify-content:center;padding:0!important}
 html body :is(.mremix,.rremix) svg{width:20px;height:20px;fill:none;stroke:var(--yellow);stroke-width:1.8;stroke-linejoin:round}
+#ctxCaret{position:fixed;z-index:81;width:12px;height:12px;background:var(--surface);border:1px solid var(--divider);transform:rotate(45deg);pointer-events:none}
+#ctxCaret.dn{border-right:0;border-bottom:0}#ctxCaret.up{border-left:0;border-top:0}
+html body .ctxon{outline:2px solid var(--yellow)!important;outline-offset:1px}
+html body #genCard:has(>.psl){display:flex!important;flex-direction:column;overflow:hidden!important;height:min(82vh,calc(100% - 24px));max-height:82vh}
+html body #genCard:has(>.psl)>*{flex:none}
+html body #genCard>.psl{flex:1 1 auto!important;height:auto!important;min-height:0;margin:0 calc(-1*var(--s3));padding:0 var(--s3)}
+#lib .genhd{display:flex!important;align-items:center;gap:var(--s2);width:100%;min-height:40px;padding:0 var(--s1)!important;background:transparent!important;border:0!important;color:var(--ink)!important;font-size:14px;text-align:left}
+#lib .genhd svg{width:18px;height:18px;fill:none;stroke:var(--yellow);stroke-width:1.8;stroke-linejoin:round;flex:none}
+#lib .genhd b{flex:1;font-weight:600}
+#lib .genhd .gchev{width:8px;height:8px;border-right:1.8px solid var(--ink2);border-bottom:1.8px solid var(--ink2);transform:rotate(-135deg);margin:4px var(--s1) 0;transition:transform .15s}
+#lib .gen.shut .gchev{transform:rotate(45deg);margin-top:-4px}
+#lib .gen.shut>:not(.genhd){display:none!important}
+#rows .clip,#rows .sec{box-sizing:border-box;border-right:3px solid var(--bg)!important;border-left:3px solid color-mix(in srgb,var(--c) 55%,#000)!important}
+html body #rhyPg .padsel .rx{position:relative;width:40px;height:40px!important;min-height:40px!important;padding:0!important;background:transparent!important;color:var(--ink)!important;border:0!important;border-radius:var(--r2)!important;flex:none}
+html body #rhyPg .padsel .rx svg{width:20px;height:20px;stroke:currentColor!important;fill:none}
+html body #rhyPg .padsel.padsel .rx.rx.rx.on.on{background:transparent!important;color:var(--yellow)!important}
+html body #rhyPg .padsel .rx.on::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--yellow)}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1131,6 +1148,7 @@ html body :is(.mremix,.rremix) svg{width:20px;height:20px;fill:none;stroke:var(-
   <div class="libh thdr"><button class="ib" data-home aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg></button><span class="thd"><b id="libH">Library</b><small class="thSub"></small></span><button class="ib" id="libClose" aria-label="Close">✕</button></div>
   <div class="libseg" id="libSeg"></div><div id="libOther" hidden></div>
   <div class="gen">
+   <button type="button" class="genhd" id="genHd" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><b>Generate a sound</b><i class="gchev"></i></button>
    <div class="gpw"><textarea id="gp" placeholder="Describe a sound… punchy 808 kick, dusty vinyl snare, warm Rhodes chord in C"></textarea><button id="gpX" type="button" aria-label="Clear prompt" hidden>✕</button></div>
    <div class="chips" id="chips"></div>
    <div class="gr"><select id="gd" aria-label="Length"><option value="">Auto length</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option><option value="15">15 s</option><option value="30">30 s</option></select>
@@ -1881,6 +1899,7 @@ const SFX_FN='https://jfqdjqhqumoqcoivjwbi.supabase.co/functions/v1/sampleboy-sf
 const IDEAS=['punchy 808 kick','dusty vinyl snare','warm Rhodes chord in C','vocal chop "hey"','analog brass stab in C'];
 const gpSync=()=>{$('#gpX').hidden=!$('#gp').value};$('#gp').addEventListener('input',gpSync);$('#gw').checked=!!LS.get('sb.wav',false);$('#gw').onchange=e=>LS.set('sb.wav',e.target.checked);$('#gpX').onclick=()=>{$('#gp').value='';gpSync();$('#gp').focus()};
 $('#chips').innerHTML=IDEAS.map(i=>`<button>${esc(i)}</button>`).join('');$('#chips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('#gp').value=e.target.textContent;gpSync()}};
+{const g=$('#lib .gen'),h=$('#genHd'),set=c=>{g.classList.toggle('shut',c);h.setAttribute('aria-expanded',String(!c));LS.set('sb.genshut',c)};set(LS.get('sb.genshut',false));h.onclick=()=>{const c=!g.classList.contains('shut');set(c);if(!c)setTimeout(()=>$('#gp').focus(),50)}}
 $('#gg').onclick=async()=>{const text=$('#gp').value.trim();if(!text)return toast('Describe a sound first');const tok=cfg.xi?null:await auth.fresh();if(!cfg.xi&&!tok)return openAuth('Sign in to generate sounds')
  const body={text,prompt_influence:.3};const d=parseFloat($('#gd').value);if(d)body.duration_seconds=d;if($('#gl').checked){body.loop=true;body.model='v2'}if(cfg.xi)body.model_id=body.loop?'eleven_text_to_sound_v2':'eleven_text_to_sound_v3';const wantWav=$('#gw').checked&&!body.loop;if(wantWav)body.format='wav'
  const b=$('#gg');b.disabled=true;b.textContent='Generating…';ensureCtx();
@@ -3119,9 +3138,15 @@ function setCloud(st,txt){const el=$('#cst');el.className='ib '+st;el.title=txt;
  el.innerHTML=CLOUD+(st==='ok'?'<path d="M9.5 13.5l2 2 3.5-3.5"/>':st==='err'?'<path d="M12 10v3M12 15.5v.1"/>':st==='busy'||st==='dirty'?'<path d="M9 14h.1M12 14h.1M15 14h.1"/>':'<path d="M12 11v5M10 14l2 2 2-2"/>')+'</svg>'}
 // ----- context menu -----
 function showCtx(x,y,items){const m=$('#ctx');m.innerHTML=items.map((it,i)=>it==='-'?'<hr>':it.html?it.html:`<button data-i="${i}" class="${it.danger?'danger':''}">${esc(it.label)}</button>`).join('');m.hidden=false;
- const w=m.offsetWidth,h=m.offsetHeight;m.style.left=clamp(x-w/2,8,innerWidth-w-8)+'px';m.style.top=clamp(y,8,innerHeight-h-8)+'px';
+ m.classList.remove('up','dn','anc');{const c=$('#ctxCaret');if(c)c.hidden=true}$$('.ctxon').forEach(b=>b.classList.remove('ctxon'));m.style.minWidth='';
+ const A=CTXA&&CTXA.isConnected&&performance.now()-CTXT<900&&CTXA.offsetParent?CTXA:null;
+ if(A){const r=A.getBoundingClientRect();m.style.minWidth=Math.min(innerWidth-16,Math.max(r.width,200))+'px';const w=m.offsetWidth,h=m.offsetHeight;
+  const below=r.bottom+6+h<=innerHeight-8&&(r.top<innerHeight*.55||r.top-6-h<8);const L=clamp(r.left+r.width/2-w/2<8||r.left+w>innerWidth-8?r.left+r.width/2-w/2:r.left,8,innerWidth-w-8);
+  m.style.left=L+'px';m.style.top=(below?r.bottom+6:Math.max(8,r.top-6-h))+'px';m.classList.add('anc',below?'dn':'up');A.classList.add('ctxon');let c=$('#ctxCaret');if(!c){c=document.createElement('i');c.id='ctxCaret';document.body.append(c)}c.className=below?'dn':'up';c.hidden=false;c.style.left=(L+clamp(r.left+r.width/2-L,16,w-16)-6)+'px';c.style.top=(below?r.bottom+6-6:r.top-6-6)+'px'}
+ else{const w=m.offsetWidth,h=m.offsetHeight;m.style.left=clamp(x-w/2,8,innerWidth-w-8)+'px';m.style.top=clamp(y,8,innerHeight-h-8)+'px'}
  m.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=items[+b.dataset.i];if(it.keep){it.fn(b);return}hideCtx();it.fn()};m._items=items}
-const hideCtx=()=>{const m=$('#ctx');m.hidden=true;m.innerHTML=''};
+let CTXA=null,CTXT=0;document.addEventListener('pointerdown',e=>{if(e.target.closest('#ctx'))return;CTXA=e.target.closest('button,select,.libname,[data-a],[role=button]');CTXT=performance.now()},true);
+const hideCtx=()=>{const m=$('#ctx');m.hidden=true;m.innerHTML='';const c=$('#ctxCaret');if(c)c.hidden=true;$$('.ctxon').forEach(b=>b.classList.remove('ctxon'))};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))hideCtx()},true);
 // ----- track menu (⋯ in the editor header, or long-press a track name) -----
 function loadInto(t,s,quiet){const was=lib.get(t.sampleId);t.sampleId=s.id;const fin=()=>{if(t.mode==='keys'&&s.buffer&&!s.tonal){const rt=detectRoot(s.buffer);if(rt!=null)setRoot(s,rt)}renderInsp()};if(s.buffer)fin();else loadSample(s).then(fin);
