@@ -1104,6 +1104,29 @@ html body #rhyPg .padsel .rx{position:relative;width:40px;height:40px!important;
 html body #rhyPg .padsel .rx svg{width:20px;height:20px;stroke:currentColor!important;fill:none}
 html body #rhyPg .padsel.padsel .rx.rx.rx.on.on{background:transparent!important;color:var(--yellow)!important}
 html body #rhyPg .padsel .rx.on::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--yellow)}
+/* sound selector: the primary focus wherever a sound is chosen */
+html body .sndsel{display:flex;align-items:stretch;gap:0;margin-bottom:var(--s2);background:var(--control);border-radius:var(--r2);border-left:4px solid var(--sc,var(--yellow));overflow:hidden;min-height:48px}
+html body .sndsel .mtsnd{flex:1;min-width:0;margin:0!important;height:auto!important;min-height:48px;border-radius:0!important;background:transparent!important;font-size:16px;font-weight:700}
+html body .sndsel .mtsnd svg{color:var(--sc,var(--yellow))}
+html body .sndsel .mtsnd:disabled{opacity:1}
+html body .sndsel .snav{flex:none;width:48px;min-height:48px;padding:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;display:flex;align-items:center;justify-content:center}
+html body .sndsel .snav+.mtsnd,html body .sndsel .mtsnd+.snav{border-left:1px solid var(--divider)!important}
+html body .sndsel .snav i{width:10px;height:10px;border-left:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:translateX(2px) rotate(45deg)}
+html body .sndsel .snav.nx i{transform:translateX(-2px) rotate(-135deg)}
+html body .sndsel .snav:active{background:var(--divider)!important}
+/* melody editor sound row */
+html body .msound .msel{flex:1 1 auto;min-width:0;margin:0;--sc:var(--yellow)}
+html body .msel .mpill{flex:1;min-width:0;min-height:48px!important;height:auto!important;background:transparent!important;border-radius:0!important;border-left:1px solid var(--divider)!important;border-right:1px solid var(--divider)!important;justify-content:flex-start}
+html body .msel .mpill b{font-size:16px!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .msel .mpill svg{color:var(--yellow);flex:none}
+html body .msel .pkchev{flex:none;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);opacity:.7;margin-left:auto}
+/* rhythm pad tool row: pad name group */
+html body #rhyPg .padsel .rnm{font-size:15px}
+html body #rhyPg .padsel .rnm b{font-weight:700}
+html body #rhyPg .padsel :is(.pnav,.rnm){background:var(--control)!important;border-radius:0!important;height:44px!important;min-height:44px!important;margin:0!important}
+html body #rhyPg .padsel .pnav[data-rv="-1"]{border-left:4px solid var(--coral)!important;border-radius:var(--r2) 0 0 var(--r2)!important}
+html body #rhyPg .padsel .pnav[data-rv="1"]{border-radius:0 var(--r2) var(--r2) 0!important;margin-right:var(--s2)!important}
+html body #rhyPg .padsel .pnav{font-size:24px!important;color:var(--ink)!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1463,7 +1486,7 @@ function abAct(k,el){const items=[...S.selSet].filter(o=>!isNote(o)),one=items.l
  if(k==='tfx'&&it)return openFx(it);
  if(k==='beat'&&it&&it.drum){S.sel=it.id;return editSecRhy(it,it.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len)||it.sections[0]||drumBlank(it,true))}
  if(k==='deltrk'&&it){if(DELARM!==it.id){DELARM=it.id;updAbar();toast('Tap the trash again to delete “'+it.name+'”');setTimeout(()=>{if(DELARM===it.id){DELARM=null;updAbar()}},3000);return}DELARM=null;stop();dropChain(it.id);const nm=it.name;S.tracks=S.tracks.filter(x=>x!==it);S.sel=S.tracks[0]?.id||null;clearSel();S.editSec=null;S.trackEd=false;S.optSec=null;renderArr();renderInsp();updSelbar();touched();updAbar();return toast('Deleted '+nm)}
- if((k==='snd'||k==='trim')&&it){const smp=lib.get(it.sampleId);if(!smp)return pickSample(it,x,y);return sndEdit({s:smp,o:it,title:`${it.name} · sound`,color:it.color,keys:true,onChange:()=>{renderInsp();renderArr()},fxOpen:()=>openFx(it),pick:()=>pickSample(it,x,y)})}
+ if((k==='snd'||k==='trim')&&it){const smp=lib.get(it.sampleId);if(!smp)return pickSample(it,x,y);return sndEdit({s:smp,o:it,title:`${it.name} · sound`,color:it.color,keys:true,onChange:()=>{renderInsp();renderArr()},fxOpen:()=>openFx(it),pick:()=>pickSample(it,x,y),step:d=>tonalStep(it,d)})}
  if(k==='edit'&&one){if(ot.clips.includes(one)){S.editClip=one;S.sel=ot.id;renderInsp();return updSelbar()}return openSec(ot,one)}
  if(k==='libm'||k==='librh'){LIBTGT=it&&(k==='librh'?it.drum:it.mode==='keys'&&!it.drum)?{id:it.id,at:Date.now()}:null;LIBAT=S.ins?Math.floor(S.ins.step/BAR())*BAR():null;return openLibM(k==='libm'?'mel':'rhy')}
  if(k==='sound'&&one)return pickSample(ot,x,y,'clip');
@@ -1644,7 +1667,7 @@ function stepSample(t,d){const cur=lib.get(t.sampleId);let L=t.mode==='keys'?ton
  if(t.mode==='audio')for(const c of t.clips)c.sampleId=nx.id;loadInto(t,nx,true);touched();renderInsp();if(!S.playing)loadSample(nx).then(()=>preview(nx))}
 $('#ibody').addEventListener('click',e=>{const st=e.target.closest('[data-tpstep]');if(st){const t=cur();if(t)stepSample(t,+st.dataset.tpstep);return}},true);
 $('#ibody').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;const t=cur();if(!t)return;const k=b.dataset.tp,r=b.getBoundingClientRect(),x=r.left+r.width/2,y=Math.max(60,r.top-380),smp=lib.get(t.sampleId),sc=S.optSec&&t.sections.includes(S.optSec)?S.optSec:null,here=()=>{S.ins={tid:t.id,step:t.mode==='keys'?Math.floor(curPos()/BAR())*BAR():Math.floor(curPos())}};
- if(k==='edsnd'){if(!smp)return pickSample(t,x,y);return sndEdit({s:smp,o:t,title:`${t.name} · sound`,color:t.color,keys:true,onChange:()=>renderInsp(),fxOpen:()=>openFx(t)})}
+ if(k==='edsnd'){if(!smp)return pickSample(t,x,y);return sndEdit({s:smp,o:t,title:`${t.name} · sound`,color:t.color,keys:true,onChange:()=>renderInsp(),fxOpen:()=>openFx(t),pick:()=>pickSample(t,x,y),step:d=>tonalStep(t,d)})}
  if(k==='snd')return pickSample(t,x,y);if(k==='csnd')return abAct('sound',b);
  if(k==='fx')return openFx(t);
  if(k==='write')return sc?openPrompt(t,sc):openPrompt(t,null,Math.floor(curPos()));
@@ -2372,6 +2395,7 @@ function padLeave(){if(!PADP)return;if(S.playing)stop();if(MB){mbCommit();MB=nul
 function padLayout(){const pg=PADP==='mel'?$('#melPg'):null;if(!pg)return;document.documentElement.style.setProperty('--padTop',Math.round(pg.getBoundingClientRect().bottom)+'px')}
 addEventListener('resize',()=>{if(PADP==='mel'){padLayout();fitMel()}});
 /* ---- Melody pad ---- */
+const tonalStep=(t,d)=>{const L=tonalList();if(!L.length)return null;let i=L.findIndex(x=>x.id===t.sampleId);const ns=L[(i+d+L.length)%L.length];loadInto(t,ns,true);return {s:ns}};
 const tonalList=()=>[...lib.values()].filter(s=>s.kind!=='take'&&!['drums','fx'].includes(catOf(s))).sort((a,b)=>catOf(a).localeCompare(catOf(b))||a.name.localeCompare(b.name));
 /* ---- Melody screen (mockup v4): name · sound · key/bars/progression · chord lane · roll · Add Chord · Draw/Select/Erase/Snap ---- */
 const PROGS={min:[['i–VI–III–VII',[[0,'m'],[8,''],[3,''],[10,'']]],['i–iv–v–i',[[0,'m'],[5,'m'],[7,'m'],[0,'m']]],['i–VII–VI–VII',[[0,'m'],[10,''],[8,''],[10,'']]],['i–iv–VII–III',[[0,'m'],[5,'m'],[10,''],[3,'']]],['i–VI–iv–V',[[0,'m'],[8,''],[5,'m'],[7,'']]],['i–III–VII–iv',[[0,'m'],[3,''],[10,''],[5,'m']]]],
@@ -2477,7 +2501,7 @@ function fitMel(){const sc=padSec();S.prPps=clamp((innerWidth-46-6)/sc.len,4,120
 function paintMel(){if(MELVIEW==='list')return paintMelList();document.body.classList.remove('mlist');const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),bars=sc.len/BAR(),k=melKey(),dirty=t.libId&&t.libSnap!==melSnap(t,sc),cur=sc.prog&&progFind(sc.prog)?progFind(sc.prog).n:(sc.chords?.length?'Custom':'');
  const keys=[];for(const q of KQS)for(let pc=0;pc<12;pc++)keys.push({pc,q});
  $('#melPg').innerHTML=`<div class="libbar" style="--mc:${t.libColor||'transparent'}"><button class="mback" data-mback aria-label="Close">✕</button><input id="mName" class="mname" value="${esc(t.libName||'')}" placeholder="Untitled Melody" maxlength="60" aria-label="Melody name">${dirty?'<i class="mdirty" title="Unsaved changes"></i>':''}<button class="mini" data-msave>Save</button><button class="mfold mbnc" data-mbounce aria-label="Bounce to audio" title="Bounce to audio"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 9v6M10 6v12M14 9v6"/><path d="M19 4v10M16 11l3 3 3-3M16 19h6"/></svg></button>${MB?`<span class="hint" style="font-size:11px;white-space:nowrap">${esc((mbTrack()?.name||'').slice(0,10))} · ${barsTxt(MB.sc.step,MB.sc.len).replace(/^Bars? /,'')}</span>`:'<button class="psend" data-msend>＋ Song</button>'}</div>
- <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="${MB?'Track effects':'Effects'}" title="${MB?'These are the track’s effects — the section plays exactly like this in the song':'Effects'}"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>${MB?'Track FX':'FX'}</span>${fxCount(t)?`<i class="fxn">${fxCount(t)}</i>`:''}</button><button class="mfold mtrim ${sndEdited(t)?'on':''}" data-mtrim aria-label="Trim sound"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></button></div>
+ <div class="msound"><div class="sndsel msel"><button class="snav" data-mv="-1" aria-label="Previous sound"><i></i></button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><i class="pkchev"></i></button><button class="snav nx" data-mv="1" aria-label="Next sound"><i></i></button></div><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="${MB?'Track effects':'Effects'}" title="${MB?'These are the track’s effects — the section plays exactly like this in the song':'Effects'}"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>${MB?'Track FX':'FX'}</span>${fxCount(t)?`<i class="fxn">${fxCount(t)}</i>`:''}</button><button class="mfold mtrim ${sndEdited(t)?'on':''}" data-mtrim aria-label="Trim sound"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></button></div>
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
   <label class="mbox"><small>Bars</small><select id="mBars">${[...new Set([1,2,4,8,bars])].sort((x,y)=>x-y).map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label>
   <button class="mbox mprog mpbtn" data-mprogs><b>${esc(sc.chords?.length?(cur||"Custom"):"Chords…")}</b></button>
@@ -2734,9 +2758,9 @@ const envBuf=o=>{const st=o.sStart||0,en=o.sEnd??1;return o.kenv?.length?o.kenv.
 const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.padFx&&padFxOn(o)));
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
-function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
- sheet(title||'Sound','wave',`${pick?`<button class="mtsnd" data-tpick><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span><i class="pkchev"></i></button>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
- {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick()}}
+function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
+ sheet(title||'Sound','wave',`${pick||step?`<div class="sndsel" style="--sc:${color||'#c9a6ff'}">${step?'<button class="snav" data-tstep="-1" aria-label="Previous sound"><i></i></button>':''}<button class="mtsnd" data-tpick ${pick?'':'disabled'}><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span>${pick?'<i class="pkchev"></i>':''}</button>${step?'<button class="snav nx" data-tstep="1" aria-label="Next sound"><i></i></button>':''}</div>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
+ {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick()};$$('#genCard [data-tstep]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=step(+b.dataset.tstep);if(!r)return;onChange&&onChange();const ns=r.s;sndEdit(Object.assign({},A,r));(ns.buffer?Promise.resolve():loadSample(ns)).then(()=>{if(!S.playing)preview(ns)})})}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
  const changed=()=>{touched();onChange&&onChange()};
  const rootOf=()=>{if(s.root!=null&&!keys)return s.root;if(s._dr===undefined&&s.buffer)s._dr=detectRoot(s.buffer);return keys?(s.root??s._dr??null):(s._dr??null)};
@@ -2771,7 +2795,7 @@ function sndEdit({s,o,title,color,onChange,keys,fxOpen,pick}){if(!s)return toast
   if(b.dataset.tsave!=null){const d={sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0};card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=null;return askName('Save sound preset',s.name+(sndEdited(o)?' (edited)':''),n=>savePreset('sound',n,d))}
   if(b.dataset.tp!=null)return prev();
   if(b.dataset.tr!=null){o.sStart=0;o.sEnd=1;o.kenv=null;o.tune=0;changed();draw()}}}
-function melTrim(){const t=padTrack('mel');sndEdit({s:lib.get(t.sampleId),o:t,title:'Sound',color:t.libColor,keys:true,onChange:paintMel})}
+function melTrim(){const t=padTrack('mel');sndEdit({s:lib.get(t.sampleId),o:t,title:'Sound',color:t.libColor,keys:true,onChange:paintMel,step:d=>tonalStep(t,d)})}
 // rhythm pads: settings live in t.pfx[pad]
 const padOpts=(t,pi)=>{if(!t.pfx)t.pfx=Array(16).fill(null);return t.pfx[pi]||(t.pfx[pi]={})};
 const padClip=pf=>!pf||!sndEdited(pf)?{}:{ts:pf.sStart||0,te:pf.sEnd??1,pitch:pf.tune||0,...(pf.kenv?{env:envBuf(pf)}:{})};
@@ -2783,7 +2807,7 @@ function padChainFor(c,tr,pi,dest){const o=tr.pfx[pi],id=`${tr.id}:p${pi}`;
  if(c===ctx){if(!chains.has(id)){const n=makeChain(ctx,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});chains.set(id,n)}return chains.get(id)}
  const M=c.__pc||(c.__pc=new Map());if(!M.has(id)){const n=makeChain(c,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});M.set(id,n)}return M.get(id)}
 function openPadFx(t,pi){const o=padOpts(t,pi);o.id=`${t.id}:p${pi}`;o.name=`Pad ${pi+1} · ${(lib.get(t.pads[pi])?.name||'').slice(0,18)}`;o.padFx=true;if(!Array.isArray(o.fx))o.fx=[];if(o.vol==null)o.vol=1;for(const k of ['pan','low','mid','high'])if(o[k]==null)o[k]=0;openFx(o)}
-function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi]);if(!s)return toast('Load a sound onto this pad first');sndEdit({s,o:padOpts(t,pi),title:`Pad ${pi+1}`,color:'#f0733f',onChange:renderRhy,fxOpen:()=>openPadFx(t,pi)})}
+function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi]);if(!s)return toast('Load a sound onto this pad first');sndEdit({s,o:padOpts(t,pi),title:`Pad ${pi+1}`,color:'#f0733f',onChange:renderRhy,fxOpen:()=>openPadFx(t,pi),pick:()=>pickSample(t,20,120,ns=>{rhySetPad(pi,ns);setTimeout(rhyEdit,60)}),step:d=>{const L=drumList(lib.get(t.pads[pi]));if(!L.length)return null;let i=L.findIndex(x=>x.id===t.pads[pi]);const ns=L[(i+d+L.length)%L.length];rhySetPad(pi,ns);return {s:ns,o:padOpts(t,pi)}}})}
 
 /* ---------- melody: play a saved rhythm behind the melody ---------- */
 function linkRhythm(r){for(const t of S.tracks.filter(t=>t.pad==='mbk'))dropChain(t.id);S.tracks=S.tracks.filter(t=>t.pad!=='mbk');
