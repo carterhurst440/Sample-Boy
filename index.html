@@ -1385,7 +1385,7 @@ function makeChain(c,t,dest){const n={input:c.createGain(),fx:new Map(),low:c.cr
  let last=n.input;for(const f of t.fx||[]){if(!f.on)continue;const u=FX[f.type].build(c);u.set(f);last.connect(u.in);last=u.out;n.fx.set(f.id,u)}
  n.low.type='lowshelf';n.low.frequency.value=200;n.mid.type='peaking';n.mid.frequency.value=1200;n.mid.Q.value=.9;n.high.type='highshelf';n.high.frequency.value=5000;
  last.connect(n.low);n.low.connect(n.mid);n.mid.connect(n.high);n.high.connect(n.vol);n.vol.connect(n.pan);n.pan.connect(dest);applyChain(n,t);return n}
-function applyChain(n,t){n.low.gain.value=t.low;n.mid.gain.value=t.mid;n.high.gain.value=t.high;n.vol.gain.value=audible(t)?t.vol:0;n.pan.pan.value=t.pan}
+function applyChain(n,t){const f=(v,d)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:d;n.low.gain.value=f(t.low,0);n.mid.gain.value=f(t.mid,0);n.high.gain.value=f(t.high,0);n.vol.gain.value=audible(t)?f(t.vol,1):0;n.pan.pan.value=f(t.pan,0)}
 function chainFor(t){ensureCtx();if(!chains.has(t.id))chains.set(t.id,makeChain(ctx,t,master));return chains.get(t.id)}
 const syncChains=()=>{for(const t of S.tracks)if(chains.has(t.id))applyChain(chains.get(t.id),t)};
 function dropChain(id){const n=chains.get(id);if(n){const old=n;setTimeout(()=>{try{old.pan.disconnect()}catch(e){}},1500);chains.delete(id)}}
