@@ -710,6 +710,10 @@ body.rlist #rhyPg{overflow-y:auto;gap:10px;padding:8px 12px 16px}
 #aura .a4{width:75vw;height:50vh;right:-20vw;bottom:10vh;background:radial-gradient(closest-side,#f472b6,#f472b600);opacity:calc(.03 + var(--all)*.3);transform:scale(calc(.85 + var(--all)*.25));animation:ad4 29s ease-in-out infinite alternate}
 @keyframes ad1{to{translate:18vw -8vh}}@keyframes ad2{to{translate:30vw 14vh}}@keyframes ad3{to{translate:-26vw 22vh}}@keyframes ad4{to{translate:-34vw -20vh}}
 @media (prefers-reduced-motion:reduce){#aura{display:none}}
+#updBtn{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;border:0;background:#d4f36b;color:#141517;font:600 14px system-ui,-apple-system,sans-serif;box-shadow:0 8px 28px #000a;white-space:nowrap;animation:updIn .3s cubic-bezier(.2,.8,.2,1)}
+#updBtn i{width:8px;height:8px;border-radius:50%;background:#141517;animation:updPulse 1.4s ease-in-out infinite}
+#updBtn span{font-weight:500;opacity:.75}#updBtn:disabled{opacity:.7}
+@keyframes updIn{from{opacity:0;transform:translate(-50%,-12px)}}@keyframes updPulse{50%{opacity:.25}}
 
 /* vibe out mode: the aura becomes the backdrop */
 html{background:var(--bg)}
@@ -3070,6 +3074,15 @@ $('#authBody').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id
 $('#snap').value=String(S.snap);requestAnimationFrame(frame);
 addEventListener('hashchange',async()=>{if(await auth.fromHash())afterSignIn()});
 (async()=>{await auth.fromHash();paintAuth();if(db.on())enterApp();else showGate()})();
+/* ---------- update check: when a newer deploy is live, show a tap-to-reload pill ---------- */
+(function updCheck(){let base=null,shown=false,busy=false;
+ const sig=async()=>{const r=await fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
+ const show=()=>{if(shown)return;shown=true;const b=document.createElement('button');b.id='updBtn';b.innerHTML='<i></i><b>New version</b><span>Tap to reload</span>';
+  b.onclick=async()=>{b.disabled=true;b.querySelector('span').textContent='Saving…';
+   try{if(!NOPROJ()){LS.set('sb.proj',{...ser(),savedAt:Date.now()});if(db.on()&&S.projectId)await cloudSave()}}catch(e){}
+   location.reload()};document.body.appendChild(b)};
+ const check=async()=>{if(shown||busy||document.hidden||!navigator.onLine)return;busy=true;try{const s=await sig();if(base===null)base=s;else if(s!==base)show()}catch(e){}busy=false};
+ check();setInterval(check,3*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check);addEventListener('pageshow',e=>{if(e.persisted)check()})})();
 }
 </script>
 </body></html>
