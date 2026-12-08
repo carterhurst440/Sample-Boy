@@ -848,7 +848,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-4</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-5</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1921,7 +1921,7 @@ function drumifyT(t){if(t.mode!=='audio'||!t.rhyId||!t.clips.length||!t.clips.ev
  t.sections=[{step:lo,len:Math.max(BAR(),hi-lo),notes:t.clips.map(c=>({step:c.step-lo,len:1,note:DRUM0+c.pad,vel:1}))}];t.pads=pads;t.clips=[];t.mode='keys';t.drum=true;t.res=t.res||2;return t}
 function padEnter(k){layoutDrawer();if(S.playing)stop();if(!PADST)PADST={sel:S.sel,editSec:S.editSec,editClip:S.editClip,trackEd:S.trackEd,sel2:[...S.selSet]};PADP=k;padTrack('mel');padTrack('rhy');renderTitle();
  document.body.classList.toggle('padmel',k==='mel');document.body.classList.toggle('padrhy',k==='rhy');document.body.classList.toggle('padsec',k==='sec');
- if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=ms;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
+ if(k==='mel'){const t=padTrack('mel');PADST.prz=PADST.prz||[S.prPps,S.rh,S.snap,S.noteLen];S.erase=false;if(!S.psel)S.draw=true;{const ms=LS.get('sb.msnap',2);S.snap=1;S.noteLen=ms}fitMel();S.sel=t.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#melPg').classList.add('show');paintMel();renderInsp();padLayout()}
  else if(k==='sec'){S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#secPg').classList.add('show');renderInsp();renderSec()}
  else{S.editSec=null;S.editClip=null;S.trackEd=false;S.selSet=new Set();$('#rhyPg').classList.add('show');renderInsp();renderRhy()}}
 function padLeave(){if(!PADP)return;if(S.playing)stop();if(MB){mbCommit();MB=null}if(RB){rbCommit();const t=rbTrack();if(t&&RB.sc.auto&&!RB.sc.notes.length)t.sections=t.sections.filter(x=>x!==RB.sc);else delete RB.sc.auto;RB=null}PADP=null;S.erase=false;if(PADST?.prz){[S.prPps,S.rh,S.snap,S.noteLen]=PADST.prz;livePr()}dropPrev();dropRPrev();document.body.classList.remove('padmel','padrhy','padsec','mlist','rlist');$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show');
@@ -2062,13 +2062,13 @@ $('#ibody').addEventListener('pointerdown',e=>{if(!(PADP==='mel'&&S.erase))retur
 $('#ibody').addEventListener('pointermove',e=>{if(mErase)mEraseAt(e)},true);
 addEventListener('pointerup',()=>{if(mErase){const n=mErase.n;mErase=null;if(n){S.selSet=new Set();touched();paintNotes()}}});
 function mEraseAt(e){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.nt');if(!el)return;const sc=S.editSec,n=sc?.notes[+el.dataset.i];if(!n)return;sc.notes.splice(sc.notes.indexOf(n),1);mErase.n++;paintNotes()}
-function melTools(tl){const sn=S.snap>=4?4:S.snap>=2?2:1;
+function melTools(tl){const sn=S.noteLen>=4?4:S.noteLen>=2?2:1;
  tl.innerHTML=`<div class="mtools"><button class="mremix" data-mremix aria-label="Write it or remix with AI">✨</button><div class="mrhy mrsel ${PADO.melRhy?'on':''}"><button data-mrt aria-label="Rhythm on/off"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M7 3l4 5M17 3l-4 5"/></svg><b>${esc(PADO.melRhyName||'Rhythm')}</b></button><button data-mrp aria-label="Choose rhythm">▾</button></div><i class="msep"></i><button data-mt="draw" aria-label="Draw" class="${S.draw&&!S.erase&&!S.psel?'on':''}"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button><button data-mt="select" aria-label="Select" class="${S.psel?'on':''}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/></svg></button><button data-mt="erase" aria-label="Erase" class="${S.erase?'on':''}"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-9 9H7l-3-3z"/><path d="M11 9l5 5M7 18h13"/></svg></button><i class="msep"></i>
- <label class="msnap" aria-label="Snap"><svg viewBox="0 0 24 24"><path d="M4 4v16M10 4v16M16 4v16M22 4v16" stroke-dasharray="2 2"/></svg><select id="mSnap"><option value="4" ${sn===4?'selected':''}>1/4</option><option value="2" ${sn===2?'selected':''}>1/8</option><option value="1" ${sn===1?'selected':''}>1/16</option></select></label></div>`}
+ <label class="msnap" aria-label="New note length" title="Length of new notes (notes always move on the 1/16 grid)"><svg viewBox="0 0 24 24"><path d="M4 4v16M10 4v16M16 4v16M22 4v16" stroke-dasharray="2 2"/></svg><select id="mSnap"><option value="4" ${sn===4?'selected':''}>1/4</option><option value="2" ${sn===2?'selected':''}>1/8</option><option value="1" ${sn===1?'selected':''}>1/16</option></select></label></div>`}
 $('#itools').addEventListener('click',e=>{if(PADP!=='mel')return;const b=e.target.closest('[data-mt],[data-addch]');if(!b)return;e.stopPropagation();const sc=padSec();
  if(b.dataset.addch!=null){const B=BAR(),cells=melChordCells(sc),c=cells.find(x=>!x.name)||cells.find(x=>x.step<=Math.floor(curPos())%sc.len&&x.step+x.len>Math.floor(curPos())%sc.len)||cells[0];return melChordPick(c)}
  const m=b.dataset.mt;S.draw=m==='draw';S.psel=m==='select';S.erase=m==='erase';renderInsp()},true);
-$('#itools').addEventListener('change',e=>{if(e.target.id!=='mSnap')return;S.snap=+e.target.value;S.noteLen=S.snap;LS.set('sb.msnap',S.snap);renderInsp()});
+$('#itools').addEventListener('change',e=>{if(e.target.id!=='mSnap')return;S.snap=1;S.noteLen=+e.target.value;LS.set('sb.msnap',S.noteLen);renderInsp()});
 
 function sendMel(btn){const t=padTrack('mel'),sc=padSec();if(!sc.notes.length)return toast('Write some notes first');const r=btn.getBoundingClientRect(),s=lib.get(t.sampleId);
  const at=S.loop&&S.loopEnd>S.loopStart?S.loopStart:Math.floor(S.pos/BAR())*BAR(),put=tt=>{const len=Math.min(sc.len,total()-at);tt.sections=tt.sections.filter(q=>!(q.step<at+len&&q.step+q.len>at));
