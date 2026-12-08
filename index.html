@@ -1076,6 +1076,15 @@ html body :is(.mbox,.msnap){background:var(--bg)!important;border:1px solid var(
 html body :is(#genOv,.ov,#lib,.page,.padpg,#insp,#itools) :is(.mbox,.msnap) select,html body :is(.mbox,.msnap) select{background:transparent!important;border:0!important;box-shadow:none!important;outline:none}
 html body :is(.mbox,.msnap):focus-within{border-color:var(--yellow)!important}
 html body .mbox.mprog{background:var(--yellow)!important;border-color:var(--yellow)!important}
+/* rhythm pad: the pad tool row docks at the bottom as a flat strip (like the melody tools) */
+#rhyPg{display:flex!important;flex-direction:column}
+#rhyPg .padsel{order:99;position:sticky;bottom:0;z-index:5;margin:auto calc(-1*var(--s3)) 0!important;padding:var(--s1) var(--s2)!important;background:var(--surface)!important;border-top:1px solid var(--divider);gap:2px!important;min-height:52px}
+#rhyPg .padsel button{background:transparent!important;min-height:40px}
+#rhyPg .padsel .msb{min-width:36px;height:32px!important;min-height:32px!important;background:var(--control)!important;color:var(--ink2)!important;border-radius:var(--r1)!important}
+#rhyPg .padsel .msb.s.on{background:var(--yellow)!important;color:var(--onyellow)!important}
+#rhyPg .padsel .msb.m.on{background:var(--coral)!important;color:var(--onyellow)!important}
+#rhyPg .padsel .rnm{flex:1;min-width:0;text-align:left}
+#rhyPg .padsel .rnm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
