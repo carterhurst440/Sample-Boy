@@ -980,6 +980,11 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #dgrab.drag i,#dgrab:active i{background:var(--yellow)!important}
 #insp .ihead,#insp .ihead2{touch-action:none;cursor:row-resize}
 #insp .ihead :is(button,input,select),#insp .ihead2 :is(button,input,select){cursor:auto;touch-action:manipulation}
+/* start-with sheet: app line icons in a quiet tile */
+.startc .sci{grid-row:span 2;align-self:center;justify-self:center;width:40px;height:40px;border-radius:var(--r2);background:var(--control);display:grid;place-items:center;color:var(--ink);font-size:0}
+.startc .sci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.startc button[data-rs="gen"] .sci{color:var(--yellow)}
+.startc small{white-space:normal}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2216,10 +2221,10 @@ function genKit(){const pool=[...lib.values()].filter(x=>x.kind!=='take'&&!x.loo
 function drumBlank(t,auto){let sc=t.sections.find(x=>curPos()>=x.step&&curPos()<x.step+x.len);if(sc)return sc;const st=Math.floor(curPos()/BAR())*BAR();sc={step:Math.min(st,Math.max(0,total()-BAR()*2)),len:Math.min(BAR()*2,total()),notes:[]};if(auto)sc.auto=true;t.sections.push(sc);touched();return sc}
 /* first stop for a new / empty Rhythm track: saved rhythm, saved pad kit, generated kit, or blank */
 function rhyStart(t){const kits=presetsOf('kit');
- sheet(`${t.name} — start with`,'spark',`<div class="startc"><button data-rs="rhythm"><span>🥁</span><b>A saved rhythm</b><small>Drop one of your rhythms here</small></button>
-  <button data-rs="kit" ${kits.length?'':'disabled'}><span>🎛</span><b>A saved pad kit</b><small>${kits.length?kits.length+' saved':'None saved yet — save pads from the beat pad'}</small></button>
-  <button data-rs="gen"><span>✨</span><b>Generate a kit</b><small>Pick 16 sounds from your library that work together</small></button>
-  <button data-rs="blank"><span>▦</span><b>Empty beat pad</b><small>Start from the default kit</small></button></div><div class="rskits" hidden></div>`);
+ sheet(`${t.name} — start with`,'spark',`<div class="startc"><button data-rs="rhythm"><span class="sci"><svg viewBox="0 0 24 24">${IC.drum}</svg></span><b>A saved rhythm</b><small>Drop one of your rhythms here</small></button>
+  <button data-rs="kit" ${kits.length?'':'disabled'}><span class="sci"><svg viewBox="0 0 24 24">${IC.book}</svg></span><b>A saved pad kit</b><small>${kits.length?kits.length+' saved':'None saved yet — save pads from the beat pad'}</small></button>
+  <button data-rs="gen"><span class="sci"><svg viewBox="0 0 24 24">${IC.spark}</svg></span><b>Generate a kit</b><small>Pick 16 sounds from your library that work together</small></button>
+  <button data-rs="blank"><span class="sci"><svg viewBox="0 0 24 24">${IC.addbox}</svg></span><b>Empty beat pad</b><small>Start from the default kit</small></button></div><div class="rskits" hidden></div>`);
  const open=()=>{closeSheet();const sc=drumBlank(t,true);editSecRhy(t,sc)};
  $('#genCard').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='x')return closeSheet();
   if(b.dataset.rs==='rhythm'){closeSheet();LIBTGT={id:t.id,at:Date.now()};LIBAT=Math.floor(curPos()/BAR())*BAR();return openLibM('rhy')}
