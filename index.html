@@ -952,6 +952,31 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #tabs button.on::after{content:"";position:absolute;left:24%;right:24%;bottom:0;height:3px;border-radius:2px;background:var(--sk-lime)}
 #tabs button.on svg,#tabs button.on{text-shadow:none}
 @media(min-width:761px){#tabs button.on::after{left:calc(50% - 50px);right:calc(50% - 50px)}}
+/* ===== fewer borders: separate with fills, keep outlines only for selection ===== */
+#rows .row:not(.loopr):not(.ruler):not(.addrow) .th::before{border:0!important;background:#151e33!important}
+#rows .row.sel .th::before{border:0!important;background:color-mix(in srgb,var(--c) 16%,#151e33)!important}
+#rows .row.tdrag .th::before{border:0!important;background:#1c2742!important}
+.row:not(.loopr):not(.ruler):not(.addrow) .lane{border-top:0!important;border-bottom:0!important}
+.th .msb{border:0!important;background:#1e2943!important;color:#c9d2e3!important}
+.th .msb.s.on{background:var(--lime)!important}
+.th .msb.m.on{background:#ff5f57!important}
+.ruler .th .trkhd{border:0!important;background:#151e33!important}
+.addt2{border:0!important;background:#1e2943!important}
+.ruler .lane{border-top:0!important}
+#loopreg{border:0!important}
+#abar{border:0!important;box-shadow:0 8px 24px #0007!important}
+#abar button,#abar .tmode{border:0!important}
+#abar .absep{opacity:.35}
+#transport{border:0!important}
+#tabs{border-top:0!important}
+.ticons .ti{border:0!important}
+.ticons .ti.pri{background:#a855f733!important}
+.ticons .ti.lit{background:#fbbf2426!important}
+.ticons .tsep{border-left:0!important}
+.clip,.sec{border-color:color-mix(in srgb,var(--c) 28%,transparent)!important}
+header#tp::after{display:none!important}
+#songBtn{overflow:hidden!important;min-width:0!important}
+#ttlSub,#ttlName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
 
 <header id="tp">
