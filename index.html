@@ -403,7 +403,7 @@ body.multi #selbar{display:none!important}
 html,body{overflow-x:hidden}#songOv,#songOv .pg{overflow-x:hidden;touch-action:pan-y}#songOv .pg *{min-width:0;max-width:100%;box-sizing:border-box}#songOv .plisten,#songOv .plisten span,#songOv .plisten small,#songOv .plisten b{white-space:normal;overflow-wrap:anywhere}
 .li.newgen{background:#d4f36b22;box-shadow:inset 3px 0 0 var(--lime);animation:ngpulse 1.2s ease 3}@keyframes ngpulse{50%{background:#d4f36b44}}
 .ticons{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:14px 16px 6px;flex-wrap:nowrap;overflow:hidden}.ticons .ti{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px;display:grid;place-items:center}.ticons .ti svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ticons .ti b{font-size:15px}
-.ticons .ti.pri{background:#5b2b8640;border-color:#8a4fc4}.ticons .ti.on{background:var(--lime);color:#141517;border-color:var(--lime)}.ticons .ti.dng{color:#ff8a7a}.ticons .ti{position:relative}.ticons .ti.lit{background:#d9f26a22;border-color:var(--lime);color:var(--lime)}.ticons .tsep{width:6px;flex:none}.tpstep{padding:14px 16px 0}.ihead2{padding:2px 16px 0!important;min-height:0!important}.ihead2 b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticons .ti.pri{background:#5b2b8640;border-color:#8a4fc4}.ticons .ti.on{background:var(--lime);color:#141517;border-color:var(--lime)}.ticons .ti.dng{color:#ff8a7a}.ticons .ti{position:relative}.ticons .ti.lit{background:#d9f26a22;border-color:var(--lime);color:var(--lime)}.ticons .tsep{width:2px;flex:none}.ticons .ti.arm{background:#e8344a;border-color:#e8344a;color:#fff}@media (max-width:420px){.ticons{gap:3px;padding-left:12px;padding-right:12px}.ticons .ti{width:36px;height:38px;min-height:38px}}.tpstep{padding:14px 16px 0}.ihead2{padding:2px 16px 0!important;min-height:0!important}.ihead2 b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ibody .inst,#ibody .inst{padding:14px 16px 16px;gap:16px}#ibody .iknobs{justify-content:space-between;gap:10px}
 .tpan{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px 4px}.tpan button{min-height:50px;font-size:13px;line-height:1.15;border-radius:12px;padding:4px 6px}
 .tpan button.pri{background:#5b2b8640;border-color:#8a4fc4}.tpan button.dng{color:#ff8a7a}.tpan2{display:flex;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}.tpan2 button{flex:1;min-height:36px;font-size:12px;border-radius:10px}.tpan2 button.on{background:var(--acc,#f0733f);color:#111}
@@ -852,7 +852,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-18</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-19</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1239,7 +1239,7 @@ function trackPanel(t,smp){const cb=S.cb||[],pk=t.mode==='keys'&&!t.drum?cb.some
  const ic=t.drum?TPI('beat','drum','Open beat pad','pri')+TPI('insrhy','book','Insert a saved rhythm')+TPI('genkit','spark','New kit from my sounds')+TPFX(t)+(pk?TPI('paste','paste','Paste at playhead'):TPI('region','addbox','Empty section'))
   :t.mode==='keys'?TPI('write','spark','Write it (AI)','pri')+TPI('edsnd','trim','Trim · shape · tune the sound')+TPFX(t)+TPI('insmel','book','Insert a saved melody')+(pk?TPI('paste','paste','Paste at playhead'):TPI('region','addbox','Empty section'))
   :TPI('inssmp','addnote','Place at playhead','pri')+TPFX(t)+TPI('selall','marq','Select all clips')+(pk?TPI('paste','paste','Paste at playhead'):'');
- return `${stepper}<div class="ticons">${ic}<i class="tsep"></i>${TPI('mute','M',t.mute?'Unmute':'Mute',t.mute?'on':'')}${TPI('solo','S',t.solo?'Unsolo':'Solo',t.solo?'on':'')}${TPI('more','more','More: rename, move, delete…')}</div>`}
+ return `${stepper}<div class="ticons">${ic}<i class="tsep"></i>${TPI('mute','M',t.mute?'Unmute':'Mute',t.mute?'on':'')}${TPI('solo','S',t.solo?'Unsolo':'Solo',t.solo?'on':'')}${TPI('deltrk','trash','Delete track','dng')}${TPI('more','more','More: rename, move, color…')}</div>`}
 function secPanel(t,sc){const cb=S.cb||[];return `<div class="tphead"><b>${esc(sc.gen?.title||'MIDI section')}</b> · ${barsTxt(sc.step,sc.len)} · ${sc.notes.length} notes on ${esc(t.name)}</div><div class="tpan">
  ${TPB('notes','✎ Edit<br>notes','pri')+TPB('write','✨ Write it','pri')+TPB('savemel','💾 Save as<br>melody')+TPB('dup','⧉ Duplicate')+TPB('copy','Copy')+(cb.length?TPB('paste','📋 Paste at<br>playhead'):TPB('split','✂ Split at<br>playhead'))}</div>
  <div class="tpan2">${TPB('longer','+1 bar')}${TPB('shorter','−1 bar')}${TPB('track','Track options')}${TPB('del','Delete','dng')}</div>`}
@@ -1266,6 +1266,7 @@ $('#ibody').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');i
  if(k==='selall'){S.trackEd=false;return selectTrack(t)}
  if(k==='mute'||k==='solo'){t[k]=!t[k];syncChains();touched();return renderInsp()}
  if(k==='ren'){const n=(prompt('Track name',t.name)||'').trim();if(n){t.name=n;touched();renderInsp()}return}
+ if(k==='deltrk'){if(!b.classList.contains('arm')){b.classList.add('arm');toast('Tap the trash again to delete “'+t.name+'”');setTimeout(()=>b.classList.remove('arm'),3000);return}stop();dropChain(t.id);S.tracks=S.tracks.filter(x=>x!==t);S.sel=null;clearSel();S.editSec=null;S.trackEd=false;S.optSec=null;renderArr();renderInsp();updSelbar();save();return toast('Deleted '+t.name)}
  if(k==='more')return trackMenu(t,x,y);if(k==='track')return openTrackPanel(t);
  if(sc){if(k==='notes'){S.optSec=null;return openSec(t,sc)}if(k==='savemel')return saveSecAsMel(t,sc);if(k==='longer'||k==='shorter'){sc.len=clamp(sc.len+(k==='longer'?BAR():-BAR()),4,total()-sc.step);touched();return renderInsp()}
   if(k==='del'){t.sections=t.sections.filter(o=>o!==sc);S.optSec=null;clearSel();touched();renderInsp();updSelbar();return toast('Section deleted')}
