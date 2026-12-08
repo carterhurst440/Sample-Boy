@@ -1167,14 +1167,19 @@ html body #genCard .mtplay svg{width:20px;height:20px;fill:currentColor;stroke:n
 html body select:not(#__):not(#___){-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%2390949E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 12px!important;padding-right:34px!important;color:var(--ink)}
 html body :is(.mbox,.msnap,.mpillsel) select:not(#__):not(#___){background-image:none!important;padding-right:12px!important}
 html body .msnap select:not(#__):not(#___){padding-right:0!important}
-html body #rhyPg .bpad{overflow:visible!important;isolation:isolate;box-shadow:inset 3px 0 0 var(--pc)!important}
+html body #rhyPg .bpad:not(.empty){overflow:visible!important;isolation:isolate;background:var(--pc)!important;box-shadow:none!important}
+html body #rhyPg .bpad:not(.empty) b{color:#13151A!important;font-weight:700}
+html body #rhyPg .bpad.sel{outline:2px solid var(--ink)!important;outline-offset:2px!important}
+html body #rhyPg .bpad:not(.empty) .pknob circle{fill:#13151A55;stroke:#13151A66}
+html body #rhyPg .bpad:not(.empty) .pknob .pka{stroke:#13151A!important}
+html body #rhyPg .bpad:not(.empty) .pknob line{stroke:#13151A}
+html body #rhyPg .bpad.has i{background:#13151A!important}
+html body #rhyPg .bpad:is(.pm,.pq){opacity:.35}
 html body #rhyPg .bpad.empty{box-shadow:none!important}
-html body #rhyPg .bpad .plt{position:absolute;inset:0;border-radius:inherit;background:var(--pc);opacity:0;pointer-events:none;z-index:0}
+html body #rhyPg .bpad .plt{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none;z-index:0}
 html body #rhyPg .bpad>b,html body #rhyPg .bpad>i,html body #rhyPg .bpad>.pknob{position:relative;z-index:1}
 html body #rhyPg .bpad>i,html body #rhyPg .bpad>.pknob{position:absolute}
-html body #rhyPg .bpad.hit,html body #rhyPg .bpad.hit b{background:var(--surface)!important;color:inherit!important;box-shadow:inset 3px 0 0 var(--pc)!important}
-html body #rhyPg .bpad .pknob .pka{stroke:var(--pc)!important}
-html body #rhyPg .bpad.has i{background:var(--pc)!important}
+
 #ctx .pcolrow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:6px 8px 8px}
 #ctx .pcolrow button{width:26px;height:26px;min-height:26px!important;padding:0!important;border-radius:50%!important;background:var(--sw)!important;border:0!important;box-shadow:none}
 #ctx .pcolrow button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)!important}
@@ -2883,8 +2888,8 @@ function pkArc(v){const f=clamp(v/1.25,0,1),a0=-225*Math.PI/180,a1=a0+f*270*Math
 const PADCOLS=['#E78063','#EFC34E','#62CBB0','#AA98E5','#6FA8F5','#E77FB3','#A8D46A','#F2F1ED'];
 function padCol(t,i){return t?.pfx?.[i]?.col||'#E78063'}
 function padLight(p,vel){const L=p.querySelector('.plt');const v=clamp(vel??1,.35,1);if(!L||!L.animate)return;
- L.animate([{opacity:.95*v},{opacity:.55*v,offset:.18},{opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
- p.animate([{transform:'scale(.955)',boxShadow:`0 0 0 1px var(--pc),0 0 ${Math.round(26*v)}px ${Math.round(5*v)}px color-mix(in srgb,var(--pc) 70%,transparent)`},{transform:'scale(1)',boxShadow:'0 0 0 0 transparent'}],{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ L.animate([{opacity:.6*v},{opacity:.3*v,offset:.18},{opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
+ p.animate([{transform:'scale(.955)',filter:`brightness(${1+.35*v}) saturate(1.2)`,boxShadow:`0 0 0 1px var(--pc),0 0 ${Math.round(26*v)}px ${Math.round(5*v)}px color-mix(in srgb,var(--pc) 70%,transparent)`},{transform:'scale(1)',filter:'brightness(1) saturate(1)',boxShadow:'0 0 0 0 transparent'}],{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'})}
 document.addEventListener('click',e=>{const b=e.target.closest('#ctx [data-pcol]');if(!b)return;e.stopPropagation();const t=rhyNorm(padTrack('rhy')),i=+b.dataset.pi,o=padOpts(t,i);o.col=b.dataset.pcol;touched();hideCtx();renderRhy();const p=$(`#rhyPg .bpad[data-pad="${i}"]`);if(p)padLight(p,1)},true);
 function openPadFx(t,pi){const o=padOpts(t,pi);o.id=`${t.id}:p${pi}`;o.name=`Pad ${pi+1} · ${(lib.get(t.pads[pi])?.name||'').slice(0,18)}`;o.padFx=true;if(!Array.isArray(o.fx))o.fx=[];if(o.vol==null)o.vol=1;for(const k of ['pan','low','mid','high'])if(o[k]==null)o[k]=0;openFx(o)}
 function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi]);if(!s)return toast('Load a sound onto this pad first');sndEdit({s,o:padOpts(t,pi),title:`Pad ${pi+1}`,color:'#f0733f',onChange:renderRhy,fxOpen:()=>openPadFx(t,pi),pick:()=>pickSample(t,20,120,ns=>rhySetPad(pi,ns)),back:rhyEdit,step:d=>{const L=drumList(lib.get(t.pads[pi]));if(!L.length)return null;let i=L.findIndex(x=>x.id===t.pads[pi]);const ns=L[(i+d+L.length)%L.length];rhySetPad(pi,ns);return {s:ns,o:padOpts(t,pi)}}})}
