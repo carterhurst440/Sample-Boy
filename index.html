@@ -852,7 +852,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-12</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-13</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1609,8 +1609,11 @@ let CHAFTER=null,CHPRE=null;
 function chordsText(chords,len){const B=BAR(),cs=(chords||[]).filter(c=>c.step<len).sort((a,b)=>a.step-b.step);if(!cs.length)return null;
  const ls=cs.map(c=>Math.min(c.len,len-c.step));for(const k of [.5,1,2])if(ls.every(l=>l===k*B)&&cs.every((c,i)=>c.step===i*k*B))return {prog:cs.map(c=>c.name).join(' '),dpcB:k};
  const bars=Math.ceil(len/B),out=[];for(let i=0;i<bars;i++){const st=cs.filter(c=>c.step>=i*B&&c.step<(i+1)*B).map(c=>c.name);out.push(st.length?st.join(' '):'%')}return {prog:'| '+out.join(' | ')+' |',dpcB:1}}
-function melChords(){{const ps=padSec();CHPRE=chordsText(ps.chords,ps.len)}if(MB){const t=mbTrack(),sc=MB.sc;if(!t)return;mbCommit();S.editSec=sc;CHAFTER=(tt,nsc)=>editSecMel(tt,nsc);return openChords(t)}
- const pt=padTrack('mel');S.editSec=padSec();CHAFTER=()=>{paintMel();renderInsp()};openChords(pt)}
+function melChords(){const pt=padTrack('mel'),ps=padSec();CHPRE=chordsText(ps.chords,ps.len);
+ /* the sheet reads the open section once to know where to write; put the editor's own state straight back so closing the sheet leaves you in the melody editor */
+ const back=()=>{S.sel=pt.id;S.editSec=padSec();S.editClip=null;S.trackEd=false;renderInsp()};
+ if(MB){const t=mbTrack(),sc=MB.sc;if(!t)return;mbCommit();S.editSec=sc;openChords(t);CHAFTER=(tt,nsc)=>editSecMel(tt,nsc);return back()}
+ S.editSec=ps;openChords(pt);CHAFTER=()=>{paintMel();renderInsp()};back()}
 function writeChords(t,at){const txt=$('#cProg').value.trim();Object.assign(CH,{prog:txt,dpcB:+$('#cDpc').value,dpc:+$('#cDpc').value*BAR(),voicing:$('#cVo').value,bass:$('#cBass').value,bassT:$('#cBassT').value});LS.set('sb.chords2',CH);
  const r=parseProgL(txt,CH.dpc);if(!r.items.length)return toast('Type some chords first');const len=Math.max(BAR(),Math.ceil((r.items.at(-1).step+r.items.at(-1).len)/BAR())*BAR());
  const notes=genChordNotes(r.items,CH),bn=[];if(CH.bassOn)for(const it of r.items)for(const [x,l,iv] of BASS[CH.bass][1](it.len))if(x<it.len)bn.push({step:it.step+x,len:Math.min(l,it.len-x),note:bassNote(iv?(it.c.root+iv)%12:it.c.bass),vel:1});
