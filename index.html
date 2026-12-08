@@ -765,6 +765,8 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 #liveMic{position:relative}#liveMic.on{color:#141517!important;background:#ff6b8a!important;border-color:#ff6b8a!important;box-shadow:0 0 calc(4px + var(--lv,0)*22px) #ff6b8acc}
 #liveMic.on svg{stroke:#141517}
 /* iOS 26+ home-screen app: a solid fixed strip touching the top edge stops the system scroll-edge blur over the header */
+/* Library + Project are tab pages: the bottom tab bar switches between them, no close button */
+#libClose,#songOv .pgx{display:none!important}
 #edgeCap{display:none}
 @media (display-mode:standalone){#edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background-color:#141517;z-index:200}}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
