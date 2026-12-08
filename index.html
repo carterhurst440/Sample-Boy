@@ -771,6 +771,15 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
 /* app shell pinned to the real screen edges: iOS home-screen apps report a wrong 100dvh, which left a gap under the tabs and let pages overlap them */
 body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto!important;width:auto}
 body{padding-bottom:0!important}
+/* one shared header for the Studio, Library and Project tabs: same height, home button and title position */
+.thdr{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:5px 10px 4px!important;min-height:0!important;margin:0}
+.thdr>.ib{flex:none}
+.thd{display:grid;text-align:left;padding:0 4px;min-height:40px;line-height:1.2;flex:1 1 auto;min-width:0}
+.thd b{font-size:19px!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+.thd small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#songOv .pg>.thdr{margin:-12px -16px 0!important;background:var(--bg)}
+.thdr>.ib{min-width:40px!important;width:40px;max-width:none!important}
+#songOv .thdr #pgCloud{flex:none}
 #edgeCap{display:none}
 /* installed home-screen app (html.pwa is set by the small script in <head>) */
 html.pwa{--edgeClr:34px}
@@ -801,7 +810,7 @@ html.pwa #updBtn{top:calc(env(safe-area-inset-top) + var(--edgeClr) + 64px)}
 
 <main>
  <aside id="lib">
-  <div class="libh"><b id="libH">Library</b><button class="ib" id="libClose" aria-label="Close">✕</button></div>
+  <div class="libh thdr"><button class="ib" data-home aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg></button><span class="thd"><b id="libH">Library</b><small class="thSub"></small></span><button class="ib" id="libClose" aria-label="Close">✕</button></div>
   <div class="libseg" id="libSeg"></div><div id="libOther" hidden></div>
   <div class="gen">
    <div class="gpw"><textarea id="gp" placeholder="Describe a sound… punchy 808 kick, dusty vinyl snare, warm Rhodes chord in C"></textarea><button id="gpX" type="button" aria-label="Clear prompt" hidden>✕</button></div>
@@ -835,7 +844,7 @@ html.pwa #updBtn{top:calc(env(safe-area-inset-top) + var(--edgeClr) + 64px)}
 </nav>
 
 <div class="page" id="songOv"><div class="pg">
- <div class="pgh"><button class="ib pgx" data-pgx aria-label="Close">✕</button><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Project</b><span id="pgCloud" class="hint"></span></div>
+ <div class="pgh thdr"><button class="ib pgx" data-pgx aria-label="Close">✕</button><button class="ib" data-home aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg></button><span class="thd"><b>Project</b><small class="thSub"></small></span><span id="pgCloud" class="hint"></span></div>
  <button id="pListen" class="plisten"><svg viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 1 11 0c0 2.6-1.6 3.7-2.6 4.8-.9 1-1.1 1.7-1.4 3.2A2.4 2.4 0 0 1 11 19.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.3"/></svg><span><b>Listen &amp; build</b><small>Play a song nearby — get its tempo, chords, drums and melody as a sketch</small></span></button>
  <h4>Project name</h4><input id="pname" value="Untitled" aria-label="Project name">
  <h4>Tempo</h4><div class="box"><div class="tempo"><button id="bpmDn" aria-label="Slower">−</button><div class="tv"><input id="bpm" type="number" min="40" max="240" value="120" inputmode="numeric" aria-label="Tempo"><small>BPM</small></div><button id="bpmUp" aria-label="Faster">+</button></div><input id="bpmSl" class="lime" type="range" min="40" max="240" value="120" aria-label="Tempo slider"></div>
@@ -2989,6 +2998,9 @@ function leaveProject(){if(NOPROJ())return goHome();
  $('#genCard').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='x')return closeSheet();if(b.dataset.a==='hsave'){b.disabled=true;b.textContent='Saving…';try{await cloudSave()}catch(err){}goHome()}}}
 function enteredProject(){document.body.classList.remove('noproj','homeon');renderTitle()}
 $('#projBtn').onclick=leaveProject;
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))$('#projBtn').click()});
+(function thSub(){const f=()=>{const t=NOPROJ()?'':(S.name||'Untitled');$$('.thSub').forEach(s=>s.textContent=t)};const op=openPage;openPage=k=>{op(k);f()};$('#pname').addEventListener('input',e=>{$$('.thSub').forEach(s=>s.textContent=e.target.value.trim()||'Untitled')});f()})();
+
 $('#plist').onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const id=a.closest('.pr').dataset.id,k=a.dataset.a;
  if(k==='open')return openProject(id);
  try{if(k==='ren'){const cur=a.closest('.pr').querySelector('b').textContent,n=(prompt('Project name',cur)||'').trim();if(!n||n===cur)return;await db.q('projects?id=eq.'+id,{method:'PATCH',body:JSON.stringify({name:n})});if(id===S.projectId){S.name=n;$('#pname').value=n;LS.set('sb.proj',{...ser(),savedAt:Date.now()})}return listProjects()}
