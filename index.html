@@ -851,7 +851,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-7</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: studio-8</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -1879,7 +1879,7 @@ let MB=null; // {tid, sc} while the melody editor is editing a Studio section
 const J=o=>o==null?o:JSON.parse(JSON.stringify(o));
 function editSecMel(t,sc,then){if(!t||!sc)return;if(S.playing)stop();if(MB)mbCommit();
  const pt=padTrack('mel'),psc=padSec();MB={tid:t.id,sc};
- pt.sampleId=t.sampleId;pt.sStart=t.sStart??0;pt.sEnd=t.sEnd??1;pt.kenv=J(t.kenv)||null;pt.tune=t.tune||0;pt.atk=t.atk;pt.rel=t.rel;pt.gate=t.gate;pt.fx=J(t.fx)||[];dropChain(pt.id);
+ pt.sampleId=t.sampleId;pt.sStart=t.sStart??0;pt.sEnd=t.sEnd??1;pt.kenv=J(t.kenv)||null;pt.tune=t.tune||0;pt.atk=t.atk;pt.rel=t.rel;pt.gate=t.gate;pt.fx=J(t.fx)||[];for(const k of ['vol','pan','low','mid','high'])pt[k]=t[k];dropChain(pt.id);
  pt.libId=sc.libId||null;pt.libName=sc.libName||sc.gen?.title||'';pt.libColor=null;
  psc.len=sc.len;psc.notes=J(sc.notes)||[];if(sc.chords)psc.chords=J(sc.chords);else delete psc.chords;psc.prog=sc.prog||null;psc.gen=sc.gen?J(sc.gen):undefined;pt.libSnap=melSnap(pt,psc);
  S.selSet=new Set([sc]);openPage.keepEdit=true;MELVIEW='edit';openPage('melody');if(then)setTimeout(then,250)}
@@ -1888,14 +1888,14 @@ function mbCommit(){const t=mbTrack();if(!t||!t.sections.includes(MB.sc))return;
  sc.notes=J(psc.notes)||[];if(psc.chords)sc.chords=J(psc.chords);else delete sc.chords;sc.prog=psc.prog||null;sc.gen=psc.gen?J(psc.gen):undefined;
  const nxt=t.sections.filter(q=>q!==sc&&q.step>=sc.step).sort((a,b)=>a.step-b.step)[0];sc.len=Math.max(4,Math.min(psc.len,(nxt?nxt.step:total())-sc.step,total()-sc.step));
  if(pt.libId){sc.libId=pt.libId;sc.libName=pt.libName}
- const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(pt.fx||[]);t.sampleId=pt.sampleId;t.sStart=pt.sStart??0;t.sEnd=pt.sEnd??1;t.kenv=J(pt.kenv)||null;t.tune=pt.tune||0;t.fx=J(pt.fx)||[];if(fxChanged)dropChain(t.id)}
+ const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(pt.fx||[]);t.sampleId=pt.sampleId;t.sStart=pt.sStart??0;t.sEnd=pt.sEnd??1;t.kenv=J(pt.kenv)||null;t.tune=pt.tune||0;t.fx=J(pt.fx)||[];const chCh=['vol','pan','low','mid','high'].some(k=>t[k]!==pt[k]);for(const k of ['vol','pan','low','mid','high'])t[k]=pt[k];if(fxChanged||chCh)dropChain(t.id)}
 /* ---------- Rhythm tracks: drum MIDI (pad i = note 36+i) ⇄ beat pad ---------- */
 let RB=null;
 const DRUM0=36;
 function drumKit(){const t={clips:[]};rhyNorm(t);return t.pads}
 function newDrumTrack(o={}){return newTrack({mode:'keys',drum:true,name:o.name||'Rhythm '+(S.tracks.filter(x=>x.drum).length+1),color:o.color||'#f0733f',pads:o.pads||drumKit(),pfx:o.pfx||null,res:o.res||2,rhyId:o.rhyId||null})}
 function editSecRhy(t,sc){if(!t||!sc)return;if(S.playing)stop();if(RB)rbCommit();const rt=rhyNorm(padTrack('rhy'));RB={tid:t.id,sc};
- rt.pads=[...(t.pads||drumKit())];while(rt.pads.length<16)rt.pads.push(null);rt.pfx=J(t.pfx)||null;dropPadChains(rt);rt.plen=sc.len;rt.res=t.res||2;rt.fx=J(t.fx)||[];dropChain(rt.id);
+ rt.pads=[...(t.pads||drumKit())];while(rt.pads.length<16)rt.pads.push(null);rt.pfx=J(t.pfx)||null;dropPadChains(rt);rt.plen=sc.len;rt.res=t.res||2;rt.fx=J(t.fx)||[];for(const k of ['vol','pan','low','mid','high'])rt[k]=t[k];dropChain(rt.id);
  rt.clips=sc.notes.filter(n=>n.note>=DRUM0&&n.note<DRUM0+16).map(n=>({step:n.step,pad:n.note-DRUM0,sampleId:rt.pads[n.note-DRUM0],vel:n.vel}));rt.cur=rt.clips[0]?.pad??0;
  rt.libId=sc.libId||null;rt.libName=sc.libName||t.name;rt.libColor=null;rt.libSnapR=rhySnap(rt);
  S.selSet=new Set([sc]);openPage.keepEdit=true;RHYVIEW='edit';openPage('rhythm')}
@@ -1904,7 +1904,7 @@ function rbCommit(){const t=rbTrack();if(!t||!t.sections.includes(RB.sc))return;
  sc.notes=rt.clips.filter(c=>c.pad!=null&&c.step<rt.plen).map(c=>({step:c.step,len:1,note:DRUM0+c.pad,vel:c.vel??1}));
  const nxt=t.sections.filter(q=>q!==sc&&q.step>=sc.step).sort((a,b)=>a.step-b.step)[0];sc.len=Math.max(4,Math.min(rt.plen||sc.len,(nxt?nxt.step:total())-sc.step,total()-sc.step));
  if(rt.libId){sc.libId=rt.libId;sc.libName=rt.libName}
- const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(rt.fx||[]);t.pads=[...rt.pads];t.pfx=J(rt.pfx)||null;t.res=rt.res;t.fx=J(rt.fx)||[];dropPadChains(t);if(fxChanged)dropChain(t.id)}
+ const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(rt.fx||[]);t.pads=[...rt.pads];t.pfx=J(rt.pfx)||null;t.res=rt.res;t.fx=J(rt.fx)||[];const chCh=['vol','pan','low','mid','high'].some(k=>t[k]!==rt[k]);for(const k of ['vol','pan','low','mid','high'])t[k]=rt[k];dropPadChains(t);if(fxChanged||chCh)dropChain(t.id)}
 /* ✨ build a 16-pad kit from the user's own one-shots: one role per pad, leaning on a single pack so it sounds cohesive */
 const KIT_ROLES=[['kick',/kick|\bbd\b|kik/],['snare',/snare|\bsnr\b|\bsd\b/],['clap',/clap|\bclp\b/],['hat',/closed.?hat|hi.?hat|\bhh\b|\bhat\b|cymbal.?hihat/],['open hat',/open.?hat|\boh\b|ohh/],['perc',/perc|bongo|conga|cajon|doumbek|block|clave/],['808',/808|\bsub\b|bass/],['rim',/rim|snap|click/],['perc',/perc|tamb|cowbell|tom/],['shaker',/shaker|tamb|jangle/],['tom',/\btom/],['crash',/crash|ride|cymbal/],['vox',/vox|vocal|shout|chant|\bhey\b|\bay\b/],['fx',/fx|sweep|riser|impact|noise|foley/],['kick',/kick/],['snare',/snare|clap/]];
 function genKit(){const pool=[...lib.values()].filter(x=>x.kind!=='take'&&!x.loop&&!/loop/i.test(x.name)&&(catOf(x)==='drums'||/808|kick|snare|hat|clap|perc|rim|snap|shaker|tom|cymbal|vox|vocal|fx/i.test(x.name)));
@@ -2046,7 +2046,7 @@ function fitMel(){const sc=padSec();S.prPps=clamp((innerWidth-46-6)/sc.len,4,120
 function paintMel(){if(MELVIEW==='list')return paintMelList();document.body.classList.remove('mlist');const t=padTrack('mel'),sc=padSec(),s=lib.get(t.sampleId),bars=sc.len/BAR(),k=melKey(),dirty=t.libId&&t.libSnap!==melSnap(t,sc),cur=sc.prog&&progFind(sc.prog)?progFind(sc.prog).n:(sc.chords?.length?'Custom':'');
  const keys=[];for(const q of ['min','maj'])for(let pc=0;pc<12;pc++)keys.push({pc,q});
  $('#melPg').innerHTML=`<div class="libbar" style="--mc:${t.libColor||'transparent'}"><button class="mback" data-mback aria-label="Close">✕</button><input id="mName" class="mname" value="${esc(t.libName||'')}" placeholder="Untitled Melody" maxlength="60" aria-label="Melody name">${dirty?'<i class="mdirty" title="Unsaved changes"></i>':''}<button class="mini" data-msave>Save</button><button class="mfold mbnc" data-mbounce aria-label="Bounce to audio" title="Bounce to audio"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 9v6M10 6v12M14 9v6"/><path d="M19 4v10M16 11l3 3 3-3M16 19h6"/></svg></button>${MB?`<span class="hint" style="font-size:11px;white-space:nowrap">${esc((mbTrack()?.name||'').slice(0,10))} · ${barsTxt(MB.sc.step,MB.sc.len).replace(/^Bars? /,'')}</span>`:'<button class="psend" data-msend>＋ Song</button>'}</div>
- <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="Effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>FX</span>${t.fx.filter(f=>f.on).length?`<i class="fxn">${t.fx.filter(f=>f.on).length}</i>`:''}</button><button class="mfold mtrim ${sndEdited(t)?'on':''}" data-mtrim aria-label="Trim sound"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></button></div>
+ <div class="msound"><button class="mnav" data-mv="-1" aria-label="Previous sound">‹</button><button class="mpill" data-mb><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b>${esc(s?.name||'Pick a sound')}</b><em>▾</em></button><button class="mnav" data-mv="1" aria-label="Next sound">›</button><button class="mfold mfx ${t.fx.some(f=>f.on)?'on':''}" data-mfx aria-label="${MB?'Track effects':'Effects'}" title="${MB?'These are the track’s effects — the section plays exactly like this in the song':'Effects'}"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>${MB?'Track FX':'FX'}</span>${t.fx.filter(f=>f.on).length?`<i class="fxn">${t.fx.filter(f=>f.on).length}</i>`:''}</button><button class="mfold mtrim ${sndEdited(t)?'on':''}" data-mtrim aria-label="Trim sound"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></button></div>
  <div class="mctl"><label class="mbox"><small>Key</small><select id="mKey">${keys.map(x=>`<option value="${x.pc}${x.q}" ${x.pc===k.pc&&x.q===k.q?'selected':''}>${kName(x)}</option>`).join('')}</select></label>
   <label class="mbox"><small>Bars</small><select id="mBars">${[1,2,4,8].map(b=>`<option value="${b}" ${b===bars?'selected':''}>${b} bar${b>1?'s':''}</option>`).join('')}</select></label>
   <button class="mbox mprog mpbtn" data-mprogs><b>${esc(sc.chords?.length?(cur||"Custom"):"Chords…")}</b></button>
