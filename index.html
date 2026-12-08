@@ -72,7 +72,7 @@ main{position:relative}
 .stick{position:sticky;top:0;z-index:4}.stick .th{z-index:5;cursor:default;color:var(--mute);font-size:12px}
 .ruler .lane{height:24px;background:var(--p2);cursor:pointer}
 .ruler span{position:absolute;top:3px;padding-left:5px;border-left:1px solid #5a5f67;font-size:12px;color:var(--mute);height:18px;pointer-events:none}
-.loopr .lane{height:26px;background:#111214;cursor:pointer}
+.loopr .lane{height:26px;background:#0b1120;cursor:pointer}
 #loopreg{position:absolute;top:3px;bottom:3px;border-radius:6px;background:#ff5a3640;border:1px solid var(--acc);touch-action:none;cursor:grab}
 #loopreg.off{background:#ffffff14;border-color:#5a5f67}
 #loopreg b{position:absolute;left:16px;top:2px;font-size:11px;color:var(--ink);white-space:nowrap;pointer-events:none}
@@ -131,7 +131,7 @@ main{position:relative}
 .nt .rs::after{content:"";position:absolute;right:5px;top:6px;bottom:6px;width:2px;border-radius:1px;background:#06201c}
 #pph{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--acc);pointer-events:none;z-index:2}
 .envbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 12px}.envbar button{min-height:30px;font-size:13px}
-#envBox{flex:1;min-height:120px;margin:0 12px 10px;border-radius:10px;background:#111214;border:1px solid var(--line);position:relative;overflow:hidden}
+#envBox{flex:1;min-height:120px;margin:0 12px 10px;border-radius:10px;background:#0b1120;border:1px solid var(--line);position:relative;overflow:hidden}
 #envSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f2efe8;color:#141517;padding:9px 14px;border-radius:10px;font-weight:500;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
@@ -865,13 +865,13 @@ header#tp{padding:8px 12px 12px!important;position:relative;gap:4px!important}
 #abar .tmode button.on,#abar button.ic.pri,#abar button.pri{background:var(--sk-lime)!important;border-color:var(--sk-lime)!important;color:#1a1305!important}
 #abar button.dng{color:#ff7a8a!important}
 /* transport: rounded pill panel, big round amber play */
-#transport{position:relative;margin:14px 10px 10px!important;padding:6px 12px!important;border:1px solid #2c3a5a!important;border-radius:22px!important;background:#121b2e!important;box-shadow:0 10px 30px #0008!important;justify-content:space-around!important;gap:0!important;overflow:visible!important;height:62px;align-items:center}
+#transport{position:relative;margin:8px 10px 6px!important;padding:6px 14px!important;border:1px solid #2c3a5a!important;border-radius:24px!important;background:#121b2e!important;box-shadow:none!important;justify-content:space-around!important;gap:0!important;overflow:hidden!important;height:76px;align-items:center}
 #transport .tb{color:#eef2f8!important;filter:none!important;background:transparent!important;border:0!important}
 #transport .tb.on{color:var(--sk-lime)!important}
 #transport #rec{color:#ff5b57!important}
 #transport #rec svg circle{fill:currentColor}
-#transport .tb svg{width:26px!important;height:26px!important}
-#play{width:72px!important;height:72px!important;min-height:0!important;border-radius:50%!important;background:var(--sk-lime)!important;color:#0e1526!important;border:0!important;font-size:28px!important;margin:-14px 2px!important;box-shadow:0 6px 20px #fbbf2455,0 0 0 4px var(--bg)!important;animation:none!important;clip-path:none!important;display:grid;place-items:center;padding:0 0 0 4px!important}
+#transport .tb svg{width:24px!important;height:24px!important}
+#play{width:62px!important;height:62px!important;min-height:0!important;border-radius:50%!important;background:var(--sk-lime)!important;color:#0e1526!important;border:0!important;font-size:24px!important;margin:0 2px!important;box-shadow:none!important;animation:none!important;clip-path:none!important;display:grid;place-items:center;padding:0 0 0 4px!important}
 #play.on{background:#fcd34d!important}
 @media(min-width:761px){#transport{width:min(560px,calc(100% - 20px));margin:14px auto 10px!important}}
 @media(max-width:760px){:root{--hw:178px!important}}
@@ -916,12 +916,35 @@ header#tp{padding:8px 12px 12px!important;position:relative;gap:4px!important}
 /* selected track: its clips light up */
 #rows .row.sel .clip,#rows .row.sel .sec{box-shadow:0 0 0 2px #ffffffcc,0 4px 16px color-mix(in srgb,var(--c) 55%,transparent)!important;filter:brightness(1.12)}
 #rows .row.tdrag .th::before{border-color:var(--sk-lime)!important;box-shadow:0 8px 24px #000a}
+/* track panel: tidy icon row, inline rename, navy styling, clear the transport */
+.ticons{justify-content:flex-start!important;gap:10px!important;padding:8px 16px 10px!important;overflow:visible!important;flex:none}
+.ticons .tsep{width:0!important;margin:0 4px;flex:none;align-self:stretch;border-left:1px solid var(--line)}
+.ticons .ti{width:42px!important;height:42px!important;min-height:42px!important;border-radius:12px!important;background:var(--p2)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.ticons .ti.pri{background:#a855f71f!important;border-color:#a855f7!important}
+.ticons .ti.on{background:var(--lime)!important;border-color:var(--lime)!important;color:#1a1305!important}
+.ticons .ti.lit{background:#fbbf2420!important;border-color:var(--lime)!important;color:var(--lime)!important}
+.ticons .ti.dng{color:#ff7a6e!important}
+.ticons .ti:last-child{margin-left:auto}
+.ihead2 .tname{flex:1;min-width:0;font-size:22px;font-weight:700;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:10px;padding:4px 8px;margin-left:-4px;height:40px;min-height:0}
+.ihead2 .tname:hover{border-color:var(--line)}
+.ihead2 .tname:focus{outline:none;border-color:var(--lime);background:var(--p2)}
+#insp{background:var(--panel)!important;border-color:var(--line)!important}
+#ibody{padding-bottom:28px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#ibody>*:last-child{margin-bottom:24px}
+#ibody>*{flex-shrink:0!important}
+#ibody .inst{overflow:visible!important}
+#ibody .knob .kb{fill:#0b1120;stroke:#26324a}
+#ibody .knob .ka{stroke:var(--lime)}
+#ibody .knob line{stroke:#f4f7fb}
+#ibody select,#ibody input:not(.tname){background:#0b1120;border-color:var(--line)}
 /* tabs */
 #tabs{border-top:1px solid #1c2741!important;background:var(--bg)!important}
-#tabs button{color:#cfd7e6!important;font-weight:700!important;font-size:12px!important;letter-spacing:.2em;text-transform:uppercase;position:relative}
-#tabs svg{background:none!important;padding:3px 14px!important}
+#tabs{padding:8px 6px calc(4px + env(safe-area-inset-bottom))!important}
+#tabs button{color:#cfd7e6!important;font-weight:700!important;font-size:11px!important;letter-spacing:.18em;text-transform:uppercase;position:relative;gap:6px!important;min-height:54px!important;padding:2px 0 10px!important;box-shadow:none!important;filter:none!important}
+#tabs svg{background:none!important;padding:0!important;width:22px!important;height:22px!important;filter:none!important}
 #tabs button.on{color:var(--sk-lime)!important}
-#tabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:4px;border-radius:2px;background:var(--sk-lime)}
+#tabs button.on::after{content:"";position:absolute;left:24%;right:24%;bottom:0;height:3px;border-radius:2px;background:var(--sk-lime)}
+#tabs button.on svg,#tabs button.on{text-shadow:none}
 @media(min-width:761px){#tabs button.on::after{left:calc(50% - 50px);right:calc(50% - 50px)}}
 </style></head><body><div id="edgeCap" aria-hidden="true"></div>
 
@@ -1279,6 +1302,9 @@ S.tmode=LS.get('sb.tmode','hand');setTimeout(()=>{for(const k of ['hand','pen','
 function updSelbar(){updAbar();document.body.classList.toggle('multi',S.multi);const n=S.selSet.size;$('#selCount').textContent=n+' selected';$('#dup').disabled=$('#del').disabled=$('#clr').disabled=!n;$('#multi').classList.toggle('on',S.multi);$('#multi').textContent=(S.multi?'☑':'☐')+' Multi-select'}
 function pick(o,t){if(S.multi){S.selSet.has(o)?S.selSet.delete(o):S.selSet.add(o)}else if(S.selSet.has(o)&&S.selSet.size===1)S.selSet.clear();else S.selSet=new Set([o]);
  S.editClip=t.clips.includes(o)&&S.selSet.has(o)?o:(S.editClip&&S.selSet.has(S.editClip)?S.editClip:null);const was=S.sel;S.sel=t.id;if(isNote(o))paintNotes();else renderArr();if(was!==t.id||t.clips.includes(o))renderInsp();updSelbar()}
+/* rename a track right in the panel title */
+document.addEventListener('keydown',e=>{if(e.target.matches?.('[data-tname]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches?.('[data-tname]'))return;const t=cur();if(!t)return;const n=el.value.trim();if(!n){el.value=t.name;return}if(n===t.name)return;t.name=n;touched();renderArr();toast('Renamed')});
 let TTAP=null;
 function tapTrack(t){clearSel();S.editSec=null;S.sel=t.id;renderArr();updAbar()}
 function selectTrack(t){if(!t)return;const items=t.mode==='audio'?t.clips:t.sections;for(const o of items)S.selSet.add(o);S.editClip=null;S.sel=t.id;renderArr();renderInsp();updSelbar();toast(`Selected ${items.length} ${t.mode==='audio'?'clips':'sections'} on ${t.name}`)}
@@ -1383,7 +1409,7 @@ function renderInsp(){S.trackEd=S.trackEd&&!!cur();const t=cur(),ib=$('#ibar'),b
  let sub='';if(sc){const k=secKey(sc),ch=sc.chords?.filter(c=>c.step<sc.len).map(c=>c.name)||[],nsel=sc.notes.filter(n=>S.selSet.has(n)).length;
   sub=`<div class="isub"><span class="kname">${KEYN(k)||'—'}</span><span class="cnames">${esc(ch.join(' · '))}</span><span class="nudge4" id="nudgeB" ${nsel?'':'hidden'}><button data-a="nl" aria-label="Nudge left">◀</button><button data-a="nr" aria-label="Nudge right">▶</button><button data-a="nu" aria-label="Up a semitone">▲</button><button data-a="nd" aria-label="Down a semitone">▼</button><button data-a="ou" class="oct" aria-label="Up an octave">+8va</button><button data-a="od" class="oct" aria-label="Down an octave">−8va</button></span><button id="dnBtn" data-a="dn" class="mini danger" ${nsel?'':'hidden'}>Delete${nsel>1?' '+nsel:''}</button><button class="ib" data-a="tmenu" aria-label="Track options" style="min-height:30px;min-width:34px">⋯</button></div>`}
  const tpMode=S.trackEd&&!sc&&!clip&&t.mode!=='vocal';
- if(tpMode)ib.innerHTML=`<div class="ihead ihead2"><i class="sq" style="background:${t.color}"></i><b>${esc(t.name)}</b><span class="grow"></span><button class="ib x" data-a="closeEd" aria-label="Close" title="Close">✕</button></div>`;
+ if(tpMode)ib.innerHTML=`<div class="ihead ihead2"><i class="sq" style="background:${t.color}"></i><input class="tname" data-tname value="${esc(t.name)}" aria-label="Track name" enterkeyhint="done" autocomplete="off" spellcheck="false"><span class="grow"></span><button class="ib x" data-a="closeEd" aria-label="Close" title="Close">✕</button></div>`;
  else ib.innerHTML=`<div class="ihead"><i class="sq" style="background:${t.color}"></i><b>${esc(t.name)}</b>${t.mode!=='vocal'&&!t.drum&&!(S.trackEd&&!sc&&!clip)?`<button class="smpchip" data-a="smp" title="Change the sound"><i>♪</i><span>${esc((t.mode==='audio'&&clip?clipSmp(t,clip):smp)?.name||'Pick a sound')}</span><em>▾</em></button>`:`<span class="sub">· ${where}</span>`}<span class="grow"></span>${sub?'':'<button class="ib" data-a="tmenu" aria-label="Track options">⋯</button>'}${sc||clip||S.trackEd?'<button class="ib x" data-a="closeEd" aria-label="Close" title="Close">✕</button>':''}<button class="ib" data-a="lay" aria-label="Layout" title="Layout: split / more timeline / more editor"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>${sub}`;
  if(t.drum||(t.mode==='keys'&&!sc&&!PADP))tl.innerHTML='';else if(t.mode==='keys')if(PADP==='mel'&&t.pad==='mel')melTools(tl);else tl.innerHTML=tool('prompt','spark','Prompt',S.toolOpen==='spark'?'on pr':'pr')+tool('draw','draw','Draw',S.draw&&!S.toolOpen?'on':'')+tool('select','select','Select',S.psel&&!S.toolOpen?'on':'')+tool('chords','chords','Chords',S.toolOpen==='chords'?'on':'')+tool('hum','hum','Hum',hum?'red on':S.toolOpen==='hum'?'on':'')+tool('remix','remix','Remix','lime'+(S.toolOpen==='remix'?' on':''));
  else if(t.mode==='audio')tl.innerHTML=!clip?'':tool('trim','trim','Trim',clip&&S.atool==='trim'?'on':'')+tool('split','split','Split')+tool('fade','fade','Fade',clip?.fade?'on':'')+tool('pitch','pitch','Pitch',clip&&S.atool==='pitch'?'on':'')+tool('rev','rev','Reverse',clip?.rev?'on':'')+tool('gain','vol','Gain',clip&&S.atool==='gain'?'on':'')+tool('vol','fade','Volume line',clip&&S.atool==='vol'?'on':'');
@@ -1414,7 +1440,7 @@ function trackPanel(t,smp){const cb=S.cb||[],pk=t.mode==='keys'&&!t.drum?cb.some
  const ic=t.drum?TPI('beat','drum','Open pad','pri')+TPFX(t)
   :t.mode==='keys'?TPI('edsnd','trim','Edit the sound — trim · shape · tune','pri')+TPFX(t)
   :TPFX(t);
- return `${stepper}<div class="ticons">${ic}<i class="tsep"></i>${TPI('mute','M',t.mute?'Unmute':'Mute',t.mute?'on':'')}${TPI('solo','S',t.solo?'Unsolo':'Solo',t.solo?'on':'')}${TPI('deltrk','trash','Delete track','dng')}${TPI('more','more','More: rename, move, color…')}</div>`}
+ return `${stepper}<div class="ticons">${ic}<i class="tsep"></i>${TPI('mute','M',t.mute?'Unmute':'Mute',t.mute?'on':'')}${TPI('solo','S',t.solo?'Unsolo':'Solo',t.solo?'on':'')}${TPI('deltrk','trash','Delete track','dng')}</div>`}
 function secPanel(t,sc){const cb=S.cb||[];return `<div class="tphead"><b>${esc(sc.gen?.title||'MIDI section')}</b> · ${barsTxt(sc.step,sc.len)} · ${sc.notes.length} notes on ${esc(t.name)}</div><div class="tpan">
  ${TPB('notes','✎ Edit<br>notes','pri')+TPB('write','✨ Write it','pri')+TPB('savemel','💾 Save as<br>melody')+TPB('dup','⧉ Duplicate')+TPB('copy','Copy')+(cb.length?TPB('paste','📋 Paste at<br>playhead'):TPB('split','✂ Split at<br>playhead'))}</div>
  <div class="tpan2">${TPB('longer','+1 bar')}${TPB('shorter','−1 bar')}${TPB('track','Track options')}${TPB('del','Delete','dng')}</div>`}
