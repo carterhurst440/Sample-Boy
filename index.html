@@ -845,7 +845,7 @@ body.vibe #pkeys .pk:not(.b){opacity:.92}
  <div class="mr"><span>Key height</span><button id="pvOut">−</button><button id="pvIn">+</button></div>
  <button id="fit">Fit whole song on screen</button>
  <h4>More</h4>
- <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: home-3</div>
+ <button id="projM">Project settings (tempo, key…)</button><button id="mixM">Mixer</button><button id="authBtn">Sign in</button><button id="multiM">Multi-select</button><div style="font-size:11px;opacity:.5;padding:6px 12px">Version: dedupe-1</div>
  <button id="listenM">Listen &amp; build from a song</button><button id="midi">Connect MIDI keyboard</button><button id="export">Export WAV</button><button id="cfgBtn">Settings</button>
 </div>
 <div id="toast"></div>
@@ -999,9 +999,9 @@ async function syncLib(){if(!db.on())return;try{const rows=await db.q('samples?s
 function loadSample(s){if(!s||s.buffer)return Promise.resolve(s);if(s.loading)return s.loading;if(!s.path)return Promise.resolve(s);
  s.loading=db.file(s.path).then(decode).then(b=>{s.buffer=b;s.wave=wavePath(b);renderArr();if(cur()?.sampleId===s.id||s.kind==='take')renderInsp();return s}).catch(()=>{s.loading=null;toast('Couldn’t load “'+s.name+'”');return s});return s.loading}
 function preload(maxWait){const ids=new Set();for(const t of S.tracks){ids.add(t.sampleId);if(t.mode==='audio')for(const c of t.clips)if(c.sampleId)ids.add(c.sampleId);if(t.mode==='vocal')for(const c of t.clips)if(c.takes?.[c.take])ids.add(c.takes[c.take])}const ps=[...ids].map(id=>lib.get(id)).filter(s=>s&&!s.buffer).map(loadSample);if(!ps.length)return Promise.resolve();return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,maxWait||0))])}
-async function addSample({name,bytes,mime,ext,prompt}){const buffer=await decode(bytes.slice(0));const root=detectRoot(buffer);
- const s={id:'l:'+uid(),name,prompt:prompt||'',buffer,root:root??60,tonal:root!=null,source:prompt?'gen':'local',wave:wavePath(buffer),t:Date.now()};
- if(db.on()){try{const path=db.newPath(ext||'bin');await db.upload(path,bytes,mime);const rows=await db.q('samples',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name,path,mime,root_note:root,prompt:prompt||null})});
+async function addSample({name,bytes,mime,ext,prompt,src,size}){const buffer=await decode(bytes.slice(0));const root=detectRoot(buffer);
+ const s={id:'l:'+uid(),name,prompt:prompt||'',buffer,root:root??60,tonal:root!=null,source:prompt?'gen':'local',wave:wavePath(buffer),t:Date.now(),src:src||null,bytes:size||null};
+ if(db.on()){try{const path=db.newPath(ext||'bin');await db.upload(path,bytes,mime);const rows=await db.q('samples',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name,path,mime,root_note:root,prompt:prompt||null,...(src?{src_name:src,bytes:size}:{})})});
   s.id='db:'+rows[0].id;s.dbId=rows[0].id;s.path=path;s.source='db'}catch(e){toast('Kept on this device only — upload failed: '+e.message)}}
  lib.set(s.id,s);renderLib();return s}
 
@@ -1412,7 +1412,8 @@ $('#libList').addEventListener('click',e=>{const a=e.target.closest('[data-a]');
   ...tracks.map(t=>({label:t.mode==='keys'?`${t.name} · MIDI sound${t.sampleId===s.id?' ✓':''}`:`${t.name} · add clip at ${S.ins?.tid===t.id?'the ＋ spot':'the playhead'}`,fn:()=>put(t)})),'-',
   {label:'＋ New Sample track',fn:()=>put(newTrack({name:s.name.slice(0,18),mode:'audio'}))},{label:'＋ New MIDI track',fn:()=>put(newTrack({name:s.name.slice(0,18),mode:'keys'}))}])});
 $('#lq').oninput=renderLib;$('#imp').onclick=()=>openImport();
-async function importFiles(files){ensureCtx();for(const f of files){if(!f.type.startsWith('audio')&&!/\.(wav|mp3|aif|aiff|ogg|flac|m4a)$/i.test(f.name))continue;try{const s=await addSample({name:f.name.replace(/\.[^.]+$/,''),bytes:await f.arrayBuffer(),mime:f.type||'audio/wav',ext:(f.name.split('.').pop()||'wav').toLowerCase()});toast('Added '+s.name)}catch(err){toast('Couldn’t decode '+f.name)}}}
+async function importFiles(files){ensureCtx();const have=libFps();let dup=0,added=0;for(const f of files){if(!f.type.startsWith('audio')&&!/\.(wav|mp3|aif|aiff|ogg|flac|m4a)$/i.test(f.name))continue;const fp=fpOf(f.name,f.size);if(have.has(fp)){dup++;continue}have.add(fp);try{const s=await addSample({name:f.name.replace(/\.[^.]+$/,''),bytes:await f.arrayBuffer(),mime:f.type||'audio/wav',ext:(f.name.split('.').pop()||'wav').toLowerCase(),src:f.name,size:f.size});added++;if(files.length<4)toast('Added '+s.name)}catch(err){toast('Couldn’t decode '+f.name)}}
+ if(files.length>=4||dup)toast([added&&`Added ${added}`,dup&&`${dup} duplicate${dup>1?'s':''} skipped`].filter(Boolean).join(' · ')||'Nothing new to add')}
 $('#file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 window.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();importFiles([...e.dataTransfer.files])});
@@ -1708,10 +1709,14 @@ function openImport(){if(!db.on())return toast('Sign in first — imported sound
  const dz=$('#impDrop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
  dz.ondrop=async e=>{e.preventDefault();dz.classList.remove('over');const out=[];for(const it of e.dataTransfer.items){const en=it.webkitGetAsEntry?.();if(en)await walkEntry(en,'',out);else if(it.getAsFile())out.push([it.getAsFile(),it.getAsFile().name])}impLoad(out)};
  if(IMP?.items?.length)impShow()}
-function impLoad(pairs){const have=new Set([...lib.values()].map(s=>s.src&&s.src+'|'+s.bytes).filter(Boolean)),items=[];let skipped=0;
- for(const [f,rel] of pairs){if(!AUD_EXT.test(f.name)){continue}if(f.size>45e6){skipped++;continue}const m=impMeta(f,rel);m.dupe=have.has(m.src+'|'+m.bytes);items.push(m)}
+/* duplicate check: same file name + same exact size = same sound, wherever it sits in folders */
+const fpOf=(name,bytes)=>name&&bytes?String(name).split('/').pop().toLowerCase()+'|'+bytes:null;
+const libFps=()=>new Set([...lib.values()].map(s=>fpOf(s.src,s.bytes)).filter(Boolean));
+function impLoad(pairs){const have=libFps(),seen=new Set(),items=[];let skipped=0,twins=0,inLib=0;
+ for(const [f,rel] of pairs){if(!AUD_EXT.test(f.name)){continue}if(f.size>45e6){skipped++;continue}const fp=fpOf(f.name,f.size);if(seen.has(fp)){twins++;continue}seen.add(fp);if(have.has(fp)){inLib++;continue}items.push(impMeta(f,rel))}
  items.sort((a,b)=>a.cat.localeCompare(b.cat)||a.path.localeCompare(b.path));IMP={items,cat:'all',kind:'all',q:'',lim:300,busy:false};
- if(!items.length)return toast('No audio files found there');impShow();if(skipped)toast(`${skipped} file${skipped>1?'s':''} over 45 MB skipped`)}
+ if(!items.length)return toast(twins||inLib?'All of those are already in your library':'No audio files found there');impShow();const dn=inLib;
+ const msg=[dn&&`${dn} already in your library`,twins&&`${twins} duplicate${twins>1?'s':''} in this selection`,skipped&&`${skipped} over 45 MB`].filter(Boolean);if(msg.length)toast(msg.join(' · ')+' — skipped')}
 function impVisible(){const I=IMP;return I.items.filter(it=>(I.cat==='all'||it.cat===I.cat)&&(I.kind==='all'||(I.kind==='loop')===it.loop)&&(!I.q||(it.path+' '+it.name).toLowerCase().includes(I.q)))}
 const fmtB=b=>b>1e9?(b/1e9).toFixed(1)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
 function impShow(keepFocus){const I=IMP,box=$('#impRes');if(!box||!I)return;const cnt={};for(const it of I.items)cnt[it.cat]=(cnt[it.cat]||0)+1;const cats=[...CATS.map(c=>[c[0],c[1]]),['other','Other']].filter(([k])=>cnt[k]);
