@@ -1179,6 +1179,7 @@ html body #rhyPg .bpad.has i{background:var(--pc)!important}
 #ctx .pcolrow button{width:26px;height:26px;min-height:26px!important;padding:0!important;border-radius:50%!important;background:var(--sw)!important;border:0!important;box-shadow:none}
 #ctx .pcolrow button.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)!important}
 html body #rhyPg .dots i.on{background:var(--pc)!important;border-color:var(--pc)!important}
+html body #genCard:has(.mtplay) .sh .splay{display:none!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2081,7 +2082,7 @@ const STY={block:['Block','<rect x="4" y="3" width="32" height="4" rx="2"/><rect
  arp:['Arpeggio','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="11" width="8" height="3.5" rx="1.7"/><rect x="20" y="6" width="8" height="3.5" rx="1.7"/><rect x="29" y="2" width="8" height="3.5" rx="1.7"/>'],broken:['Broken','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="4" width="8" height="3.5" rx="1.7"/><rect x="20" y="10" width="8" height="3.5" rx="1.7"/><rect x="29" y="4" width="8" height="3.5" rx="1.7"/>']};
 function sheet(title,icon,inner){const ov=$('#genOv');ov.classList.add('top');$('#genCard').innerHTML=`<div class="sh"><b>${ico(icon)}${title}</b><span class="grow"></span>${icon!=='listen'&&icon!=='imp'?`<button class="ib splay" data-a="splay" aria-label="Play">${S.playing?'■':'▶'}</button>`:''}<button class="ib" data-a="x" aria-label="Close">✕</button></div>${inner}`;$('#genOv').classList.add('show');$('#genCard').scrollTop=0;S.toolOpen=icon;$$('#itools .tool').forEach(b=>b.classList.toggle('on',b.dataset.a===icon||(b.dataset.a==='draw'&&S.draw&&false)))}
 let SNDBACK=null;const closeSheet=()=>{const back=S.toolOpen==='sound'&&SNDBACK;SNDBACK=null;if(back)setTimeout(back,0);$('#genOv').classList.remove('show');document.body.classList.remove('tooling','toolfull');S.toolOpen=null;if($('#itools'))renderInsp()};
-$('#genCard').addEventListener('click',e=>{const b=e.target.closest('[data-a=splay]');if(!b)return;e.stopPropagation();{const tp=$('#genCard .mtplay');if(tp){tp.click();return}}$('#play').click();setTimeout(()=>{b.textContent=S.playing?'■':'▶'},150)},true);
+$('#genCard').addEventListener('click',e=>{const b=e.target.closest('[data-a=splay]');if(!b)return;e.stopPropagation();$('#play').click();setTimeout(()=>{b.textContent=S.playing?'■':'▶'},150)},true);
 function openChords(t){const keysT=S.tracks.filter(x=>x.mode==='keys'&&x!==t),guess=keysT.find(x=>/bass|808|sub/i.test(x.name))||keysT[0];if(!CH.bassT||!S.tracks.some(x=>x.id===CH.bassT&&x!==t))CH.bassT=guess?guess.id:'new';
  const open=S.editSec&&t.sections.includes(S.editSec)?S.editSec:null,at=open?open.step:Math.floor(curPos()/BAR())*BAR();
  sheet('Chords','chords',`<input class="prog" id="cProg" value="${esc(CHPRE?CHPRE.prog:(open?.gen?.prog||CH.prog))}" placeholder="Am7 Fmaj7 C G" autocomplete="off" autocapitalize="off" spellcheck="false">
