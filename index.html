@@ -1154,6 +1154,16 @@ html body .mctl .mprog b{display:block;white-space:nowrap;overflow:hidden;text-o
 html body .mctl .mbox select{padding-right:2px!important}
 html body #genCard .styles button.sty{background:var(--control)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
 html body #genCard#genCard .styles button.sty.on.on{background:var(--control)!important;color:var(--yellow)!important;box-shadow:inset 0 0 0 2px var(--yellow)!important;font-weight:700}
+html body #rhyPg .bpad .pknob{position:absolute;top:3px;right:3px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:2}
+html body #rhyPg .bpad .pknob svg{width:22px;height:22px;overflow:visible}
+html body #rhyPg .bpad .pknob circle{fill:var(--bg);stroke:var(--divider);stroke-width:2}
+html body #rhyPg .bpad .pknob .pka{fill:none;stroke:var(--coral);stroke-width:2.4;stroke-linecap:round}
+html body #rhyPg .bpad .pknob line{stroke:var(--ink);stroke-width:2;stroke-linecap:round;transform-origin:12px 12px}
+html body #rhyPg .bpad i{right:36px!important}
+html body #rhyPg .bpad b{padding-right:4px}
+html body #genCard .mtw{position:relative}
+html body #genCard .mtplay{position:absolute;left:10px;bottom:10px;width:44px!important;height:44px!important;min-height:44px!important;border-radius:50%!important;background:var(--yellow)!important;color:var(--onyellow)!important;border:0!important;display:flex;align-items:center;justify-content:center;padding:0!important;z-index:3;box-shadow:0 2px 10px #0008!important}
+html body #genCard .mtplay svg{width:20px;height:20px;fill:currentColor;stroke:none;margin-left:2px}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2056,7 +2066,7 @@ const STY={block:['Block','<rect x="4" y="3" width="32" height="4" rx="2"/><rect
  arp:['Arpeggio','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="11" width="8" height="3.5" rx="1.7"/><rect x="20" y="6" width="8" height="3.5" rx="1.7"/><rect x="29" y="2" width="8" height="3.5" rx="1.7"/>'],broken:['Broken','<rect x="2" y="16" width="8" height="3.5" rx="1.7"/><rect x="11" y="4" width="8" height="3.5" rx="1.7"/><rect x="20" y="10" width="8" height="3.5" rx="1.7"/><rect x="29" y="4" width="8" height="3.5" rx="1.7"/>']};
 function sheet(title,icon,inner){const ov=$('#genOv');ov.classList.add('top');$('#genCard').innerHTML=`<div class="sh"><b>${ico(icon)}${title}</b><span class="grow"></span>${icon!=='listen'&&icon!=='imp'?`<button class="ib splay" data-a="splay" aria-label="Play">${S.playing?'■':'▶'}</button>`:''}<button class="ib" data-a="x" aria-label="Close">✕</button></div>${inner}`;$('#genOv').classList.add('show');$('#genCard').scrollTop=0;S.toolOpen=icon;$$('#itools .tool').forEach(b=>b.classList.toggle('on',b.dataset.a===icon||(b.dataset.a==='draw'&&S.draw&&false)))}
 let SNDBACK=null;const closeSheet=()=>{const back=S.toolOpen==='sound'&&SNDBACK;SNDBACK=null;if(back)setTimeout(back,0);$('#genOv').classList.remove('show');document.body.classList.remove('tooling','toolfull');S.toolOpen=null;if($('#itools'))renderInsp()};
-$('#genCard').addEventListener('click',e=>{const b=e.target.closest('[data-a=splay]');if(!b)return;e.stopPropagation();$('#play').click();setTimeout(()=>{b.textContent=S.playing?'■':'▶'},150)},true);
+$('#genCard').addEventListener('click',e=>{const b=e.target.closest('[data-a=splay]');if(!b)return;e.stopPropagation();{const tp=$('#genCard .mtplay');if(tp){tp.click();return}}$('#play').click();setTimeout(()=>{b.textContent=S.playing?'■':'▶'},150)},true);
 function openChords(t){const keysT=S.tracks.filter(x=>x.mode==='keys'&&x!==t),guess=keysT.find(x=>/bass|808|sub/i.test(x.name))||keysT[0];if(!CH.bassT||!S.tracks.some(x=>x.id===CH.bassT&&x!==t))CH.bassT=guess?guess.id:'new';
  const open=S.editSec&&t.sections.includes(S.editSec)?S.editSec:null,at=open?open.step:Math.floor(curPos()/BAR())*BAR();
  sheet('Chords','chords',`<input class="prog" id="cProg" value="${esc(CHPRE?CHPRE.prog:(open?.gen?.prog||CH.prog))}" placeholder="Am7 Fmaj7 C G" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -2580,7 +2590,7 @@ function rhyNorm(t){if(!t.pads){const p=Array(16).fill(null);(t.rows||['b:kick',
   for(const c of t.clips)if(c.pad==null)c.pad=Math.max(0,p.indexOf(c.sampleId));delete t.rows}
  if(!t.plen||t.plen<BAR())t.plen=BAR()*4;if(!t.res)t.res=2;if(t.cur==null)t.cur=0;return t}
 function renderRhy(){if(RHYVIEW==='list')return paintRhyList();document.body.classList.remove('rlist');const t=rhyNorm(padTrack('rhy')),B=BAR(),nb=t.plen/B,res=t.res,per=B/res,pi=t.cur,psid=t.pads[pi],ps=lib.get(psid),hitPads=new Set(t.clips.map(c=>c.pad));
- const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'} ${sndEdited(t.pfx?.[i])?'edited':''} ${padFxOn(t.pfx?.[i])?'pfx':''} ${t.pmute?.[i]?'pm':''} ${t.psolo?.[i]?'ps':''} ${t.psolo?.some(Boolean)&&!t.psolo[i]?'pq':''}" data-pad="${i}"><b>${s?esc(s.name):'＋'}</b><i></i></button>`}).join('');
+ const pads=t.pads.map((sid,i)=>{const s=sid&&lib.get(sid);return `<button class="bpad ${i===pi?'sel':''} ${hitPads.has(i)?'has':''} ${s?'':'empty'} ${sndEdited(t.pfx?.[i])?'edited':''} ${padFxShown(t.pfx?.[i])?'pfx':''} ${t.pmute?.[i]?'pm':''} ${t.psolo?.[i]?'ps':''} ${t.psolo?.some(Boolean)&&!t.psolo[i]?'pq':''}" data-pad="${i}"><b>${s?esc(s.name):'＋'}</b><i></i>${s?pknob(t.pfx?.[i]?.vol??1,i):''}</button>`}).join('');
  const dots=range(0,nb,1).map(b=>`<div class="dbar"><span>${b+1}</span><div class="dots" style="--n:${per}">${range(0,per,1).map(k=>{const st=b*B+k*res,on=t.clips.some(c=>c.pad===pi&&c.step===st);return `<i data-st="${st}" class="${on?'on':''} ${(k*res)%BEAT()===0?'bt':''}"></i>`}).join('')}</div></div>`).join('');
  $('#rhyPg').innerHTML=`<div class="libbar"><button class="mback" data-rback aria-label="Close">✕</button><button class="libname padpick" data-rkit aria-label="Choose pad"><small>Pad</small><b>${esc(t.kitName||(t.pads.some(Boolean)?'Custom pad':'Empty pad'))}</b><i class="pkchev"></i></button><button class="mfold mfx rfx ${t.fx?.some(f=>f.on)?'on':''}" data-rfx aria-label="Effects"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="15" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="13" r="2.2"/></svg><span>FX</span></button>${RB?'':'<button class="psend" data-rsend>＋ Song</button>'}</div>
  <div class="padopts"><div class="seg"><span class="seglab">Bars</span>${[1,2,4].map(b=>`<button data-rlen="${b}" class="${nb===b?'on':''}">${b}</button>`).join('')}</div><div class="seg"><button data-rres="2" class="${res===2?'on':''}">8ths</button><button data-rres="1" class="${res===1?'on':''}">16ths</button></div></div>
@@ -2789,7 +2799,7 @@ const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
 function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
- sheet(title||'Sound','wave',`${pick||step?`<div class="sndsel" style="--sc:${color||'#c9a6ff'}">${step?'<button class="snav" data-tstep="-1" aria-label="Previous sound"><i></i></button>':''}<button class="mtsnd" data-tpick ${pick?'':'disabled'}><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span>${pick?'<i class="pkchev"></i>':''}</button>${step?'<button class="snav nx" data-tstep="1" aria-label="Next sound"><i></i></button>':''}</div>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
+ sheet(title||'Sound','wave',`${pick||step?`<div class="sndsel" style="--sc:${color||'#c9a6ff'}">${step?'<button class="snav" data-tstep="-1" aria-label="Previous sound"><i></i></button>':''}<button class="mtsnd" data-tpick ${pick?'':'disabled'}><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span>${pick?'<i class="pkchev"></i>':''}</button>${step?'<button class="snav nx" data-tstep="1" aria-label="Next sound"><i></i></button>':''}</div>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg><button class="mtplay" data-tp aria-label="Play this sound"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
  {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick();SNDBACK=A.back||(()=>sndEdit(Object.assign({},A,{s:A.cur?A.cur()||A.s:A.s})))};$$('#genCard [data-tstep]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=step(+b.dataset.tstep);if(!r)return;onChange&&onChange();const ns=r.s;sndEdit(Object.assign({},A,r));(ns.buffer?Promise.resolve():loadSample(ns)).then(()=>{if(!S.playing)preview(ns)})})}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
  const changed=()=>{touched();onChange&&onChange()};
@@ -2832,10 +2842,26 @@ const padClip=pf=>!pf||!sndEdited(pf)?{}:{ts:pf.sStart||0,te:pf.sEnd??1,pitch:pf
 
 /* ---------- per-pad effects: each pad can run through its own chain before the rhythm's chain ---------- */
 function dropPadChains(t){for(const k of [...chains.keys()])if(typeof k==='string'&&(t?k.startsWith(t.id+':p'):/:p\d+$/.test(k)))dropChain(k)}
-const padFxOn=o=>!!o&&(o.fx?.some(f=>f.on)||(o.vol!=null&&o.vol!==1)||!!o.pan||!!o.low||!!o.mid||!!o.high);
+const padFxOn=o=>!!o&&(o.fx?.some(f=>f.on)||(o.vol!=null&&o.vol!==1)||!!o.pan||!!o.low||!!o.mid||!!o.high);const padFxShown=o=>!!o&&(o.fx?.some(f=>f.on)||!!o.pan||!!o.low||!!o.mid||!!o.high);
 function padChainFor(c,tr,pi,dest){const o=tr.pfx[pi],id=`${tr.id}:p${pi}`;
  if(c===ctx){if(!chains.has(id)){const n=makeChain(ctx,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});chains.set(id,n)}return chains.get(id)}
  const M=c.__pc||(c.__pc=new Map());if(!M.has(id)){const n=makeChain(c,{...o,id},dest);applyChain(n,{...o,mute:false,solo:false});M.set(id,n)}return M.get(id)}
+
+/* per-pad volume knob: drag up/down on the knob, double-tap to reset */
+function pknobRot(v){return -135+270*clamp(v/1.25,0,1)}
+function pknob(v,i){return `<span class="pknob" data-pk="${i}" aria-label="Pad ${i+1} volume" role="slider"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path class="pka" d="${pkArc(v)}"/><line x1="12" y1="12" x2="12" y2="4.5" style="transform:rotate(${pknobRot(v)}deg)"/></svg></span>`}
+function pkArc(v){const f=clamp(v/1.25,0,1),a0=-225*Math.PI/180,a1=a0+f*270*Math.PI/180,r=9.5,P=a=>`${(12+r*Math.cos(a)).toFixed(2)} ${(12+r*Math.sin(a)).toFixed(2)}`;return f<=0?'':`M${P(a0)} A${r} ${r} 0 ${f*270>180?1:0} 1 ${P(a1)}`}
+(function(){let K=null,lastTap=0;
+ const setV=(k,v)=>{const t=rhyNorm(padTrack('rhy')),o=padOpts(t,k.i);if(!Array.isArray(o.fx))o.fx=[];for(const q of ['pan','low','mid','high'])if(o[q]==null)o[q]=0;o.vol=Math.round(clamp(v,0,1.25)*100)/100;
+  const n=chains.get(`${t.id}:p${k.i}`);if(n)n.vol.gain.value=o.vol;const sv=k.el.querySelector('svg');sv.querySelector('line').style.transform=`rotate(${pknobRot(o.vol)}deg)`;sv.querySelector('.pka').setAttribute('d',pkArc(o.vol));
+  const b=k.el.closest('.bpad')?.querySelector('b');if(b)b.textContent=`Vol ${Math.round(o.vol*100)}%`};
+ addEventListener('pointerdown',e=>{const el=e.target.closest('#rhyPg .pknob');if(!el)return;e.stopPropagation();e.preventDefault();const t=rhyNorm(padTrack('rhy')),i=+el.dataset.pk;
+  if(performance.now()-lastTap<300){lastTap=0;K={el,i,y0:e.clientY,v0:1};setV(K,1);touched();K=null;setTimeout(renderRhy,500);return}lastTap=performance.now();
+  K={el,i,y0:e.clientY,v0:t.pfx?.[i]?.vol??1,moved:false};try{el.setPointerCapture(e.pointerId)}catch(_){}},true);
+ addEventListener('pointermove',e=>{if(!K)return;e.preventDefault();const dy=K.y0-e.clientY;if(Math.abs(dy)>2)K.moved=true;if(K.moved)setV(K,K.v0+dy/140*1.25)},true);
+ const end=()=>{if(!K)return;const m=K.moved;K=null;if(m){touched();setTimeout(renderRhy,600)}};addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+ addEventListener('click',e=>{if(e.target.closest('#rhyPg .pknob')){e.stopPropagation();e.preventDefault()}},true);
+ addEventListener('touchmove',e=>{if(K)e.preventDefault()},{passive:false,capture:true})})();
 function openPadFx(t,pi){const o=padOpts(t,pi);o.id=`${t.id}:p${pi}`;o.name=`Pad ${pi+1} · ${(lib.get(t.pads[pi])?.name||'').slice(0,18)}`;o.padFx=true;if(!Array.isArray(o.fx))o.fx=[];if(o.vol==null)o.vol=1;for(const k of ['pan','low','mid','high'])if(o[k]==null)o[k]=0;openFx(o)}
 function rhyEdit(){const t=rhyNorm(padTrack('rhy')),pi=t.cur,s=lib.get(t.pads[pi]);if(!s)return toast('Load a sound onto this pad first');sndEdit({s,o:padOpts(t,pi),title:`Pad ${pi+1}`,color:'#f0733f',onChange:renderRhy,fxOpen:()=>openPadFx(t,pi),pick:()=>pickSample(t,20,120,ns=>rhySetPad(pi,ns)),back:rhyEdit,step:d=>{const L=drumList(lib.get(t.pads[pi]));if(!L.length)return null;let i=L.findIndex(x=>x.id===t.pads[pi]);const ns=L[(i+d+L.length)%L.length];rhySetPad(pi,ns);return {s:ns,o:padOpts(t,pi)}}})}
 
