@@ -1238,6 +1238,36 @@ html body #genCard .exopts button small{color:var(--ink2);font-size:12px}
 html body #genCard#genCard .exopts button.on.on{background:var(--control)!important;box-shadow:inset 0 0 0 2px var(--yellow)!important;color:var(--ink)!important}
 html body #genCard .exopts button.on b{color:var(--yellow)}
 html body #genCard .exopts button:disabled{opacity:.4}
+/* mixer tab: horizontal console above the transport */
+html body #mixOv{bottom:var(--dockB,140px)!important;overflow:hidden!important}
+html body #mixOv .pg{height:100%;max-width:none!important;display:flex!important;flex-direction:column;padding-bottom:0!important;box-sizing:border-box}
+html body #mixOv .mix{flex:1;min-height:0;display:flex!important;flex-direction:row;gap:var(--s2);overflow-x:auto;overflow-y:hidden;padding:0 0 var(--s3);margin:0 calc(-1*var(--s4,16px));padding-left:var(--s4,16px);padding-right:var(--s4,16px);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+html body #mixOv .strip{flex:none;width:112px;scroll-snap-align:start;display:flex!important;flex-direction:column;align-items:center;gap:var(--s2);padding:0 0 var(--s2)!important;background:var(--surface)!important;border:0!important;border-radius:var(--r2)!important;overflow:hidden;overflow-y:auto}
+html body #mixOv .strip>b{align-self:stretch;display:flex;flex-direction:column;gap:6px;padding:0 0 var(--s1);font-size:13px;font-weight:700;color:var(--ink)}
+html body #mixOv .strip>b i{display:block;width:auto!important;height:4px!important;border-radius:0!important;background:var(--c)}
+html body #mixOv .strip>b span{padding:0 var(--s2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.04em}
+html body #mixOv .strip .krow{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+html body #mixOv .strip .krow+.krow{border-top:1px solid var(--divider);padding-top:var(--s2);margin-top:var(--s1)}
+html body #mixOv .strip .ms{display:flex;gap:4px;margin-top:auto;padding:0 var(--s2);align-self:stretch}
+html body #mixOv .strip .ms button{flex:1;min-height:34px!important;height:34px;padding:0!important;background:var(--control)!important;border:0!important;border-radius:var(--r1)!important;color:var(--ink2)!important;font-family:var(--mono);font-weight:700}
+html body #mixOv .strip .ms .m.on{background:var(--coral)!important;color:var(--onyellow)!important}
+html body #mixOv .strip .ms .s.on{background:var(--yellow)!important;color:var(--onyellow)!important}
+html body #mixOv .strip .sfx{position:relative;align-self:stretch;margin:0 var(--s2);min-height:34px!important;display:flex;align-items:center;justify-content:center;gap:6px;background:transparent!important;border:1px solid var(--divider)!important;border-radius:var(--r1)!important;color:var(--ink)!important;font-size:13px;font-weight:600}
+html body #mixOv .strip .sfx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+html body #mixOv .strip .sfx.on{color:var(--yellow)!important;border-color:var(--yellow)!important}
+html body #mixOv .strip .sfx i{font-style:normal;font-size:11px;font-weight:800;background:var(--yellow);color:var(--onyellow);border-radius:8px;min-width:16px;height:16px;line-height:16px;padding:0 3px}
+html body #mixOv .strip>b i{display:block!important;width:100%!important;height:4px!important;flex:none}
+html body #mixOv .strip .krow.eq{flex-direction:row;gap:0;justify-content:space-around;align-self:stretch;padding:0 2px}
+html body #mixOv .strip .krow.eq .knob{transform:scale(.78);margin:-6px -4px}
+html body #mixOv .strip .krow+.krow{border-top:0;padding-top:0;margin-top:0}
+html body #mixOv .vfad{flex:1;min-height:90px;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none;cursor:ns-resize;padding:4px 0}
+html body #mixOv .vfad .vtr{position:relative;flex:1;width:10px;border-radius:5px;background:var(--bg)}
+html body #mixOv .vfad .vtr::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--v)*100%);border-radius:5px;background:var(--c)}
+html body #mixOv .vfad .vtr i{position:absolute;left:50%;bottom:calc(var(--v)*100%);width:40px;height:16px;margin:0 0 -8px -20px;border-radius:4px;background:var(--ink);box-shadow:0 2px 6px #0008}
+html body #mixOv .vfad .vtr i::after{content:'';position:absolute;left:8px;right:8px;top:7px;height:2px;background:var(--bg)}
+html body #mixOv .vfad em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+html body #mixOv#mixOv .strip .sfx.on{background:transparent!important;color:var(--yellow)!important;border-color:var(--yellow)!important}
+html body #mixOv .strip .ms{margin-top:0}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3454,8 +3484,14 @@ $('#songBtn').onclick=()=>$('#songOv').classList.add('show');
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)openPage('studio')});
 
 let LASTTAB='studio';function setTab(k){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k))}
-function renderMix(){$('#mixBody').innerHTML=visT().map(t=>`<div class="strip" data-t="${t.id}"><b><i style="background:${t.color}"></i>${esc(t.name)}</b><div class="krow">${knob(t,'vol')}${knob(t,'pan')}</div><div class="krow">${knob(t,'low')}${knob(t,'mid')}${knob(t,'high')}</div><div class="ms"><button class="m ${t.mute?'on':''}" data-a="m">Mute</button><button class="s ${t.solo?'on':''}" data-a="s">Solo</button></div><button data-a="fx">Effects${t.fx.length?' · '+t.fx.length:''}</button></div>`).join('')||'<p class="hint">No tracks yet.</p>'}
+function renderMix(){$('#mixBody').innerHTML=visT().map(t=>`<div class="strip" data-t="${t.id}" style="--c:${t.color}"><b><i></i><span>${esc(t.name)}</span></b><div class="krow eq">${knob(t,'low')}${knob(t,'mid')}${knob(t,'high')}</div><div class="krow">${knob(t,'pan')}</div><div class="vfad" data-vf="${t.id}" style="--v:${Math.min(1,(t.vol??.8)/1.25)}"><span class="vtr"><i></i></span><em>${Math.round((t.vol??.8)*100)}</em></div><div class="ms"><button class="m ${t.mute?'on':''}" data-a="m" aria-label="Mute">M</button><button class="s ${t.solo?'on':''}" data-a="s" aria-label="Solo">S</button></div><button data-a="fx" class="sfx ${fxCount(t)?'on':''}" aria-label="Effects"><svg viewBox="0 0 24 24">${IC.fx}</svg>FX${fxCount(t)?`<i>${fxCount(t)}</i>`:''}</button></div>`).join('')||'<p class="hint">No tracks yet.</p>'}
 $('#mixBody').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=S.tracks.find(x=>x.id===a.closest('.strip').dataset.t);if(a.dataset.a==='m')t.mute=!t.mute;if(a.dataset.a==='s')t.solo=!t.solo;if(a.dataset.a==='fx'){openPage('studio');return openFx(t)}syncChains();touched();renderMix()});
+
+/* mixer volume fader */
+(function(){let F=null;const set=(e)=>{const r=F.el.querySelector('.vtr').getBoundingClientRect(),f=clamp(1-(e.clientY-r.top)/r.height,0,1),t=F.t;t.vol=Math.round(f*1.25*100)/100;F.el.style.setProperty('--v',f);F.el.querySelector('em').textContent=Math.round(t.vol*100);syncChains()};
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest('#mixOv .vfad');if(!el)return;e.preventDefault();const t=S.tracks.find(x=>x.id===el.dataset.vf);if(!t)return;F={el,t};try{el.setPointerCapture(e.pointerId)}catch(_){}set(e)});
+ document.addEventListener('pointermove',e=>{if(F){e.preventDefault();set(e)}});
+ const up=()=>{if(F){F=null;touched()}};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 function closePages(){if(PADP){$('#melPg').classList.remove('show');$('#rhyPg').classList.remove('show');$('#secPg').classList.remove('show')}$('#lib').classList.remove('open');$('#mixOv').classList.remove('show');$('#songOv').classList.remove('show')}
 function openPage(k){document.body.classList.remove('homeon');if(NOPROJ()){closePages();closeSheet();setTab(k);renderTitle();return}if(PADP&&!['melody','rhythm','section'].includes(k))padLeave();closePages();closeSheet();setTimeout(updAbar,0);if(['melody','rhythm','sounds'].includes(k)&&!PADP){S.editSec=null;S.editClip=null;S.trackEd=false;S.optSec=null;document.body.classList.remove('dopen')}if(['studio','sounds'].includes(k))LASTTAB=k;if(k==='melody'&&!openPage.keepEdit)MELVIEW='list';if(k==='rhythm'&&!openPage.keepEdit)RHYVIEW='list';openPage.keepEdit=false;if(k==='melody'||k==='rhythm'||k==='section'){padEnter(k==='melody'?'mel':k==='rhythm'?'rhy':'sec');setTab(k);return}if(k==='sounds'){$('#lib').classList.add('open');renderLibHub()}if(k==='mixer'){renderMix();$('#mixOv').classList.add('show')}if(k==='project'){paintProject();$('#songOv').classList.add('show')}setTab(k)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pgx]'))openPage(LASTTAB||'studio')});
