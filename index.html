@@ -937,11 +937,11 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #lib,.page,.padpg{background:var(--bg)!important;border:0!important}
 :is(#lib,.page,.padpg,#insp,.ov) :is(button,input,select,textarea,.libname,.mpill,.chips button,.libseg button,.libcats button){border:0!important;border-radius:var(--r2)!important;box-shadow:none!important}
 :is(#lib,.page,.padpg,#insp,.ov) :is(input,select,textarea){background:var(--surface)!important;color:var(--ink)!important}
-:is(#lib,.page,.padpg,#insp,.ov) button{background:var(--control);color:var(--ink)}
+:is(#lib,.page,.padpg,#insp,.ov) button{background:transparent;color:var(--ink)}
 :is(#lib,.page,.padpg) .box{background:var(--surface)!important;border:0!important;border-radius:var(--r3)!important}
 :is(#lib,.page,.padpg) h3,:is(#lib,.page) .sh,#lib .lhd{font-family:var(--mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--ink2)!important}
 #lib .li{background:transparent!important;border:0!important;border-bottom:1px solid var(--surface)!important;border-radius:0!important}
-#lib .libseg button.on,#lib .libcats button.on,.padpg .seg button.on,.padpg button.on{background:var(--yellow)!important;color:var(--onyellow)!important}
+#lib .libseg button.on,#lib .libcats button.on,.padpg .seg button.on,.padpg button.on:not(:is(.mfold:not(.mfx),.mtrim,.mshuf,.mhear,.mremix,.shtog,.mbnc)){background:var(--yellow)!important;color:var(--onyellow)!important}
 #lib .ldb{background:var(--control)!important;color:var(--yellow)!important;border:0!important}
 #lib .lt,#lib .gen{border:0!important}
 #lib .gen{background:var(--surface)!important}
@@ -985,12 +985,12 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 .startc .sci svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
 .startc button[data-rs="gen"] .sci{color:var(--yellow)}
 .startc small{white-space:normal}
-/* selected track: clearly highlighted header + a faint wash across its lane */
-#rows .row.sel .th{background:color-mix(in srgb,var(--c) 26%,var(--surface))!important}
-#rows .row.sel .th .cbar{width:5px!important}
+/* selected track: framed in its color across the header and the lane */
+#rows .row.sel .th{background:color-mix(in srgb,var(--c) 22%,var(--surface))!important;box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c)!important}
+#rows .row.sel .th .cbar{width:6px!important}
 #rows .row.sel .th .tl b{color:var(--ink)!important}
-#rows .row:not(.sel):not(.loopr):not(.ruler):not(.addrow) .th .tl b{color:color-mix(in srgb,var(--ink) 78%,var(--bg))!important}
-#rows .row.sel .lane{background-color:color-mix(in srgb,var(--c) 10%,var(--bg))!important}
+#rows .row:not(.sel):not(.loopr):not(.ruler):not(.addrow) .th .tl b{color:color-mix(in srgb,var(--ink) 70%,var(--bg))!important}
+#rows .row.sel .lane{background-color:color-mix(in srgb,var(--c) 9%,var(--bg))!important;box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c),inset -2px 0 0 var(--c)!important}
 #abar button.lit{color:var(--yellow)!important}
 #abar button.arm{background:var(--rec)!important;color:var(--ink)!important}
 /* sound editor: current sound as a picker at the top */
@@ -1003,6 +1003,46 @@ body.tdragging,body.tdragging *{touch-action:none!important;user-select:none!imp
 #genCard .mtune{display:block}
 #genCard .mtlbl{display:block;width:100%;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:var(--s1)}
 #genCard .mtpre button{min-height:32px;padding:0 var(--s3)}
+/* ---------- flat by default: fills only where a control needs one ---------- */
+/* buttons that keep a quiet fill: real actions, steppers, pickers */
+:is(#lib,.page,.padpg,#insp,.ov) :is(.mini,.mtrow button,.mtst button,.mtpre button,.psfoot button,[data-tsave],.mtsnd,.padpick,.rname,.gen button,.libbar button:not(.mback),.ticons .ti.pri){background:var(--control)}
+:is(#lib,.page,.padpg,#insp,.ov) button:is(.on,.pri):not(.ti):not(.psp):not(.psn):not(:is(.mfold:not(.mfx),.mtrim,.mshuf,.mhear,.mremix,.shtog,.mbnc)){background:var(--yellow)!important;color:var(--onyellow)!important}
+/* category chips and segment tabs: text until chosen */
+:is(.pscats,.libcats,.libseg,.chips,.seg) button:not(.on){background:transparent!important;color:var(--ink2)!important}
+/* sound picker rows: flat list with dividers */
+.psl{gap:0!important}
+.psi{background:transparent!important;border:0!important;border-bottom:1px solid var(--divider)!important;border-radius:0!important;padding:var(--s1) 0!important;outline:0!important;box-shadow:none!important}
+.psi .psp,.psi .psn,.psi .psck{background:transparent!important;border:0!important}
+.psi .psp{color:var(--ink2)!important}
+.psi.on{box-shadow:inset 3px 0 0 var(--yellow)!important;background:color-mix(in srgb,var(--yellow) 8%,transparent)!important}
+.psi.on .psn b,.psi.on .psn{color:var(--yellow)!important}
+.psrch{background:var(--bg)!important}
+/* library sound rows */
+#lib .li :is(button){background:transparent!important}
+#lib .li .ldb{background:transparent!important;color:var(--yellow)!important;font-weight:600}
+#lib .li .lpv,#lib .li [data-pv]{color:var(--ink2)!important}
+.mli{background:transparent!important;border-bottom:1px solid var(--divider)!important;border-radius:0!important;margin-bottom:0!important}
+:is(#lib,.page,.padpg) .mli .mini{background:transparent!important;color:var(--yellow)!important}
+/* ---------- editor toolbars: readable on-states (dark button, yellow mark) ---------- */
+html body button:is(.mfold:not(.mfx),.mtrim,.mshuf,.mhear,.mremix,.shtog,.mbnc).on{background:var(--control)!important;color:var(--yellow)!important}
+html body button:is(.mfold,.mfx,.mtrim,.mshuf,.mhear,.shtog,.mbnc).on svg{stroke:var(--yellow)!important;color:var(--yellow)!important}
+:is(#melPg,.padpg) button.mfx.on{box-shadow:inset 0 0 0 1.5px var(--yellow)!important}
+.mtrim.on{border-color:transparent!important}
+/* chords / custom progression: dark button, yellow value */
+.mprog{background:var(--yellow)!important;border:0!important;color:var(--onyellow)!important;font-weight:600}
+.mprog small,.mprog select,.mprog::after,.mprog b{color:var(--onyellow)!important}
+html body .padpg button.mfx.on,html body #melPg button.mfx.on{background:var(--yellow)!important;color:var(--onyellow)!important;box-shadow:none!important}
+html body #melPg button.mfx.on svg{stroke:var(--onyellow)!important}
+html body button.mhear.on svg{stroke:var(--violet)!important}
+html body button.mhear.on{color:var(--violet)!important}
+/* rhythm picker in the melody tools: show the rhythm name */
+.mrhy{border:0!important;border-radius:var(--r2)!important;background:var(--control)!important}
+.mrhy.mrsel [data-mrt]{width:auto!important;max-width:150px;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2)!important}
+.mrhy.mrsel [data-mrt] b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--ink)}
+.mrhy [data-mrp]{border-left:1px solid var(--divider)!important;width:24px!important}
+.mrhy.on{background:color-mix(in srgb,var(--coral) 18%,var(--control))!important}
+/* minimum touch size in editor toolbars */
+#itools button,.padpg .libbar button,.padpg .mopts button{min-width:40px;min-height:40px}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1408,7 +1448,7 @@ $('#dup').onclick=dupSel;$('#del').onclick=deleteSel;$('#clr').onclick=()=>{clea
 const P=n=>`calc(${+(+n).toFixed(3)}*var(--pps))`,PP=n=>`calc(${+(+n).toFixed(3)}*var(--ppps))`;
 function liveTl(){const tl=$('#tl');tl.style.setProperty('--pps',S.pps+'px');tl.style.setProperty('--lh',S.lh+'px')}
 function livePr(){const pr=$('#prin');if(pr){pr.style.setProperty('--ppps',S.prPps+'px');pr.style.setProperty('--rh',S.rh+'px');pr.classList.toggle('tiny',S.rh<10)}}
-function setZoom(pps,lh,live){S.pps=clamp(pps,2,80);S.lh=clamp(lh,24,200);if(live)liveTl();else{renderArr();LS.set('sb.zoom',[S.pps,S.lh,S.prPps,S.rh])}}
+function setZoom(pps,lh,live){S.pps=clamp(pps,.5,80);S.lh=clamp(lh,24,200);if(live)liveTl();else{renderArr();LS.set('sb.zoom',[S.pps,S.lh,S.prPps,S.rh])}}
 function setPrZoom(x,y,live){S.prPps=clamp(x,4,120);S.rh=clamp(y,6,44);livePr();if(!live)LS.set('sb.zoom',[S.pps,S.lh,S.prPps,S.rh])}
 {const z=LS.get('sb.zoom',null);if(z){[S.pps,S.lh,S.prPps,S.rh]=z}}
 // smooth pinch / trackpad zoom with the content under your fingers staying put
