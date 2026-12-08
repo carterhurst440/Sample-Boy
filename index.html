@@ -1226,6 +1226,7 @@ html body .plisten svg{stroke:var(--yellow)!important;width:28px;height:28px}
 html body .plisten b{color:var(--ink);font-size:15px}html body .plisten small{color:var(--ink2)!important}
 html body #homePg .plisten{margin:8px 0 6px}
 html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white-space:normal!important;overflow-wrap:anywhere;text-align:left}
+#abar button{position:relative}#abar .abfxn{position:absolute;top:2px;right:2px;min-width:15px;height:15px;border-radius:8px;background:var(--yellow);color:var(--onyellow);font:700 10px/15px var(--sans,inherit);font-style:normal;text-align:center;padding:0 3px;pointer-events:none}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1303,7 +1304,7 @@ html body .plisten span{min-width:0;flex:1}html body .plisten :is(b,small){white
 
 <div class="page" id="songOv"><div class="pg">
  <div class="pgh thdr"><button class="ib pgx" data-pgx aria-label="Close">✕</button><button class="ib" data-home aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/></svg></button><span class="thd"><b>Project</b><small class="thSub"></small></span><span id="pgCloud" class="hint"></span></div>
- <button id="pListen" class="plisten"><svg viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 1 11 0c0 2.6-1.6 3.7-2.6 4.8-.9 1-1.1 1.7-1.4 3.2A2.4 2.4 0 0 1 11 19.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6-1.3"/></svg><span><b>Listen &amp; build</b><small>Play a song nearby — get its tempo, chords, drums and melody as a sketch</small></span></button>
+ 
  <h4>Project name</h4><input id="pname" value="Untitled" aria-label="Project name">
  <h4>Tempo</h4><div class="box"><div class="tempo"><button id="bpmDn" aria-label="Slower">−</button><div class="tv"><input id="bpm" type="number" min="40" max="240" value="120" inputmode="numeric" aria-label="Tempo"><small>BPM</small></div><button id="bpmUp" aria-label="Faster">+</button></div><input id="bpmSl" class="lime" type="range" min="40" max="240" value="120" aria-label="Tempo slider"></div>
  <h4>Musical settings</h4><div class="box">
@@ -1576,7 +1577,7 @@ function updAbar(){const ab=$('#abar');if(!ab)return;const dopen=document.body.c
   h+=B('dup','Duplicate','dup')+B('copy','Copy','copy');if(S.cb?.length)h+=B('paste','Paste at playhead','paste');if(one&&ot?.mode!=='vocal')h+=B('split','Split at playhead','cut');h+=B('del','Delete','trash','dng');if(!one)h+=B('desel','Deselect all','xx','x')}
  else if(S.ins){const it=S.tracks.find(x=>x.id===S.ins.tid);if(it){
   if(it.mode==='audio')h+=B('addSound','Add a sound here','addnote','pri');if(it.drum)h+=B('addRegion','New section','addbox','pri');else if(it.mode==='keys')h+=B('addRegion','New region','addbox','pri');if(S.cb?.length)h+=B('paste','Paste here','paste');h+=B('desel','Clear','xx','x')}}
- else if(t){if(t.mode==='audio')h+=B('addSound','Add a sound at the playhead','addnote','pri');if(t.drum)h+=B('addRegion','New section','addbox','pri');else if(t.mode==='keys')h+=B('addRegion','New region','addbox','pri');if(t.mode==='vocal')h+=B('rec','Record','dot','pri rec');h+=`<i class="absep"></i>`+B('tfx','Effects & filters','fx',t.fx?.length?'lit':'')+(t.drum?B('beat','Open the beat pad','drum'):t.mode==='keys'?B('snd','Sound — trim · shape · tune','wave'):B('track','Track options','wave'));if(S.cb?.length)h+=B('paste','Paste at playhead','paste');h+=B('deltrk',DELARM===t.id?'Tap again to delete this track':'Delete track','trash','dng'+(DELARM===t.id?' arm':''))}
+ else if(t){if(t.mode==='audio')h+=B('addSound','Add a sound at the playhead','addnote','pri');if(t.drum)h+=B('addRegion','New section','addbox','pri');else if(t.mode==='keys')h+=B('addRegion','New region','addbox','pri');if(t.mode==='vocal')h+=B('rec','Record','dot','pri rec');h+=`<i class="absep"></i>`+(fxCount(t)?B('tfx','Effects & filters','fx','lit').replace('</button>',`<i class="abfxn">${fxCount(t)}</i></button>`):B('tfx','Effects & filters','fx'))+(t.drum?B('beat','Open the beat pad','drum'):t.mode==='keys'?B('snd','Sound — trim · shape · tune','wave'):B('track','Track options','wave'));if(S.cb?.length)h+=B('paste','Paste at playhead','paste');h+=B('deltrk',DELARM===t.id?'Tap again to delete this track':'Delete track','trash','dng'+(DELARM===t.id?' arm':''))}
  ab.innerHTML=h;ab.hidden=dopen||pg||!!PADP}
 function setTmode(m){S.tmode=m;S.multi=m==='sel';LS.set('sb.tmode',m);for(const k of ['hand','pen','sel'])document.body.classList.toggle('tm-'+k,m===k);if(m!=='sel'&&S.selSet.size>1){const f=[...S.selSet][0];S.selSet=new Set(f?[f]:[])}S.ins=null;renderArr();updSelbar();
  toast(m==='pen'?'Pencil: tap a MIDI lane (or drag across bars) to draw a region · tap a sample lane to drop its last sound':m==='sel'?'Select: drag a box over clips/regions or tap several, then drag one to move them all':'Hand: scroll, pinch to zoom, tap to pick')}
@@ -3450,7 +3451,7 @@ function paintProject(){barsT();$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;$(
  const det=projectKey(),opts=[['auto','Auto'+(det?' ('+KEYN(det)+')':'')]];for(const q of KQS)for(let pc=0;pc<12;pc++)opts.push([pc+q,KEYN({pc,q})]);$('#pKey').innerHTML=opts.map(([v,n])=>`<option value="${v}" ${v===S.key?'selected':''}>${n}</option>`).join('');$('#pgCloud').textContent=$('#cst').title}
 const setBpm=v=>{S.bpm=clamp(Math.round(v)||120,40,240);$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;for(const t of S.tracks)if(t.fx.some(f=>f.type==='delay'))dropChain(t.id);renderArr();save()};
 $('#projM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('project')};$('#mixM').onclick=()=>{$('#moreMenu').classList.remove('show');openPage('mixer')};
-$('#pListen').onclick=()=>openListen();$('#listenM').onclick=()=>{$('#moreMenu').classList.remove('show');openListen()};
+$('#listenM').onclick=()=>{$('#moreMenu').classList.remove('show');openListen()};
 $('#bpmDn').onclick=()=>setBpm(S.bpm-1);$('#bpmUp').onclick=()=>setBpm(S.bpm+1);$('#bpmSl').oninput=e=>{$('#bpm').value=e.target.value};$('#bpmSl').onchange=e=>setBpm(+e.target.value);
 $('#pTs').onchange=e=>{S.tsig=e.target.value;S.loopStart=0;S.loopEnd=total();renderAll();save();toast(S.tsig==='4/4'?'4/4':'Bars are now '+(S.tsig==='3/4'?'3 beats':'two dotted-quarter beats (6/8)')+' long')};
 $('#pSw').oninput=e=>{S.swing=+e.target.value;$('#pSwV').textContent=S.swing+'%'};$('#pSw').onchange=()=>save();
