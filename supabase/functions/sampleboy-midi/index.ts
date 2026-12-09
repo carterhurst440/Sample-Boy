@@ -5,7 +5,7 @@
    with s/l in 16th-note steps inside the region.
    mode "notes" (default): n is a MIDI note number.
    mode "drums": n is a pad index (0-15) from the given pad list — used to write or remix beats.
-   mode "taste": researches a song (web search) and returns key, progression and a hook ANALYSIS (no melody). */
+   mode "taste": researches a song (web search) and returns its key, BPM and chord progression for each section. */
 const SB_URL = "https://lbjpitxfrreqsvpycewq.supabase.co";
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -70,55 +70,58 @@ const DRUM_SCHEMA = {
   },
 };
 
+const CHORD_ITEM = {
+  type: "object", additionalProperties: false, required: ["chord", "roman", "beats"],
+  properties: {
+    chord: { type: "string", description: "chord symbol at SOUNDING (concert) pitch, e.g. Am, Fmaj7, G/B, Csus2" },
+    roman: { type: "string", description: "roman numeral relative to the key, e.g. i, bVI, III, V7, IV/vi" },
+    beats: { type: "number", description: "how long it lasts in beats (4 = one 4/4 bar, 2 = half a bar)" },
+  },
+};
 const TASTE_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "artist", "key", "tonic_pc", "mode", "bpm", "section", "progression", "hook", "tags", "confidence", "sources"],
+  required: ["title", "artist", "key", "tonic_pc", "mode", "bpm", "sections", "main_section", "notes", "tags", "confidence", "sources"],
   properties: {
     title: { type: "string" },
     artist: { type: "string" },
-    key: { type: "string", description: "e.g. A minor, Eb major" },
+    key: { type: "string", description: "sounding key of the recording, e.g. A minor, Eb major" },
     tonic_pc: { type: "integer", description: "tonic pitch class 0-11 (C=0)" },
     mode: { type: "string", enum: ["maj", "min"] },
     bpm: { type: "number" },
-    section: { type: "string", description: "which part the progression is from, e.g. Chorus, Main loop" },
-    progression: {
+    sections: {
       type: "array",
-      description: "the main repeating progression of that section, in order",
+      description: "each DISTINCT section in song order (Intro, Verse, Pre-Chorus, Chorus, Bridge, Outro...). Skip exact repeats.",
       items: {
-        type: "object", additionalProperties: false, required: ["chord", "roman", "beats"],
+        type: "object", additionalProperties: false, required: ["name", "progression"],
         properties: {
-          chord: { type: "string", description: "chord symbol as played in the song's key, e.g. Am, Fmaj7, G" },
-          roman: { type: "string", description: "roman numeral relative to the key, e.g. i, VI, III, VII" },
-          beats: { type: "number", description: "how many beats it lasts (4 = one 4/4 bar)" },
+          name: { type: "string" },
+          progression: { type: "array", description: "one pass of the section's repeating chord loop, in order", items: CHORD_ITEM },
         },
       },
     },
-    hook: {
-      type: "object", additionalProperties: false, required: ["rhythm", "contour", "chord_tones", "structure", "why"],
-      properties: {
-        rhythm: { type: "string", description: "rhythm feel of the main hook/motif, in words (no notes)" },
-        contour: { type: "string", description: "shape and range of the hook, in words and intervals (no note-by-note melody)" },
-        chord_tones: { type: "string", description: "how the hook relates to the chords: which chord tones it targets, anticipations, tensions" },
-        structure: { type: "string", description: "repetition / call-and-response structure" },
-        why: { type: "string", description: "one or two sentences on why it works" },
-      },
-    },
-    tags: { type: "array", items: { type: "string" }, description: "3-6 short style tags, e.g. dark, bouncy, R&B, trap" },
+    main_section: { type: "integer", description: "0-based index into sections of the most recognisable part (usually the chorus)" },
+    notes: { type: "string", description: "one short line of practical info, e.g. 'Guitar tabs use capo 2 with G shapes — chords here are concert pitch.' Empty if nothing notable." },
+    tags: { type: "array", items: { type: "string" }, description: "3-5 short style tags" },
     confidence: { type: "string", enum: ["high", "medium", "low"] },
-    sources: { type: "array", items: { type: "string" }, description: "URLs used" },
+    sources: { type: "array", items: { type: "string" }, description: "URLs actually used" },
   },
 };
 
 function systemTaste() {
   return [
-    "You are a music theory researcher helping a producer build a personal 'taste' library.",
-    "Given a song name, search the web (chord sites, theory breakdowns, interviews) and cross-check at least two sources.",
-    "Return the key, tempo and the main repeating chord progression of the song's most iconic section, plus an ANALYSIS of its main hook/motif.",
-    "Hard rules:",
-    "- Never output the melody as notes, note names in sequence, tabs, sheet music or lyrics. Describe the hook only in general musical terms: rhythm feel, contour, intervals used, which chord tones it lands on, repetition structure.",
-    "- Chord progressions are fine to give exactly.",
-    "- If sources disagree or are thin, pick the most credible and set confidence to medium or low.",
+    "You are a meticulous chord transcription researcher. A producer wants the ACCURATE chord progression of a recorded song, section by section, so they can play it.",
+    "Research process (use web search, several queries):",
+    "1. Search '<song> <artist> chords', '<song> hooktheory', '<song> ultimate guitar chords', '<song> key bpm'. Open the best results.",
+    "2. Prefer: Hooktheory (verified analysis, roman numerals), highly-rated Ultimate Guitar / Chordify / e-chords transcriptions, official sheet music listings (Musicnotes lists the original key), key/BPM sites (Tunebat, SongBPM, GetSongKey).",
+    "3. Cross-check at least three sources. Where tabs use a capo, TRANSPOSE the shapes to concert pitch so chords match the recording. Make sure the key agrees with the chords.",
+    "4. Keep chord colour the sources agree on (7ths, sus, add9, slash bass notes). Don't simplify away real colours; don't invent extensions.",
+    "5. Give durations in beats as heard (many pop loops are one chord per bar = 4 beats; some change every 2 beats).",
+    "Output rules:",
+    "- List each distinct section in song order with one pass of its repeating loop. If two sections share the exact same loop, still list both but keep them identical.",
+    "- Roman numerals relative to the key (use b/# prefixes for borrowed chords, e.g. bVII, bVI).",
+    "- Never output melody notes, tabs or lyrics. Chords only.",
+    "- confidence: high only when 3+ sources agree on key and chords; medium if they mostly agree; low if thin or conflicting (say what's uncertain in notes).",
   ].join("\n");
 }
 
@@ -186,7 +189,7 @@ function notesToGrids(hits: any[], cells: number, stepPerCell: number, barSteps:
 async function taste(song: string, key: string) {
   const models = [...new Set([Deno.env.get("SAMPLEBOY_MIDI_MODEL"), "gpt-6.2-astra", "gpt-6-astra", "gpt-5.6-sol", Deno.env.get("OPENAI_MODEL"), "gpt-5-mini"].map((m) => (m || "").trim()).filter(Boolean))];
   const ctl = new AbortController();
-  const to = setTimeout(() => ctl.abort("timeout"), 120000);
+  const to = setTimeout(() => ctl.abort("timeout"), 140000);
   try {
     let lastErr = "";
     for (const model of models) {
@@ -199,7 +202,7 @@ async function taste(song: string, key: string) {
               model, tools,
               input: [{ role: "system", content: systemTaste() }, { role: "user", content: `Song: ${song}` }],
               text: { format: { type: "json_schema", name: "taste_card", schema: TASTE_SCHEMA, strict: true } },
-              ...(withReasoning ? { reasoning: { effort: "low" } } : {}),
+              ...(withReasoning ? { reasoning: { effort: "medium" } } : {}),
             }),
             signal: ctl.signal,
           });
@@ -207,7 +210,14 @@ async function taste(song: string, key: string) {
             const d = await r.json();
             let txt = typeof d.output_text === "string" ? d.output_text : "";
             if (!txt && Array.isArray(d.output)) for (const o of d.output) for (const c of (o.content || [])) if (c.type === "output_text" && c.text) txt += c.text;
-            try { const card = JSON.parse(txt); return json({ card, model, searched: tools.length > 0 }); } catch (_) { return json({ error: "Couldn't read the research result — try again." }, 502); }
+            try {
+              const card = JSON.parse(txt);
+              const secs = (card.sections || []).filter((x: any) => Array.isArray(x.progression) && x.progression.length);
+              const mi = Math.max(0, Math.min(secs.length - 1, Number(card.main_section) || 0));
+              card.sections = secs; card.main_section = mi;
+              card.section = secs[mi]?.name || ""; card.progression = secs[mi]?.progression || []; // older clients read these
+              return json({ card, model, searched: tools.length > 0 });
+            } catch (_) { return json({ error: "Couldn't read the research result — try again." }, 502); }
           }
           lastErr = await r.text();
           if (r.status === 400 && /reasoning/i.test(lastErr) && withReasoning) continue; // retry without reasoning
