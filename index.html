@@ -1318,6 +1318,13 @@ html body #lib .tch b{font-size:18px;font-weight:700;letter-spacing:-.01em}html 
 html body #lib .tch.lit{background:var(--yellow)!important;color:var(--onyellow)!important}html body #lib .tch.lit small{color:var(--onyellow)}
 html body #lib .tsrc{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}html body #lib .tsrc a{color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
 html body #lib .tuse{margin:14px 2px 4px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+html.pwa #genOv.top .card,html body #genOv.top .card{padding-top:12px!important}
+html body #genCard .mtroot{display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+html body #genCard .mtroot .glab{flex:1;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+html body #genCard .mtroot .mtrn{width:36px;height:40px;min-height:40px!important;padding:0!important;background:var(--control)!important;border:0!important;border-radius:var(--r1)!important;color:var(--ink)!important;font-size:20px}
+html body #genCard .mtroot .mtrv{min-width:38px;text-align:center;font-size:20px;font-weight:800;color:var(--ink)}
+html body #genCard .mtroot .mtdet{height:40px;min-height:40px!important;padding:0 14px!important;margin-left:6px;background:var(--yellow)!important;color:var(--onyellow)!important;border:0!important;border-radius:var(--r2)!important;font-weight:700}
+html body #genCard .mtdmsg{margin:4px 0 0}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -2043,6 +2050,18 @@ $('#ibody').addEventListener('click',e=>{if(e.target.closest('[data-shade]')){PA
   if(k==='tkdel'){c.takes.splice(i,1);if(!c.takes.length){t.clips=t.clips.filter(x=>x!==c);S.editClip=null;S.selSet.delete(c)}else c.take=Math.min(c.take>=i&&c.take>0?c.take-1:c.take,c.takes.length-1);touched();updSelbar();return renderInsp()}}
  if(a.dataset.a==='envReset'){delete c.env;drawEnv();touched()}
  if(a.dataset.a==='envPlay'){const s=clipSmp(t,c);if(!s?.buffer)return;ensureCtx();ctx.resume();release(prevV);if(t.mode==='audio'){const A=clipArgs(s,c);prevV=voice(ctx,chainFor(t).input,A.b,ctx.currentTime,{off:A.off,rate:A.rate,dur:A.dur,env:c.env,rel:.01})}else prevV=voice(ctx,chainFor(t).input,s.buffer,ctx.currentTime,{env:c.env})}});
+function detectPitch(buf,st=0,en=1){const d=buf.getChannelData(0),sr=buf.sampleRate,a0=Math.floor(st*d.length),a1=Math.floor(en*d.length),N=Math.min(4096,Math.pow(2,Math.floor(Math.log2(Math.max(512,(a1-a0)/2)))));if(a1-a0<N+64)return null;
+ let pk=0,pi=a0;for(let i=a0;i<a1;i+=16){const v=Math.abs(d[i]);if(v>pk){pk=v;pi=i}}if(pk<1e-3)return null;
+ const tauMin=Math.floor(sr/1600),tauMax=Math.min(Math.floor(sr/35),N>>1),votes=new Map(),hz=[];
+ for(const off of [.02,.06,.12,.2,.3,.45]){const s0=pi+Math.floor(sr*off);if(s0+N>a1)break;let e=0;for(let i=0;i<N;i++)e+=d[s0+i]*d[s0+i];if(e/N<(pk*pk)*.0004)break;
+  const df=new Float32Array(tauMax+2);for(let t=1;t<=tauMax+1;t++){let sum=0;for(let i=0;i<N-tauMax;i++){const x=d[s0+i]-d[s0+i+t];sum+=x*x}df[t]=sum}
+  let run=0,best=-1;const cm=new Float32Array(tauMax+2);cm[0]=1;for(let t=1;t<=tauMax+1;t++){run+=df[t];cm[t]=df[t]*t/(run||1)}
+  for(let t=tauMin;t<tauMax;t++){if(cm[t]<.15){while(t+1<tauMax&&cm[t+1]<cm[t])t++;best=t;break}}
+  if(best<0){let mn=1e9;for(let t=tauMin;t<tauMax;t++)if(cm[t]<mn){mn=cm[t];best=t}if(mn>.35)continue}
+  const y0=cm[best-1],y1=cm[best],y2=cm[best+1],sh=(y0-y2)/(2*(y0-2*y1+y2))||0,f=sr/(best+(Math.abs(sh)<1?sh:0));if(!(f>30&&f<1700))continue;
+  const m=69+12*Math.log2(f/440),pc=((Math.round(m)%12)+12)%12,w=e/N*(1-Math.min(.9,cm[best]));votes.set(pc,(votes.get(pc)||0)+w);hz.push([m,w])}
+ if(!votes.size)return null;let bp=0,bw=-1,tot=0;for(const [pc,w] of votes){tot+=w;if(w>bw){bw=w;bp=pc}}
+ const ms=hz.filter(([m])=>((Math.round(m)%12)+12)%12===bp).map(([m])=>m).sort((a,b)=>a-b),mid=ms[ms.length>>1];return {midi:Math.round(mid),cents:Math.round((mid-Math.round(mid))*100),conf:bw/tot}}
 function setRoot(s,m){s.root=m;s.tonal=true;renderInsp();renderLib();if(s.dbId&&db.on())db.q('samples?id=eq.'+s.dbId,{method:'PATCH',body:JSON.stringify({root_note:m})}).catch(()=>{})}
 let nd=null,kh=null,mq=null,selSup=0;
 const mqEnd=()=>{if(mq?.el)mq.el.remove();mq=null};
@@ -2983,7 +3002,7 @@ const envBuf=o=>{const st=o.sStart||0,en=o.sEnd??1;return o.kenv?.length?o.kenv.
 const sndEdited=o=>!!o&&((o.sStart||0)>0||(o.sEnd??1)<1||!!o.kenv||!!o.tune||(o.padFx&&padFxOn(o)));
 let MTMODE='trim';
 // o holds sStart, sEnd, kenv, tune; onChange runs after every edit
-function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
+let TUNEMSG='';function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;TUNEMSG='';if(!s)return toast('Pick a sound first');fxOpen=null;if(typeof MTMODE!=='undefined'&&MTMODE==='fx')MTMODE='trim';
  sheet(title||'Sound','wave',`${pick||step?`<div class="sndsel" style="--sc:${color||'#c9a6ff'}">${step?'<button class="snav" data-tstep="-1" aria-label="Previous sound"><i></i></button>':''}<button class="mtsnd" data-tpick ${pick?'':'disabled'}><svg viewBox="0 0 24 24">${IC.wave}</svg><span>${esc(s.name||'Sound')}</span>${pick?'<i class="pkchev"></i>':''}</button>${step?'<button class="snav nx" data-tstep="1" aria-label="Next sound"><i></i></button>':''}</div>`:''}<p class="hint mthint"></p><div class="mtw"><svg id="mtSvg"></svg><button class="mtplay" data-tp aria-label="Play this sound"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div><div class="mtpre"></div><div class="mtune"></div><div class="mtrow"><button data-tp>Preview</button><button data-tr>Reset</button><button class="on" data-a="x">Done</button></div><button class="mtsave" data-tsave>Save as sound preset</button>`);
  {const pk=$('#genCard [data-tpick]');if(pk&&pick)pk.onclick=e=>{e.stopPropagation();closeSheet();pick();SNDBACK=A.back||(()=>sndEdit(Object.assign({},A,{s:A.cur?A.cur()||A.s:A.s})))};$$('#genCard [data-tstep]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=step(+b.dataset.tstep);if(!r)return;onChange&&onChange();const ns=r.s;sndEdit(Object.assign({},A,r));(ns.buffer?Promise.resolve():loadSample(ns)).then(()=>{if(!S.playing)preview(ns)})})}
  const card=$('#genCard'),PAD=12,col=color||'#c9a6ff';let h=null;
@@ -2996,7 +3015,8 @@ function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;if(!s
   $('#genCard .mtpre').innerHTML=`<small class="mtlbl">Shape</small>`+Object.keys(ENVP).map(k=>`<button data-ep="${k}">${k}</button>`).join('');
   const tn=o.tune||0,R=rootOf();
   $('#genCard .mtune').innerHTML=true?`<small class="mtlbl">Tune</small><div class="mtst"><button data-tu="-12">−12</button><button data-tu="-1">−1</button><b>${tn>0?'+':''}${tn} <small>semitone${Math.abs(tn)===1?'':'s'}</small></b><button data-tu="1">+1</button><button data-tu="12">+12</button></div>
-   ${keys?'':R!=null?`<p class="hint" style="margin:8px 0 6px">Sounds like <b>${NOTE[((R+tn)%12+12)%12]}</b> now · tap a note to retune to it</p><div class="mtnotes">${NOTE.map((n,i)=>`<button data-tn="${i}" class="${((R+tn)%12+12)%12===i?'on':''}">${n}</button>`).join('')}</div>`:'<p class="hint" style="margin:8px 0 0">Couldn’t detect this sound’s note (common for drums), so use the semitone buttons.</p>'}`:'';
+   ${keys?'':`<div class="mtroot"><span class="glab">Root note</span><button class="mtrn" data-rn="-1" aria-label="Root down">‹</button><b class="mtrv">${R!=null?NOTE[((R%12)+12)%12]:'?'}</b><button class="mtrn" data-rn="1" aria-label="Root up">›</button><button class="mtdet" data-tdet>${TUNEMSG?'Tune note again':'Tune note'}</button></div>${TUNEMSG?`<p class="hint mtdmsg">${TUNEMSG}</p>`:''}
+   ${R!=null?`<p class="hint" style="margin:8px 0 6px">Sounds like <b>${NOTE[((R+tn)%12+12)%12]}</b> now · tap a note to retune to it</p><div class="mtnotes">${NOTE.map((n,i)=>`<button data-tn="${i}" class="${((R+tn)%12+12)%12===i?'on':''}">${n}</button>`).join('')}</div>`:'<p class="hint" style="margin:8px 0 0">No note set — tap Tune note, or set the root by ear with ‹ ›.</p>'}`}`:'';
   const env=o.kenv||[{x:0,y:1},{x:1,y:1}],X=p=>(st+p.x*(en-st))*W,Y=p=>PAD+(1-p.y)*(H-2*PAD),pts=env.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join(' ');
   svg.insertAdjacentHTML('beforeend',`<rect x="0" y="0" width="${st*W}" height="${H}" fill="#000a"/><rect x="${en*W}" y="0" width="${W-en*W}" height="${H}" fill="#000a"/><polygon points="${X(env[0])},${H-PAD} ${pts} ${X(env[env.length-1])},${H-PAD}" fill="#fff" opacity=".08"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>${env.map(p=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${env.length>10?4:6}" fill="${col}" stroke="#fff" stroke-width="2"/>`).join('')}${[st,en].map(v=>`<line x1="${v*W}" x2="${v*W}" y1="0" y2="${H}" stroke="${col}" stroke-width="2"/><rect x="${v*W-6}" y="0" width="12" height="16" rx="2" fill="${col}"/>`).join('')}`)};
  const loc=e=>{const {r,W,H,st,en}=h||geo();const bx=clamp((e.clientX-r.left)/W,0,1);return {x:clamp((bx-st)/((en-st)||1),0,1),y:clamp(1-(e.clientY-r.top-PAD)/(H-2*PAD),0,1),px:e.clientX-r.left,py:e.clientY-r.top}};
@@ -3016,6 +3036,10 @@ function sndEdit(A){let {s,o,title,color,onChange,keys,fxOpen,pick,step}=A;if(!s
   if(b.dataset.mm){MTMODE=b.dataset.mm;return draw()}
   if(b.dataset.ep){const p=ENVP[b.dataset.ep];o.kenv=p?JSON.parse(JSON.stringify(p)):null;changed();draw();return prev()}
   if(b.dataset.tu){o.tune=clamp((o.tune||0)+ +b.dataset.tu,-36,36)||0;changed();draw();return prev()}
+  if(b.dataset.tdet!=null){if(!s.buffer){TUNEMSG='Still loading the sound — try again in a second.';return draw()}const r=detectPitch(s.buffer,o.sStart||0,o.sEnd??1);
+   if(!r){TUNEMSG='Couldn’t hear a clear note — set the root by ear with ‹ ›.';return draw()}const keepSounding=rootOf();s.root=r.midi;s._dr=r.midi;if(s.dbId&&db.on())db.q('samples?id=eq.'+s.dbId,{method:'PATCH',body:JSON.stringify({root_note:r.midi})}).catch(()=>{});
+   TUNEMSG=`Detected <b>${NOTE[r.midi%12]}</b>${Math.abs(r.cents)>=10?` (${r.cents>0?'+':''}${r.cents}¢ off)`:''}${r.conf<.6?' · not fully sure — check by ear':''}`;changed();draw();return prev()}
+  if(b.dataset.rn){const R0=rootOf()??60;s.root=R0+(+b.dataset.rn);s._dr=s.root;TUNEMSG='';if(s.dbId&&db.on())db.q('samples?id=eq.'+s.dbId,{method:'PATCH',body:JSON.stringify({root_note:s.root})}).catch(()=>{});changed();return draw()}
   if(b.dataset.tn){const R=rootOf(),cur=R+(o.tune||0),want=+b.dataset.tn;let d=((want-cur)%12+12)%12;if(d>6)d-=12;o.tune=clamp((o.tune||0)+d,-36,36)||0;changed();draw();return prev()}
   if(b.dataset.tsave!=null){const d={sample_id:s.id,sStart:o.sStart||0,sEnd:o.sEnd??1,kenv:o.kenv||null,tune:o.tune||0};card.onpointerdown=card.onpointermove=card.onpointerup=card.onpointercancel=null;return askName('Save sound preset',s.name+(sndEdited(o)?' (edited)':''),n=>savePreset('sound',n,d))}
   if(b.dataset.tp!=null)return prev();
