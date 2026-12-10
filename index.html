@@ -2584,7 +2584,7 @@ let MB=null; // {tid, sc} while the melody editor is editing a Studio section
 const J=o=>o==null?o:JSON.parse(JSON.stringify(o));
 function editSecMel(t,sc,then){if(!t||!sc)return;if(S.playing)stop();if(MB)mbCommit();
  const pt=padTrack('mel'),psc=padSec();MB={tid:t.id,sc};
- pt.sampleId=t.sampleId;pt.sStart=t.sStart??0;pt.sEnd=t.sEnd??1;pt.kenv=J(t.kenv)||null;pt.tune=t.tune||0;pt.atk=t.atk;pt.rel=t.rel;pt.gate=t.gate;pt.fx=J(t.fx)||[];for(const k of ['vol','pan','low','mid','high'])pt[k]=t[k];dropChain(pt.id);
+ pt.sampleId=t.sampleId;pt.sStart=t.sStart??0;pt.sEnd=t.sEnd??1;pt.kenv=J(t.kenv)||null;pt.tune=t.tune||0;pt.root=t.root??null;pt.atk=t.atk;pt.rel=t.rel;pt.gate=t.gate;pt.fx=J(t.fx)||[];for(const k of ['vol','pan','low','mid','high'])pt[k]=t[k];dropChain(pt.id);
  pt.libId=sc.libId||null;pt.libName=sc.libName||sc.gen?.title||'';pt.libColor=null;
  psc.len=sc.len;psc.notes=J(sc.notes)||[];if(sc.chords)psc.chords=J(sc.chords);else delete psc.chords;psc.prog=sc.prog||null;psc.gen=sc.gen?J(sc.gen):undefined;pt.libSnap=melSnap(pt,psc);
  S.selSet=new Set([sc]);openPage.keepEdit=true;MELVIEW='edit';openPage('melody');if(then)setTimeout(then,250)}
@@ -2593,7 +2593,7 @@ function mbCommit(){const t=mbTrack();if(!t||!t.sections.includes(MB.sc))return;
  sc.notes=J(psc.notes)||[];if(psc.chords)sc.chords=J(psc.chords);else delete sc.chords;sc.prog=psc.prog||null;sc.gen=psc.gen?J(psc.gen):undefined;
  const nxt=t.sections.filter(q=>q!==sc&&q.step>=sc.step).sort((a,b)=>a.step-b.step)[0];sc.len=Math.max(4,Math.min(psc.len,(nxt?nxt.step:total())-sc.step,total()-sc.step));
  if(pt.libId){sc.libId=pt.libId;sc.libName=pt.libName}
- const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(pt.fx||[]);t.sampleId=pt.sampleId;t.sStart=pt.sStart??0;t.sEnd=pt.sEnd??1;t.kenv=J(pt.kenv)||null;t.tune=pt.tune||0;t.fx=J(pt.fx)||[];const chCh=['vol','pan','low','mid','high'].some(k=>t[k]!==pt[k]);for(const k of ['vol','pan','low','mid','high'])t[k]=pt[k];if(fxChanged||chCh)dropChain(t.id)}
+ const fxChanged=JSON.stringify(t.fx||[])!==JSON.stringify(pt.fx||[]);t.sampleId=pt.sampleId;t.sStart=pt.sStart??0;t.sEnd=pt.sEnd??1;t.kenv=J(pt.kenv)||null;t.tune=pt.tune||0;t.root=pt.root??null;t.atk=pt.atk;t.rel=pt.rel;t.gate=pt.gate;t.fx=J(pt.fx)||[];const chCh=['vol','pan','low','mid','high'].some(k=>t[k]!==pt[k]);for(const k of ['vol','pan','low','mid','high'])t[k]=pt[k];if(fxChanged||chCh)dropChain(t.id)}
 /* ---------- Rhythm tracks: drum MIDI (pad i = note 36+i) ⇄ beat pad ---------- */
 let RB=null;
 const DRUM0=36;
