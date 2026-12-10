@@ -1362,6 +1362,26 @@ html body #fxCard#fxCard .tkrow button{min-height:40px!important;padding:0!impor
 html body #fxCard#fxCard .tkrow button.bk{background:#0e1014!important}
 html body #fxCard#fxCard .tkrow button.on.on{background:var(--mint)!important;color:#0f1a16!important}
 html body #fxCard .tkq{display:flex;gap:6px}html body #fxCard#fxCard .tkq button{flex:1;min-height:32px!important;font-size:12px!important;background:var(--control)!important;color:var(--ink)!important;border:0!important;border-radius:8px!important}
+html body #lib .kc{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+html body #lib .kchint{margin:0}
+html body #lib .kcroot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+html body #lib .kcq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html body #lib#lib :is(.kcroot,.kcq) button{min-height:42px;padding:0!important;font-size:14px;font-weight:600;background:var(--control)!important;color:var(--ink)!important}
+html body #lib#lib .kcroot button.on.on{background:var(--yellow)!important;color:var(--onyellow)!important}
+html body #lib#lib .kcq button:disabled{opacity:.4}
+html body #lib .kcchips{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+html body #lib#lib .kcchips button{min-height:36px;padding:0 6px 0 12px!important;background:var(--surface)!important;color:var(--ink)!important;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+html body #lib .kcchips i{font-style:normal;color:var(--ink2);font-size:16px;width:18px}
+html body #lib .kcgo{display:flex;gap:8px}html body #lib#lib .kcgo button{min-height:46px;padding:0 14px!important;background:var(--control)!important;color:var(--ink)!important;font-weight:700}
+html body #lib#lib .kcgo #kcGo{flex:1;background:var(--yellow)!important;color:var(--onyellow)!important}html body #lib#lib .kcgo button:disabled{opacity:.4}
+html body #lib .kcgo svg{width:18px;height:18px;fill:currentColor}
+html body #lib#lib #kcAdd{background:var(--control)!important;color:var(--ink)!important}
+html body #lib .kcres{display:flex;flex-direction:column;gap:6px}
+html body #lib .kctop{background:var(--surface);border-radius:var(--r3);padding:14px;display:flex;flex-direction:column;gap:4px}
+html body #lib .kctop small{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}html body #lib .kctop b{font-size:26px}
+html body #lib .kctop span{color:var(--ink2);font-size:14px}html body #lib#lib .kctop button{margin-top:8px;min-height:42px;background:var(--yellow)!important;color:var(--onyellow)!important;font-weight:700}
+html body #lib .kcalt{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--divider)}html body #lib .kcalt b{min-width:84px}html body #lib .kcalt small{flex:1;color:var(--ink2)}
+html body #lib#lib .kcalt button{min-height:34px;padding:0 14px!important;background:var(--control)!important;color:var(--ink)!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3274,15 +3294,52 @@ document.addEventListener('click',e=>{if(e.target.closest('#itools [data-mchords
 
 /* ---------- Library: Sounds · Melodies · Rhythms · Sections · Patterns · Pads · Taste ---------- */
 let LIBK=LS.get('sb.libk','sounds'),TASTEON=LS.get('sb.tasteon',true),TOPEN=null;
-const LKINDS=[['sounds','Sounds'],['mel','Melodies'],['rhy','Rhythms'],['pattern','Patterns'],['pads','Pads'],['taste','Song chords']];
-const lkCount=k=>k==='sounds'?[...lib.values()].filter(s=>s.kind!=='take').length:k==='pattern'?presetsOf('beat').length:k==='pads'?presetsOf('kit').length+presetsOf('sound').length:k==='taste'?(LIBM.tastes||[]).length:(LIBM[k]||[]).length;
+const LKINDS=[['sounds','Sounds'],['mel','Melodies'],['rhy','Rhythms'],['pattern','Patterns'],['pads','Pads'],['taste','Song chords'],['keychk','Key check']];
+const lkCount=k=>k==='sounds'?[...lib.values()].filter(s=>s.kind!=='take').length:k==='pattern'?presetsOf('beat').length:k==='pads'?presetsOf('kit').length+presetsOf('sound').length:k==='keychk'?'':k==='taste'?(LIBM.tastes||[]).length:(LIBM[k]||[]).length;
 async function aiCall(body){const tok=await auth.fresh();if(!tok){openAuth('Sign in first');return null}
  const r=await fetch(MIDI_FN,{method:'POST',headers:{Authorization:'Bearer '+tok,'x-sb-apikey':cfg.sbKey||DEF_DB.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||d.error)throw new Error(d.error||r.status);return d}
 function renderLibHub(){const seg=$('#libSeg');if(!seg)return;seg.innerHTML=LKINDS.map(([k,n])=>`<button data-lk="${k}" class="${LIBK===k?'on':''}">${n} <small>${lkCount(k)}</small></button>`).join('');
  $('#lib').classList.toggle('lk-other',LIBK!=='sounds');$('#libOther').hidden=LIBK==='sounds';$('#libH').textContent='Library';if(LIBK!=='sounds')renderLibOther()}
 function libRow({id,color,name,meta,act,actLbl}){return `<div class="mli" data-id="${id}" style="--mc:${color}"><span class="mldot"></span><button class="mlo" data-lopen><b>${esc(name)}</b><small>${meta}</small></button>${act?`<button class="mini on" data-lopen>${actLbl||'Open'}</button>`:''}<button class="ib" data-lmenu aria-label="More">⋯</button></div>`}
-function renderLibOther(){const box=$('#libOther'),k=LIBK;if(!db.on()){box.innerHTML='<p class="hint mlempty">Sign in to keep a library of melodies, rhythms, sections, presets and taste.</p>';return}
+
+/* ---------- Key check: enter chords, see which key they're in ---------- */
+let KC=LS.get('sb.kc',[]),KCR=null,KCRES=null;
+const KCQ=[['','Maj'],['m','m'],['7','7'],['m7','m7'],['maj7','maj7'],['dim','dim'],['sus4','sus4'],['sus2','sus2']];
+const ROMAN=['I','II','III','IV','V','VI','VII'],CHRO=['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'];
+function kcRoman(c,k){const d=((c.root-k.pc)%12+12)%12,sc=SCALES[k.q]||SCALES.maj,minor=c.ints.includes(3)&&!c.ints.includes(4),dim=minor&&c.ints.includes(6)&&!c.ints.includes(7);
+ let i=sc.indexOf(d),base=i>=0?ROMAN[i]:(k.q==='min'&&d===11?'VII':CHRO[d]);if(i<0&&!(k.q==='min'&&d===11)&&!base.startsWith('♭')&&!base.startsWith('♯'))base=CHRO[d];
+ let r=minor?base.replace(/[IV]+/,x=>x.toLowerCase()):base;if(dim)r+='°';const ext=c.name.replace(/^[A-G][#b♯♭]?/,'').replace(/^(m|maj|min|dim)(?=\d|$)/,'');if(/7|9/.test(ext))r+=ext.match(/\d+/)[0];return r}
+function kcFits(c,k){const sc=new Set((SCALES[k.q]||SCALES.maj).map(d=>(k.pc+d)%12));if(k.q==='min')sc.add((k.pc+11)%12);const ns=[...new Set(c.ints.map(i=>(c.root+i)%12))];return ns.filter(n=>sc.has(n)).length/ns.length}
+function keyCheck(names){const cs=names.map(parseChord).filter(Boolean);if(!cs.length)return [];const out=[];
+ for(const q of ['maj','min'])for(let pc=0;pc<12;pc++){const k={pc,q};let sc=0,fit=0;
+  cs.forEach((c,i)=>{const f=kcFits(c,k);if(f===1){sc+=2;fit++}else if(f>=.66)sc+=.6;else sc-=1;
+   const isT=c.root===pc&&(q==='maj'?c.ints.includes(4):c.ints.includes(3)&&!c.ints.includes(4));if(isT){sc+=1.2;if(i===0)sc+=1;if(i===cs.length-1)sc+=1.2}
+   const d=((c.root-pc)%12+12)%12;if(d===7&&c.ints.includes(4))sc+=.4;if(d===5)sc+=.2});
+  out.push({k,sc,fit,n:cs.length})}
+ out.sort((a,b)=>b.sc-a.sc);const top=out[0].sc,lo=Math.min(...out.map(o=>o.sc));return out.slice(0,4).map(o=>({...o,conf:Math.round(100*Math.max(0,(o.sc-lo))/Math.max(1e-6,top-lo))}))}
+function renderKeyChk(){const box=$('#libOther'),N=NOTE;LS.set('sb.kc',KC);
+ const res=KCRES&&KCRES.length?KCRES:null,b=res?.[0];
+ box.innerHTML=`<div class="kc"><p class="hint kchint">Tap a root, then a chord type — or type them in. Then check the key.</p>
+ <div class="kcroot">${N.map((n,pc)=>`<button data-kcr="${pc}" class="${KCR===pc?'on':''}">${n}</button>`).join('')}</div>
+ <div class="kcq">${KCQ.map(([q,l])=>`<button data-kcq="${q}" ${KCR==null?'disabled':''}>${KCR!=null?N[KCR]:''}${l==='Maj'?(KCR!=null?'':'Maj'):l}</button>`).join('')}</div>
+ <div class="tadd"><input id="kcT" placeholder="Or type: Am F C G" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button id="kcAdd">Add</button></div>
+ <div class="kcchips">${KC.length?KC.map((c,i)=>`<button data-kcx="${i}" aria-label="Remove ${esc(c)}">${esc(c)}<i>×</i></button>`).join(''):'<span class="hint">No chords yet</span>'}</div>
+ <div class="kcgo"><button class="on" id="kcGo" ${KC.length?'':'disabled'}>Check key</button><button id="kcHear" ${KC.length?'':'disabled'} aria-label="Hear the chords">${PLAYI}</button><button id="kcClr" ${KC.length?'':'disabled'}>Clear</button></div>
+ ${res?`<div class="kcres"><div class="kctop"><small>Most likely</small><b>${kName(b.k)}</b><span>${b.fit}/${b.n} chords fit · ${KC.map(n=>parseChord(n)).filter(Boolean).map(c=>kcRoman(c,b.k)).join(' – ')}</span>
+  <button class="on" data-kcset="${b.k.pc}${b.k.q}">Set as song key</button></div>
+  ${res.slice(1,3).map(o=>{const rel=o.k.q!==b.k.q&&((o.k.q==='maj'?o.k.pc:(o.k.pc+3)%12)===(b.k.q==='maj'?b.k.pc:(b.k.pc+3)%12));return `<div class="kcalt"><b>${kName(o.k)}</b><small>${rel?'Relative key — same chords, ':''}${o.fit}/${o.n} chords fit</small><button data-kcset="${o.k.pc}${o.k.q}">Use</button></div>`}).join('')}</div>`:''}</div>`}
+$('#libOther').addEventListener('click',e=>{if(LIBK!=='keychk')return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+ if(b.dataset.kcr!=null){const pc=+b.dataset.kcr;KCR=KCR===pc?null:pc;return renderKeyChk()}
+ if(b.dataset.kcq!=null&&KCR!=null){KC.push(NOTE[KCR]+b.dataset.kcq);KCR=null;KCRES=null;return renderKeyChk()}
+ if(b.dataset.kcx!=null){KC.splice(+b.dataset.kcx,1);KCRES=null;return renderKeyChk()}
+ if(b.id==='kcAdd'){const v=$('#kcT').value.trim();if(!v)return;const toks=v.split(/[\s,|]+/).filter(Boolean),bad=toks.filter(t=>!parseChord(t));KC.push(...toks.filter(t=>parseChord(t)));KCRES=null;renderKeyChk();if(bad.length)toast(`Didn’t recognise: ${bad.join(' ')}`);return}
+ if(b.id==='kcClr'){KC=[];KCRES=null;KCR=null;return renderKeyChk()}
+ if(b.id==='kcGo'){KCRES=keyCheck(KC);if(!KCRES.length)toast('No chords to check');return renderKeyChk()}
+ if(b.id==='kcHear'){let i=0;const go=()=>{if(i>=KC.length)return;tapChord(KC[i++]);setTimeout(go,900)};return go()}
+ if(b.dataset.kcset){S.key=b.dataset.kcset;save();renderInsp();renderTitle&&renderTitle();toast(`Song key set to ${kName(keyOf(S.key))}`)}},true);
+$('#libOther').addEventListener('keydown',e=>{if(e.target.id==='kcT'&&e.key==='Enter'){e.preventDefault();$('#kcAdd').click()}});
+function renderLibOther(){const box=$('#libOther'),k=LIBK;if(k==='keychk')return renderKeyChk();if(!db.on()){box.innerHTML='<p class="hint mlempty">Sign in to keep a library of melodies, rhythms, sections, presets and taste.</p>';return}
  if(!LIBM.loaded){box.innerHTML='<p class="hint mlempty">Loading…</p>';loadLibM().then(()=>{renderLibHub()});return}
  if(k==='taste')return renderTaste();
  let rows='',empty='';
