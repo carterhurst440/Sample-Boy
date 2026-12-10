@@ -1356,6 +1356,12 @@ html body #pchords .prrule{position:absolute;left:0;right:0;top:38px;bottom:0;z-
 html body #pchords .prcflag{position:absolute;top:36px;bottom:0;width:14px;margin-left:-7px;z-index:4;touch-action:none;background:var(--yellow);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);cursor:grab}
 #prcur{position:absolute;top:0;height:calc(var(--rh)*73);width:2px;margin-left:-1px;background:var(--yellow);box-shadow:0 0 6px #efc34e88;z-index:6;pointer-events:none}
 html body #itools .mtools .msplit svg{stroke:var(--yellow)!important;fill:none}
+html body #fxCard .tkeys{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+html body #fxCard .tkrow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+html body #fxCard#fxCard .tkrow button{min-height:40px!important;padding:0!important;font-size:11px!important;font-weight:600;border-radius:6px!important;background:var(--control)!important;color:var(--ink2)!important;border:0!important}
+html body #fxCard#fxCard .tkrow button.bk{background:#0e1014!important}
+html body #fxCard#fxCard .tkrow button.on.on{background:var(--mint)!important;color:#0f1a16!important}
+html body #fxCard .tkq{display:flex;gap:6px}html body #fxCard#fxCard .tkq button{flex:1;min-height:32px!important;font-size:12px!important;background:var(--control)!important;color:var(--ink)!important;border:0!important;border-radius:8px!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1517,6 +1523,33 @@ const hz=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':Math.round(v)+'';
 const pct=v=>Math.round(v*100)+'';
 const DIV={'1/16':1,'1/8':2,'3/16':3,'1/4':4,'1/2':8};
 function wetDry(c,pin,pout,cross){const i=c.createGain(),o=c.createGain(),dry=c.createGain(),wet=c.createGain();i.connect(dry);dry.connect(o);i.connect(pin);pout.connect(wet);wet.connect(o);return {i,o,mix(m){dry.gain.value=cross?1-m:1;wet.gain.value=m}}}
+/* Pitch lock (auto-tune): YIN pitch detection on a 12kHz copy of the signal, then a two-tap crossfaded delay-line
+   pitch shifter pulls each detected note to the nearest allowed key. Speed 0 = hard snap (robotic), higher = natural glide. */
+const TUNE_SRC=`class SBTune extends AudioWorkletProcessor{constructor(op){super();const sr=sampleRate;this.sr=sr;this.D=Math.max(1,Math.round(sr/12000));this.N=768;
+ this.buf=new Float32Array(768);this.x=new Float32Array(768);this.d=new Float32Array(400);this.bi=0;this.acc=0;this.ac=0;this.cnt=0;
+ this.L=8192;this.l0=new Float32Array(8192);this.l1=new Float32Array(8192);this.w=0;this.W=Math.round(sr*.028);this.ph=0;
+ this.shift=0;this.want=0;this.mask=[1,0,1,0,1,1,0,1,0,1,0,1];this.speed=0;this.mix=1;if(op&&op.processorOptions)Object.assign(this,op.processorOptions);this.port.onmessage=e=>Object.assign(this,e.data)}
+ detect(){const N=this.N,b=this.buf,x=this.x;for(let i=0;i<N;i++)x[i]=b[(this.bi+i)%N];const fs=this.sr/this.D,minL=Math.max(2,Math.floor(fs/1100)),maxL=Math.min(Math.floor(fs/65),380),W=N-maxL-1;
+  let e=0;for(let i=0;i<W;i++)e+=x[i]*x[i];if(e/W<2e-6)return 0;const d=this.d;let run=0;d[0]=1;
+  for(let t=1;t<=maxL;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}run+=s;d[t]=run?s*t/run:1}
+  let best=-1;for(let t=minL;t<maxL;t++)if(d[t]<.18){while(t+1<maxL&&d[t+1]<d[t])t++;best=t;break}if(best<1)return 0;
+  const a=d[best-1],m=d[best],c=d[best+1],den=a+c-2*m,tt=den>0?best+.5*(a-c)/den:best;return fs/tt}
+ process(ins,outs){const o=outs[0];if(!o||!o.length)return true;const n=o[0].length,I=ins[0]||[],iL=I[0],iR=I[1]||iL,oL=o[0],oR=o[1]||o[0];
+  if(!iL){oL.fill(0);if(oR!==oL)oR.fill(0);return true}
+  this.cnt+=n;if(this.cnt>=384){this.cnt=0;const f=this.detect();let want=0;if(f>0){const m=69+12*Math.log2(f/440);let bk=null,bd=99;for(let k=Math.floor(m)-6;k<=Math.ceil(m)+6;k++)if(this.mask[((k%12)+12)%12]){const dd=Math.abs(k-m);if(dd<bd){bd=dd;bk=k}}if(bk!=null)want=bk-m}this.want=Math.max(-7,Math.min(7,want))}
+  const tc=.0015+this.speed*.25,k=1-Math.exp(-1/(this.sr*tc)),L=this.L,W=this.W,mx=this.mix;
+  for(let j=0;j<n;j++){const a=iL[j],b=iR[j];this.acc+=(a+b)*.5;if(++this.ac>=this.D){this.buf[this.bi]=this.acc/this.D;this.bi=(this.bi+1)%this.N;this.acc=0;this.ac=0}
+   this.l0[this.w]=a;this.l1[this.w]=b;this.shift+=(this.want-this.shift)*k;const r=Math.pow(2,this.shift/12);this.ph+=(1-r)/W;this.ph-=Math.floor(this.ph);
+   let wl=0,wr=0;for(let q=0;q<2;q++){const p=(this.ph+q*.5)%1,g=Math.sin(Math.PI*p)**2,dl=4+p*W,pos=this.w-dl+L,i0=Math.floor(pos),fr=pos-i0,i1=i0%L,i2=(i0+1)%L;
+    wl+=g*(this.l0[i1]+(this.l0[i2]-this.l0[i1])*fr);wr+=g*(this.l1[i1]+(this.l1[i2]-this.l1[i1])*fr)}
+   this.w=(this.w+1)%L;oL[j]=a*(1-mx)+wl*mx;if(oR!==oL)oR[j]=b*(1-mx)+wr*mx}
+  return true}}
+registerProcessor('sb-tune',SBTune)`;
+const TUNE_URL=URL.createObjectURL(new Blob([TUNE_SRC],{type:'application/javascript'})),WLP=new WeakMap();
+function tuneMod(c){if(!c.audioWorklet)return null;let p=WLP.get(c);if(!p){p=c.audioWorklet.addModule(TUNE_URL).catch(()=>{});WLP.set(c,p)}return p}
+if(window.OfflineAudioContext){const sr0=OfflineAudioContext.prototype.startRendering;OfflineAudioContext.prototype.startRendering=function(){const p=WLP.get(this);return p?p.then(()=>sr0.call(this)):sr0.call(this)}}
+function keyMask(){const k=keyOf(S.key)||(PADP==='mel'?melKey():null)||{pc:0,q:'maj'},m=Array(12).fill(0);for(const d of SCALES[k.q]||SCALES.maj)m[(k.pc+d)%12]=1;return m}
+
 const FX={
  filter:{name:'Filter',p:{shape:{opts:['lowpass','highpass','bandpass'],def:'lowpass',lab:'Type'},freq:{min:40,max:18000,def:1800,log:true,lab:'Cutoff',fmt:hz},q:{min:.1,max:18,def:1,lab:'Res',fmt:v=>v.toFixed(1)}},
   build(c){const n=c.createBiquadFilter();return {in:n,out:n,set(f){n.type=f.shape;n.frequency.value=f.freq;n.Q.value=f.q}}}},
@@ -1527,11 +1560,15 @@ const FX={
  reverb:{name:'Reverb',p:{size:{min:.3,max:6,def:2,lab:'Size',fmt:v=>v.toFixed(1)+'s'},mix:{min:0,max:1,def:.3,lab:'Mix',fmt:pct},lo:{min:20,max:2000,def:20,log:true,lab:'Low cut',fmt:v=>v<=21?'Off':hz(v)},hi:{min:1000,max:20000,def:20000,log:true,lab:'High cut',fmt:v=>v>=19900?'Off':hz(v)}},
   build(c){const cv=c.createConvolver(),hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';lp.type='lowpass';hp.Q.value=lp.Q.value=.7;cv.connect(hp);hp.connect(lp);const w=wetDry(c,cv,lp,false);let sz=-1,tm=0;const ir=s=>{const n=Math.floor(c.sampleRate*s),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}cv.buffer=b};
    return {in:w.i,out:w.o,set(f){w.mix(f.mix);hp.frequency.value=f.lo??20;lp.frequency.value=Math.min(f.hi??20000,c.sampleRate/2-100);if(f.size!==sz){sz=f.size;if(c instanceof OfflineAudioContext)ir(sz);else{clearTimeout(tm);tm=setTimeout(()=>ir(sz),120)}}}}}},
+ tune:{name:'Pitch lock',p:{keys:{keys:true,lab:'Lock to',def:null},speed:{min:0,max:1,def:0,lab:'Retune',fmt:v=>v<.02?'Hard':Math.round(1.5+v*250)+'ms'},mix:{min:0,max:1,def:1,lab:'Mix',fmt:pct}},
+  build(c){const i=c.createGain(),o=c.createGain();i.connect(o);let node=null,last=null;const prm=()=>({mask:(last?.keys||keyMask()).slice(),speed:last?.speed??0,mix:last?.mix??1}),send=()=>{if(node&&last)node.port.postMessage(prm())};
+   const p=tuneMod(c);if(p)p.then(()=>{try{node=new AudioWorkletNode(c,'sb-tune',{numberOfInputs:1,outputChannelCount:[2],processorOptions:prm()});i.disconnect();i.connect(node);node.connect(o);send()}catch(e){}});
+   return {in:i,out:o,set(f){last=f;send()}}}},
  comp:{name:'Compressor',p:{thr:{min:-60,max:0,def:-20,lab:'Thresh',fmt:v=>Math.round(v)},ratio:{min:1,max:20,def:4,lab:'Ratio',fmt:v=>v.toFixed(1)},gain:{min:0,max:18,def:3,lab:'Makeup',fmt:v=>'+'+Math.round(v)}},
   build(c){const k=c.createDynamicsCompressor(),g=c.createGain();k.connect(g);return {in:k,out:g,set(f){k.threshold.value=f.thr;k.ratio.value=f.ratio;g.gain.value=10**(f.gain/20)}}}}
 };
 const fxCount=t=>(t.fx||[]).filter(f=>f.on).length+((t.low||t.mid||t.high)?1:0);
-function newFx(type){const f={id:uid(),type,on:true};for(const [k,p] of Object.entries(FX[type].p))f[k]=p.def;return f}
+function newFx(type){const f={id:uid(),type,on:true};for(const [k,p] of Object.entries(FX[type].p))f[k]=p.def;if(type==='tune')f.keys=keyMask();return f}
 
 /* ---------- audio engine ---------- */
 /* master output guard: perfectly clean (bit-identical) below 0.8, then a soft curve that only rounds off overs.
@@ -2054,12 +2091,15 @@ function renderFx(){const t=fxT;if(!t)return;
  <label class="blk">Name <input data-a="name" value="${esc(t.name)}"></label>
  <h3>Mixer</h3><div class="krow">${['vol','pan','low','mid','high'].map(p=>knob(t,p)).join('')}</div>
  <h3>Effects — signal runs top to bottom, then into the mixer</h3>
- ${t.fx.length?t.fx.map((f,i)=>{const D=FX[f.type];return `<div class="fxc ${f.on?'':'off'}" data-f="${f.id}"><div class="fxh"><b>${D.name}</b><button data-a="on" class="${f.on?'on':''}">${f.on?'On':'Off'}</button><button data-a="up" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-a="dn" ${i<t.fx.length-1?'':'disabled'} aria-label="Move down">↓</button><button data-a="rm" aria-label="Remove">✕</button></div><div class="fxk">${Object.entries(D.p).map(([k,p])=>p.opts?`<label>${p.lab} <select data-a="opt" data-p="${k}">${p.opts.map(o=>`<option ${o===f[k]?'selected':''}>${o}</option>`).join('')}</select></label>`:knob(t,k,f)).join('')}</div></div>`}).join(''):'<p class="hint">No effects yet.</p>'}
+ ${t.fx.length?t.fx.map((f,i)=>{const D=FX[f.type];return `<div class="fxc ${f.on?'':'off'}" data-f="${f.id}"><div class="fxh"><b>${D.name}</b><button data-a="on" class="${f.on?'on':''}">${f.on?'On':'Off'}</button><button data-a="up" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-a="dn" ${i<t.fx.length-1?'':'disabled'} aria-label="Move down">↓</button><button data-a="rm" aria-label="Remove">✕</button></div><div class="fxk">${Object.entries(D.p).map(([k,p])=>p.keys?fxKeysHTML(f):p.opts?`<label>${p.lab} <select data-a="opt" data-p="${k}">${p.opts.map(o=>`<option ${o===f[k]?'selected':''}>${o}</option>`).join('')}</select></label>`:knob(t,k,f)).join('')}</div></div>`}).join(''):'<p class="hint">No effects yet.</p>'}
  <div class="gr">${Object.entries(FX).map(([k,d])=>`<button data-a="add" data-k="${k}">+ ${d.name}</button>`).join('')}</div>`}
+function fxKeysHTML(f){const m=f.keys||keyMask(),blk=[1,3,6,8,10];return `<div class="tkeys"><div class="tkrow">${NOTE.map((nm,pc)=>`<button data-a="tk" data-pc="${pc}" class="${m[pc]?'on':''} ${blk.includes(pc)?'bk':''}">${nm}</button>`).join('')}</div><div class="tkq"><button data-a="tkey">Song key</button><button data-a="tall">All 12</button><button data-a="tnone">Clear</button></div></div>`}
 const fxRebuild=()=>{dropChain(fxT.id);if(fxT?.id==='livemic'){LS.set('sb.livefx',LIVEFX);if(LIVE){try{LIVE.src.disconnect()}catch(e){}LIVE.src.connect(LIVE.an);LIVE.src.connect(liveChain().input)}}renderFx();touched()};
 $('#fxCard').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a||!fxT)return;const t=fxT,k=a.dataset.a,card=a.closest('.fxc'),i=card?t.fx.findIndex(f=>f.id===card.dataset.f):-1;
  if(k==='close'){if(fxT?.id==='livemic')LS.set('sb.livefx',LIVEFX);$('#fxOv').classList.remove('show');renderInsp();if(PADP==='rhy')renderRhy();else if(PADP==='mel')paintMel();return}
  if(k==='add'){t.fx.push(newFx(a.dataset.k));return fxRebuild()}
+ if(['tk','tkey','tall','tnone'].includes(k)&&i>=0){const f=t.fx[i];f.keys=(f.keys||keyMask()).slice();if(k==='tk'){const pc=+a.dataset.pc;f.keys[pc]=f.keys[pc]?0:1}else f.keys=k==='tkey'?keyMask():Array(12).fill(k==='tall'?1:0);
+  const u=chains.get(t.id)?.fx.get(f.id);if(u)u.set(f);touched();return renderFx()}
  if(k==='rm'){t.fx.splice(i,1);return fxRebuild()}
  if(k==='on'){t.fx[i].on=!t.fx[i].on;return fxRebuild()}
  if(k==='up'||k==='dn'){const j=k==='up'?i-1:i+1;[t.fx[i],t.fx[j]]=[t.fx[j],t.fx[i]];return fxRebuild()}});
