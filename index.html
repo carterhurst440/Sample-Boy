@@ -788,7 +788,7 @@ body{padding-bottom:0!important}
 aside#lib{background:var(--bg)!important}
 #edgeCap{display:none}
 /* installed home-screen app (html.pwa is set by the small script in <head>) */
-html.pwa{--edgeClr:34px}
+html.pwa{--edgeClr:8px}
 html.pwa #edgeCap{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + var(--edgeClr));background-color:var(--bg);z-index:200;pointer-events:none}
 html.pwa body{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
 html.pwa .page,html.pwa aside#lib{padding-top:calc(env(safe-area-inset-top) + var(--edgeClr))!important}
@@ -1335,13 +1335,19 @@ html body #itools .mtools>button:not(.msnap){width:36px!important;min-width:36px
 html body #itools .mtools .mrsel{flex:0 1 72px!important;min-width:44px;max-width:72px}
 html body #itools .mtools .mrsel b{display:none!important}
 /* bottom nav: floating pill, icons only (YouTube-style) */
-html body #tabs{position:relative;background:var(--bg)!important;border-top:0!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;gap:4px}
-html body #tabs::before{content:'';position:absolute;left:16px;right:16px;top:8px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:999px;background:var(--surface);border:1px solid var(--divider);pointer-events:none}
+html body #tabs{position:relative;background:var(--bg)!important;border-top:0!important;padding:6px 16px max(8px,calc(env(safe-area-inset-bottom) - 14px))!important;gap:4px}
+html body #tabs::before{content:'';position:absolute;left:16px;right:16px;top:6px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 14px));border-radius:999px;background:var(--surface);border:1px solid var(--divider);pointer-events:none}
 html body #tabs button{position:relative;z-index:1;font-size:0!important;letter-spacing:0!important;min-height:56px!important;padding:6px 0!important;display:flex!important;align-items:center;justify-content:center;color:var(--ink2)!important}
 html body #tabs button svg{width:24px!important;height:24px!important;padding:9px 20px!important;border-radius:999px;box-sizing:content-box;transition:background-color .15s,color .15s;stroke-width:1.9}
 html body #tabs button.on{color:var(--ink)!important}
 html body #tabs button.on svg{background:var(--control)!important}
 html body #tabs button:active svg{background:var(--divider)!important}
+html body #lib #libOther,html body #lib .mll,html body #lib .tcard{min-width:0;max-width:100%;box-sizing:border-box}
+html body #lib #libOther{overflow-x:hidden}
+html body #lib .tchords{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #lib .tch{min-width:0;overflow:hidden}html body #lib .tch b,html body #lib .tch small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #lib .tadd{display:flex;gap:8px;min-width:0}html body #lib .tadd input{flex:1;min-width:0}
+html body #lib .tsech{min-width:0}html body #lib .tsn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -1580,7 +1586,10 @@ const loopOn=()=>S.loop&&S.loopEnd>S.loopStart;
 function curPos(){if(!S.playing||!ctx)return S.pos;const now=ctx.currentTime;let m=null;for(const k of marks)if(k.time<=now)m=k;if(!m)return marks[0]?.step??S.pos;return m.step+Math.min(1,(now-m.time)/stepDur())}
 /* playTok: a stop (or a newer play) cancels any play() still waiting on resume/preload, so two quick taps can't start two loops */
 let playTok=0,starting=false;
-async function play(opt={}){ensureCtx();if(S.playing)return;const my=++playTok;starting=true;$('#play').textContent='■';try{await ctx.resume()}catch(e){}await preload(1500);if(my!==playTok||S.playing)return;starting=false;S.playing=true;clearInterval(timer);const sd=stepDur();let p=Math.floor(S.pos);if(p>=total())p=0;if(loopOn())p=S.loopStart;if(PADP)p=0;S.startPos=p;nextStep=p;nextTime=ctx.currentTime+.06;
+async function reviveCtx(){if(!ctx)return ensureCtx();if(ctx.state==='running')return ctx;try{await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,400))])}catch(e){}if(ctx.state==='running')return ctx;
+ try{ctx.close()}catch(e){}ctx=null;master=null;try{chains.clear()}catch(e){}ensureCtx();try{await ctx.resume()}catch(e){}return ctx}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
+async function play(opt={}){ensureCtx();if(S.playing)return;const my=++playTok;starting=true;$('#play').textContent='■';await reviveCtx();await preload(1500);if(my!==playTok||S.playing)return;starting=false;S.playing=true;clearInterval(timer);const sd=stepDur();let p=Math.floor(S.pos);if(p>=total())p=0;if(loopOn())p=S.loopStart;if(PADP)p=0;S.startPos=p;nextStep=p;nextTime=ctx.currentTime+.06;
  {const ci=opt.countIn===true?1:(+opt.countIn||0),nb=BAR()/BEAT();for(let i=0;i<nb*ci;i++)blip(nextTime+i*BEAT()*sd,i%nb===0);nextTime+=BAR()*ci*sd}S.playT0=nextTime;
  for(const tr of PADP?[]:PT()){if(tr.mode==='keys')continue;for(const cl of tr.clips){const smp=clipSmp(tr,cl);if(!smp?.buffer)continue;const L=clipLen(tr,cl);if(!(cl.step<p&&cl.step+L>p))continue;
   if(tr.mode==='vocal')voice(ctx,chainFor(tr).input,smp.buffer,nextTime,{off:(p-cl.step)*sd-(cl.nudge||0)/1000,env:cl.env});else{const A=clipArgs(smp,cl),into=(p-cl.step)*sd;voice(ctx,chainFor(tr).input,A.b,nextTime,{off:A.off+into*A.rate,rate:A.rate,dur:A.dur-into,env:cl.env,rel:.01})}}}
@@ -3623,7 +3632,7 @@ function openPage(k){document.body.classList.remove('homeon');if(NOPROJ()){close
 document.addEventListener('click',e=>{if(e.target.closest('[data-pgx]'))openPage(LASTTAB||'studio')});
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)openPage(b.dataset.tab)};
 $('#songBtn').onclick=()=>{if(!NOPROJ())openPage('project')};
-const navH=()=>document.documentElement.style.setProperty('--navH',$('#tabs').offsetHeight+'px');navH();addEventListener('resize',navH);
+const navH=()=>document.documentElement.style.setProperty('--navH',$('#tabs').offsetHeight+'px');navH();addEventListener('resize',navH);try{new ResizeObserver(navH).observe($('#tabs'))}catch(e){}setTimeout(navH,400);setTimeout(navH,1500);
 function paintProject(){barsT();$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;$('#pTs').value=S.tsig;$('#pSw').value=S.swing;$('#pSwV').textContent=Math.round(S.swing)+'%';$('#pCin').value=String(S.countBars);$('#snap').value=String(S.snap);$('#pname').value=S.name;$('#bars').value=S.bars;
  const det=projectKey(),opts=[['auto','Auto'+(det?' ('+KEYN(det)+')':'')]];for(const q of KQS)for(let pc=0;pc<12;pc++)opts.push([pc+q,KEYN({pc,q})]);$('#pKey').innerHTML=opts.map(([v,n])=>`<option value="${v}" ${v===S.key?'selected':''}>${n}</option>`).join('');$('#pgCloud').textContent=$('#cst').title}
 const setBpm=v=>{S.bpm=clamp(Math.round(v)||120,40,240);$('#bpm').value=S.bpm;$('#bpmSl').value=S.bpm;for(const t of S.tracks)if(t.fx.some(f=>f.type==='delay'))dropChain(t.id);renderArr();save()};
