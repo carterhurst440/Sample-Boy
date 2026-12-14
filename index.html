@@ -1384,6 +1384,32 @@ html body #lib .kctop small{color:var(--ink2);font-size:12px;text-transform:uppe
 html body #lib .kctop span{color:var(--ink2);font-size:14px}html body #lib#lib .kctop button{margin-top:8px;min-height:42px;background:var(--yellow)!important;color:var(--onyellow)!important;font-weight:700}
 html body #lib .kcalt{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--divider)}html body #lib .kcalt b{min-width:84px}html body #lib .kcalt small{flex:1;color:var(--ink2)}
 html body #lib#lib .kcalt button{min-height:34px;padding:0 14px!important;background:var(--control)!important;color:var(--ink)!important}
+html body #lib .tsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:var(--r2);padding:4px 4px 4px 12px;margin-top:2px}
+html body #lib .tsearch>svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round}
+html body #lib#lib .tsearch input{flex:1;min-width:0;height:42px;background:transparent!important;padding:0!important;font-size:16px;outline:0;border:0!important;box-shadow:none!important}
+html body #lib#lib .tsearch #tGo{height:40px;min-height:40px;padding:0 14px!important;background:var(--yellow)!important;color:var(--onyellow)!important;font-weight:700;font-size:14px;flex:none}
+html body #lib .tst:empty{display:none}
+html body #lib .tlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+html body #lib#lib .tcard{padding:0!important;gap:0;overflow:hidden}
+html body #lib#lib .thead{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px!important;background:transparent!important;text-align:left;border-radius:0!important}
+html body #lib .tav{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px;background:hsl(var(--h) 45% 26%);color:hsl(var(--h) 80% 82%)}
+html body #lib .thead .tttl{flex:1;min-width:0}html body #lib .thead .tttl b,html body #lib .thead .tttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #lib .thead .tkey{flex:none;font-family:var(--mono);font-size:12px;font-weight:700;padding:4px 8px;border-radius:var(--r1);background:var(--control);color:var(--yellow)}
+html body #lib .tchev{flex:none;width:9px;height:9px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;margin:0 4px}
+html body #lib .tcard.open .tchev{transform:rotate(-135deg) translate(-2px,-2px)}
+html body #lib#lib .tsec{padding:0 12px 12px;border-top:0;gap:8px}
+html body #lib#lib .tcard.open .tsec+.tsec{padding-top:12px;border-top:1px solid var(--divider)}
+html body #lib#lib .tsech{gap:8px}
+html body #lib#lib .tsech .tplay{width:32px;height:32px;min-height:32px!important;border-radius:16px!important}
+html body #lib#lib .tsn{font-size:11px}
+html body #lib#lib .tsech .tedb{border:0!important;background:var(--control)!important;color:var(--ink)!important}
+html body #lib#lib .tch{min-height:50px;justify-content:center;padding:4px 6px!important;background:var(--control)!important;color:var(--ink)!important;border-radius:var(--r1)!important}
+html body #lib#lib .tsec.main .tch{background:#2f2a1c!important}html body #lib#lib .tsec.main .tch b{color:var(--yellow)}
+html body #lib#lib .tch.lit{background:var(--yellow)!important}html body #lib#lib .tch.lit b{color:var(--onyellow)}
+html body #lib .tnote{padding:0 12px 10px}
+html body #lib .tfoot{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-top:1px solid var(--divider)}
+html body #lib .tfoot .tsrc{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px}
+html body #lib#lib .tfoot .tconf{font-family:var(--mono);font-size:12px;flex:none;background:transparent!important;padding:0!important}html body #lib .tconf.high{color:var(--mint)}html body #lib .tconf.medium{color:var(--yellow)}html body #lib .tconf.low{color:var(--coral)}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3368,7 +3394,7 @@ function libMenu(k,r,b){const rr=b.getBoundingClientRect(),tbl=libTbl(k),L=k==='
 const chordRootPc=name=>{const p=parseChord(name);return p?p.root:null},chordQual=name=>String(name).replace(/^[A-G](#|b|♯|♭)?/,'');
 const tasteRefs=()=>TASTEON?(LIBM.tastes||[]).filter(t=>t.active!==false).slice(0,3).map(t=>({song:`${t.title}${t.artist?' — '+t.artist:''}`,key:t.key,progression:(t.progression||[]).map(p=>p.roman||p.chord).join(' – '),hook:t.hook,tags:t.tags})):[];
 const tSecs=t=>Array.isArray(t.sections)&&t.sections.length?t.sections:(t.progression?.length?[{name:t.section||'Main loop',progression:t.progression}]:[]);
-const tMain=t=>Math.max(0,Math.min(tSecs(t).length-1,Number(t.main_section)||0));
+const tMain=t=>{const S2=tSecs(t),c=S2.findIndex(x=>/chorus|hook|refrain/i.test(x.name||''));if(c>=0)return c;const n=Number(t.main_section);return Number.isInteger(n)&&n>=0&&n<S2.length?n:0};
 function tasteProgs(){const out=[];for(const t of (LIBM.tastes||[])){if(t.tonic==null)continue;const S2=tSecs(t);S2.forEach((sec,si)=>{if(!sec.progression?.length)return;out.push({n:S2.length>1?`${t.title} · ${sec.name}`:t.title,m:t.mode==='maj'?'maj':'min',r:sec.progression.map(p=>p.roman).join('–'),c:sec.progression.map(p=>{const pc=chordRootPc(p.chord);return [pc==null?0:((pc-t.tonic)%12+12)%12,chordQual(p.chord)]}),g:['My songs'],d:[t.artist,sec.name].filter(Boolean).join(' · '),beats:sec.progression.map(p=>p.beats||4),tid:t.id,si})})}return out}
 function tasteUse(t,si){const sec=tSecs(t)[si??tMain(t)];if(!sec)return;const prog=sec.progression,k=melKey(),off=((k.pc-(t.tonic??k.pc))%12+12)%12,N=keyFlats(k)?NOTEF:NOTE,sc=padSec(),seq=[],tot=prog.reduce((a,p)=>a+Math.max(BEAT(),Math.round((p.beats||4)*BEAT())),0);if(tot>sc.len)sc.len=Math.min(BAR()*8,Math.ceil(tot/BAR())*BAR());
  const names=prog.map(p=>{const pc=chordRootPc(p.chord);return pc==null?p.chord:N[(pc+off)%12]+chordQual(p.chord)});
@@ -3379,16 +3405,18 @@ let THEAR=null;function tasteHear(t,btn,si){clearTimeout(THEAR);const wasOn=btn.
  const go=()=>{if(i>=prog.length||!btn.isConnected||!btn.classList.contains('on')){btn.classList.remove('on');row?.querySelectorAll('.tch').forEach(x=>x.classList.remove('lit'));return}const p=prog[i++];tapChord(p.chord);row?.querySelectorAll('.tch').forEach(x=>x.classList.toggle('lit',+x.dataset.i===i-1));THEAR=setTimeout(go,Math.min(2400,(p.beats||4)*60000/(t.bpm||S.bpm)))};go()}
 const PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function renderTaste(){const box=$('#libOther'),L=LIBM.tastes||[];
- box.innerHTML=`<div class="tadd"><input id="tQ" placeholder="Song and artist — e.g. Lose Control Teddy Swims" autocomplete="off" enterkeyhint="search"><button class="on" id="tGo">Find chords</button></div><p class="hint tst"></p>
- <div class="mll">${L.length?L.map(t=>{const secs=tSecs(t),mi=tMain(t);let host=[];for(const u of (t.sources||[]).slice(0,5)){try{host.push([u,new URL(u).hostname.replace('www.','')])}catch(e){}}
-  return `<div class="tcard" data-id="${t.id}">
-  <div class="tch-h"><div class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}</small></div><button class="ib" data-lmenu aria-label="More">⋯</button></div>
-  <div class="tmeta">${t.key?`<span class="tkey">${esc(t.key)}</span>`:''}${t.bpm?`<span>${Math.round(t.bpm)} BPM</span>`:''}${t.confidence?`<span class="tconf ${esc(t.confidence)}">${t.confidence==='high'?'Sources agree':t.confidence==='medium'?'Mostly agree':'Unsure'}</span>`:''}</div>
-  ${t.notes?`<p class="tnote">${esc(t.notes)}</p>`:''}
-  ${secs.map((sec,si)=>`<div class="tsec ${si===mi?'main':''}" data-si="${si}"><div class="tsech"><span class="tsn">${esc(sec.name)}</span><button class="tplay" data-thear aria-label="Play ${esc(sec.name)}">${PLAYI}</button><button class="tusebtn" data-tuse>Use</button><button class="tedb" data-tedit aria-label="Edit chords">Edit</button></div>
-   <div class="tchords">${sec.progression.map((p,i)=>`<button class="tch" data-tchp="${esc(p.chord)}" data-i="${i}"><b>${esc(prettyCh(p.chord))}</b><small>${esc(p.roman||'')}${(p.beats||4)!==4?` · ${p.beats}b`:''}</small></button>`).join('')}</div></div>`).join('')}
-  ${host.length?`<div class="tsrc">${host.map(([u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`).join('')}</div>`:''}
- </div>`}).join(''):'<p class="hint mlempty">Type a song and artist. It checks several chord sites and gives you the key, tempo and the chords for each section — tap a chord to hear it, or Use to drop them into your melody.</p>'}</div>
+ const secHTML=(sec,si,main,full)=>`<div class="tsec ${main?'main':''}" data-si="${si}"><div class="tsech"><button class="tplay" data-thear aria-label="Play ${esc(sec.name)}">${PLAYI}</button><span class="tsn">${esc(sec.name)}</span>${full?`<button class="tedb" data-tedit>Edit</button><button class="tusebtn" data-tuse>Use</button>`:''}</div>
+   <div class="tchords">${sec.progression.map((p,i)=>`<button class="tch" data-tchp="${esc(p.chord)}" data-i="${i}"><b>${esc(prettyCh(p.chord))}</b><small>${esc(p.roman||'')}${(p.beats||4)!==4?` · ${p.beats}b`:''}</small></button>`).join('')}</div></div>`;
+ box.innerHTML=`<div class="tsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tQ" placeholder="Song and artist" autocomplete="off" enterkeyhint="search"><button id="tGo">Find chords</button></div><p class="hint tst"></p>
+ <div class="tlist">${L.length?L.map(t=>{const secs=tSecs(t),mi=Math.max(0,tMain(t)),open=TOPEN===t.id,main=secs[mi];let host=[];for(const u of (t.sources||[]).slice(0,5)){try{host.push([u,new URL(u).hostname.replace('www.','')])}catch(e){}}
+  const hue=[...(t.title||'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
+  return `<div class="tcard ${open?'open':''}" data-id="${t.id}">
+  <button class="thead" data-ttog aria-expanded="${open}"><span class="tav" style="--h:${hue}">${esc((t.title||'?').trim()[0]||'?').toUpperCase()}</span><span class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.bpm?` · ${Math.round(t.bpm)} BPM`:''}</small></span>${t.key?`<span class="tkey">${esc(t.key)}</span>`:''}<i class="tchev"></i></button>
+  ${open?`${secs.map((sec,si)=>secHTML(sec,si,si===mi,true)).join('')}
+   ${t.notes?`<p class="tnote">${esc(t.notes)}</p>`:''}
+   <div class="tfoot">${t.confidence?`<span class="tconf ${esc(t.confidence)}">${t.confidence==='high'?'Sources agree':t.confidence==='medium'?'Mostly agree':'Unsure'}</span>`:''}<span class="tsrc">${host.map(([u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`).join('')}</span><button class="ib" data-lmenu aria-label="More">⋯</button></div>`
+  :main?secHTML(main,mi,true,false):''}
+ </div>`}).join(''):'<p class="hint mlempty">Type a song and artist. It checks several chord sites and gives you the key, tempo and the chords for each section — tap a song to see every section, tap a chord to hear it, or Use to drop them into your melody.</p>'}</div>
  <label class="tuse"><input type="checkbox" id="tOn" ${TASTEON?'checked':''}> Let AI writing lean on these songs</label>`}
 async function tasteStudy(){const q=$('#tQ').value.trim();if(!q)return $('#tQ').focus();const st=$('#libOther .tst'),go=$('#tGo');go.disabled=true;go.textContent='Searching…';st.textContent='Checking chord sites and cross-checking the key — usually 30–90 seconds.';
  try{const d=await aiCall({mode:'taste',prompt:q});if(!d)return;const c=d.card;
@@ -3403,7 +3431,8 @@ $('#lib').addEventListener('click',async e=>{const b=e.target.closest('#libSeg b
  const card=b.closest('.tcard'),it=b.closest('.mli'),k=LIBK;
  if(card){const t=(LIBM.tastes||[]).find(x=>x.id===card.dataset.id);if(!t)return;
   const si=+(b.closest('.tsec')?.dataset.si??tMain(t));
-  if(b.dataset.tchp!=null){tapChord(b.dataset.tchp);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),350);return}
+  if(b.dataset.ttog!=null){TOPEN=TOPEN===t.id?null:t.id;renderTaste();const c=$(`#libOther .tcard[data-id="${t.id}"]`);if(TOPEN&&c)c.scrollIntoView({block:'nearest'});return}
+ if(b.dataset.tchp!=null){tapChord(b.dataset.tchp);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),350);return}
   if(b.dataset.thear!=null)return tasteHear(t,b,si);
   if(b.dataset.tuse!=null)return tasteUse(t,si);
   if(b.dataset.tedit!=null){const secs=tSecs(t).map(x=>({...x,progression:[...x.progression]})),sec=secs[si];if(!sec)return;return askName(`${sec.name} chords (space separated)`,sec.progression.map(p=>p.chord).join(' '),async v=>{const ch=v.split(/[\s,–]+/).filter(Boolean);if(!ch.length)return;const beats=sec.progression[0]?.beats||4;
