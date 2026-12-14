@@ -1441,6 +1441,8 @@ html body #lib#lib .tch.ton{background:#3a3220!important;border:1.5px solid var(
 
 html body #lib#lib .tfoot{margin:4px 0 0;padding-left:20px}
 html body #lib .tnote{padding:0 14px 8px 20px}
+html body #lib#lib .thead .tttl{flex:1 1 auto;min-width:0}
+html body #lib#lib .thead .tkey{flex:none;max-width:44%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #lib#lib .tch.lit.lit{background:var(--yellow)!important;border-color:var(--yellow)!important}html body #lib#lib .tch.lit.lit b,html body #lib#lib .tch.lit.lit small{color:var(--onyellow)!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
@@ -3444,9 +3446,9 @@ function renderTaste(){const box=$('#libOther'),L=LIBM.tastes||[];
  <div class="tlist">${L.length?L.map(t=>{const secs=tSecs(t),mi=Math.max(0,tMain(t)),open=TOPEN===t.id,main=secs[mi];let host=[];for(const u of (t.sources||[]).slice(0,5)){try{host.push([u,new URL(u).hostname.replace('www.','')])}catch(e){}}
   const hue=[...(t.title||'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
   return `<div class="tcard ${open?'open':''}" data-id="${t.id}" style="--h:${hue}">
-  <div class="trow">${main?`<div class="tsec tmainplay" data-si="${mi}"><button class="tplay big" data-thear aria-label="Play the ${esc(short(main.name))}">${PLAYI}</button></div>`:''}<button class="thead" data-ttog aria-expanded="${open}"><span class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.bpm?` · ${Math.round(t.bpm)} BPM`:''}</small></span>${t.key?`<span class="tkey">${esc(t.key)}</span>`:''}<i class="tchev"></i></button></div>
+  <div class="trow">${main?`<div class="tsec tmainplay" data-si="${mi}"><button class="tplay big" data-thear aria-label="Play the ${esc(short(main.name))}">${PLAYI}</button></div>`:''}<button class="thead" data-ttog aria-expanded="${open}"><span class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.bpm?` · ${Math.round(t.bpm)} BPM`:''}</small></span>${t.key?`<span class="tkey" title="${esc(t.key)}">${esc(short(t.key))}</span>`:''}<i class="tchev"></i></button></div>
   ${open?`${secs.map((sec,si)=>secHTML(sec,si,si===mi,true)).join('')}
-   ${t.notes?`<p class="tnote">${esc(t.notes)}</p>`:''}
+   ${t.key&&short(t.key)!==t.key.trim()?`<p class="tnote">Key: ${esc(t.key)}</p>`:''}${t.notes?`<p class="tnote">${esc(t.notes)}</p>`:''}
    <div class="tfoot">${t.confidence?`<span class="tconf ${esc(t.confidence)}">${t.confidence==='high'?'Sources agree':t.confidence==='medium'?'Mostly agree':'Unsure'}</span>`:''}<span class="tsrc">${host.map(([u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`).join('')}</span><button class="ib" data-lmenu aria-label="More">⋯</button></div>`
   :main?secHTML(main,mi,true,false):''}
  </div>`}).join(''):'<p class="hint mlempty">Type a song and artist. It checks several chord sites and gives you the key, tempo and the chords for each section — tap a song to see every section, tap a chord to hear it, or Use to drop them into your melody.</p>'}</div>
