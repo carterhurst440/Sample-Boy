@@ -1410,6 +1410,38 @@ html body #lib .tnote{padding:0 12px 10px}
 html body #lib .tfoot{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-top:1px solid var(--divider)}
 html body #lib .tfoot .tsrc{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px}
 html body #lib#lib .tfoot .tconf{font-family:var(--mono);font-size:12px;flex:none;background:transparent!important;padding:0!important}html body #lib .tconf.high{color:var(--mint)}html body #lib .tconf.medium{color:var(--yellow)}html body #lib .tconf.low{color:var(--coral)}
+html body #lib#lib .tcard{position:relative;background:#17191e!important;border:1px solid var(--divider)!important;border-left:0!important;border-radius:14px!important;padding:0 0 4px!important}
+html body #lib .tcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:hsl(var(--h) 62% 62%);border-radius:14px 0 0 14px}
+html body #lib .trow{display:flex;align-items:center;padding:12px 6px 6px 14px;gap:12px}
+html body #lib .tmainplay{padding:0!important;border:0!important;flex:none}
+html body #lib#lib .tplay.big{width:44px;height:44px;min-height:44px!important;border-radius:50%!important;background:transparent!important;border:1.5px solid var(--ink2)!important;color:var(--ink)!important;display:grid;place-items:center;padding:0!important}
+html body #lib#lib .tplay.big svg{width:18px;height:18px;margin-left:3px;fill:currentColor!important;stroke:none!important}
+html body #lib#lib .tsech .tplay.sm svg{width:12px;height:12px;fill:currentColor!important;stroke:none!important}
+html body #lib#lib .tch.lg b{font-size:14px;letter-spacing:-.02em}
+html body #lib#lib .thead .tttl b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+html body #lib#lib .tplay.big.on{background:var(--yellow)!important;border-color:var(--yellow)!important;color:var(--onyellow)!important}
+html body #lib#lib .thead{flex:1;min-width:0;min-height:52px;padding:0 8px 0 0!important;gap:10px}
+html body #lib#lib .thead .tttl b{font-size:19px;font-weight:700;letter-spacing:.01em}
+html body #lib#lib .thead .tkey{background:transparent;border:1.5px solid var(--yellow);color:var(--yellow);border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+html body #lib .tav{display:none}
+html body #lib#lib .tsec{padding:4px 14px 12px 20px;gap:8px}
+html body #lib#lib .tcard.open .tsec+.tsec{border-top:0;padding-top:6px}
+html body #lib#lib .tsech{gap:8px;min-height:28px}
+html body #lib#lib .tsn{flex:0 1 auto;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--ink2)}
+html body #lib#lib .tsec.main .tsn{color:var(--yellow)}
+html body #lib .tline{flex:1 1 24px;min-width:24px;height:1px;background:var(--divider)}
+html body #lib#lib .tsec.main .tline{background:#5a5540}
+html body #lib#lib .tsech .tplay.sm{width:30px;height:30px;min-height:30px!important;border-radius:50%!important;background:transparent!important;border:1.5px solid var(--divider)!important}
+html body #lib#lib .tsech .tedb,html body #lib#lib .tsech .tusebtn{height:30px;min-height:30px!important;font-size:12px}
+html body #lib#lib .tchords{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+html body #lib#lib .tch{min-height:52px;align-items:flex-start;padding:6px 10px!important;background:#22252b!important;border:1px solid #33373f!important;border-radius:10px!important}
+html body #lib#lib .tch b{font-size:17px;color:var(--ink)}html body #lib#lib .tsec.main .tch b{color:var(--yellow)}
+html body #lib#lib .tsec.main .tch{background:#1f2026!important}
+html body #lib#lib .tch.ton{background:#3a3220!important;border:1.5px solid var(--yellow)!important}
+
+html body #lib#lib .tfoot{margin:4px 0 0;padding-left:20px}
+html body #lib .tnote{padding:0 14px 8px 20px}
+html body #lib#lib .tch.lit.lit{background:var(--yellow)!important;border-color:var(--yellow)!important}html body #lib#lib .tch.lit.lit b,html body #lib#lib .tch.lit.lit small{color:var(--onyellow)!important}
 /* ---------- track panel ---------- */
 #insp{background:var(--surface)!important;border:0!important;border-top:1px solid var(--divider)!important;border-radius:var(--r3) var(--r3) 0 0!important;box-shadow:0 -12px 32px #0008!important}
 #ibody{padding-bottom:var(--s6)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
@@ -3401,17 +3433,18 @@ function tasteUse(t,si){const sec=tSecs(t)[si??tMain(t)];if(!sec)return;const pr
  let st=0;for(let i=0;st<sc.len;i=(i+1)%names.length){const len=Math.max(BEAT(),Math.round((prog[i].beats||4)*BEAT()));seq.push({name:names[i],step:st,len:Math.min(len,sc.len-st),sty:sc.chords?.[0]?.sty||PADO.cst||'long'});st+=len;if(seq.length>64)break}
  sc.chords=seq;sc.prog=t.title;touched();MELVIEW='edit';openPage.keepEdit=true;openPage('melody');setTimeout(()=>{melEdit()},60);toast(`${sec.name} chords from “${t.title}” in your key (${kName(k)})`)}
 let THEAR=null;function tasteHear(t,btn,si){clearTimeout(THEAR);const wasOn=btn.classList.contains('on');$$('#libOther .tplay.on').forEach(x=>{x.classList.remove('on')});$$('#libOther .tch.lit').forEach(x=>x.classList.remove('lit'));if(wasOn)return;btn.classList.add('on');
- const prog=tSecs(t)[si]?.progression||[],row=btn.closest('.tsec');let i=0;
+ const prog=tSecs(t)[si]?.progression||[],row=btn.closest('.tmainplay')?btn.closest('.tcard').querySelector(`.tsec:not(.tmainplay)[data-si="${si}"]`):btn.closest('.tsec');let i=0;
  const go=()=>{if(i>=prog.length||!btn.isConnected||!btn.classList.contains('on')){btn.classList.remove('on');row?.querySelectorAll('.tch').forEach(x=>x.classList.remove('lit'));return}const p=prog[i++];tapChord(p.chord);row?.querySelectorAll('.tch').forEach(x=>x.classList.toggle('lit',+x.dataset.i===i-1));THEAR=setTimeout(go,Math.min(2400,(p.beats||4)*60000/(t.bpm||S.bpm)))};go()}
 const PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function renderTaste(){const box=$('#libOther'),L=LIBM.tastes||[];
- const secHTML=(sec,si,main,full)=>`<div class="tsec ${main?'main':''}" data-si="${si}"><div class="tsech"><button class="tplay" data-thear aria-label="Play ${esc(sec.name)}">${PLAYI}</button><span class="tsn">${esc(sec.name)}</span>${full?`<button class="tedb" data-tedit>Edit</button><button class="tusebtn" data-tuse>Use</button>`:''}</div>
-   <div class="tchords">${sec.progression.map((p,i)=>`<button class="tch" data-tchp="${esc(p.chord)}" data-i="${i}"><b>${esc(prettyCh(p.chord))}</b><small>${esc(p.roman||'')}${(p.beats||4)!==4?` · ${p.beats}b`:''}</small></button>`).join('')}</div></div>`;
+ const short=n=>String(n||'').split(/[,(;]/)[0].trim();
+ const secHTML=(sec,si,main,full)=>`<div class="tsec ${main?'main':''}" data-si="${si}"><div class="tsech"><span class="tsn">${esc(short(sec.name))}</span><i class="tline"></i>${full?`<button class="tplay sm" data-thear aria-label="Play ${esc(sec.name)}">${PLAYI}</button><button class="tedb" data-tedit>Edit</button><button class="tusebtn" data-tuse>Use</button>`:''}</div>
+   <div class="tchords">${sec.progression.map((p,i)=>`<button class="tch ${/^(i|I)(?![iIvV])/.test(p.roman||'')?'ton':''} ${prettyCh(p.chord).length>5?'lg':''}" data-tchp="${esc(p.chord)}" data-i="${i}"><b>${esc(prettyCh(p.chord))}</b><small>${esc(p.roman||'')}${(p.beats||4)!==4?` · ${p.beats}b`:''}</small></button>`).join('')}</div></div>`;
  box.innerHTML=`<div class="tsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tQ" placeholder="Song and artist" autocomplete="off" enterkeyhint="search"><button id="tGo">Find chords</button></div><p class="hint tst"></p>
  <div class="tlist">${L.length?L.map(t=>{const secs=tSecs(t),mi=Math.max(0,tMain(t)),open=TOPEN===t.id,main=secs[mi];let host=[];for(const u of (t.sources||[]).slice(0,5)){try{host.push([u,new URL(u).hostname.replace('www.','')])}catch(e){}}
   const hue=[...(t.title||'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360;
-  return `<div class="tcard ${open?'open':''}" data-id="${t.id}">
-  <button class="thead" data-ttog aria-expanded="${open}"><span class="tav" style="--h:${hue}">${esc((t.title||'?').trim()[0]||'?').toUpperCase()}</span><span class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.bpm?` · ${Math.round(t.bpm)} BPM`:''}</small></span>${t.key?`<span class="tkey">${esc(t.key)}</span>`:''}<i class="tchev"></i></button>
+  return `<div class="tcard ${open?'open':''}" data-id="${t.id}" style="--h:${hue}">
+  <div class="trow">${main?`<div class="tsec tmainplay" data-si="${mi}"><button class="tplay big" data-thear aria-label="Play the ${esc(short(main.name))}">${PLAYI}</button></div>`:''}<button class="thead" data-ttog aria-expanded="${open}"><span class="tttl"><b>${esc(t.title)}</b><small>${esc(t.artist||'')}${t.bpm?` · ${Math.round(t.bpm)} BPM`:''}</small></span>${t.key?`<span class="tkey">${esc(t.key)}</span>`:''}<i class="tchev"></i></button></div>
   ${open?`${secs.map((sec,si)=>secHTML(sec,si,si===mi,true)).join('')}
    ${t.notes?`<p class="tnote">${esc(t.notes)}</p>`:''}
    <div class="tfoot">${t.confidence?`<span class="tconf ${esc(t.confidence)}">${t.confidence==='high'?'Sources agree':t.confidence==='medium'?'Mostly agree':'Unsure'}</span>`:''}<span class="tsrc">${host.map(([u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`).join('')}</span><button class="ib" data-lmenu aria-label="More">⋯</button></div>`
