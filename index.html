@@ -2251,7 +2251,7 @@ $('#ibody').addEventListener('click',e=>{const t=cur(),sc=S.editSec;if(!t||t.mod
   if(k==='dn'){sc.notes=sc.notes.filter(n=>!S.selSet.has(n));clearSel();paintNotes();touched();updSelbar()}
   if(k==='scx'){S.editSec=null;clearSel();renderInsp();renderArr();updSelbar()}return}
  const nt=e.target.closest('.nt');if(nt){if(performance.now()-selSup<800)return;const n=sc.notes[+nt.dataset.i];S.selSet=S.selSet.has(n)&&S.selSet.size===1?new Set():new Set([n]);S.editClip=null;S.sel=t.id;paintNotes();updSelbar();return}
- if(e.target.id!=='pgrid'&&e.target.id!=='pnotes')return;if(!S.draw||S.psel||S.tmode==='sel'||sc.notes.some(n=>S.selSet.has(n))){S.selSet.clear();paintNotes();updSelbar();renderInsp();return}
+ if(e.target.id!=='pgrid'&&e.target.id!=='pnotes')return;if(!S.draw||S.psel){S.selSet.clear();paintNotes();updSelbar();renderInsp();return}
  const r=$('#pgrid').getBoundingClientRect();const step=clamp(Math.floor((e.clientX-r.left)/S.prPps/S.snap)*S.snap,0,sc.len-1),note=clamp(HI-Math.floor((e.clientY-r.top)/S.rh),LO,HI);
  if(!lib.get(t.sampleId))return toast('Pick a sample for this track first');const n={step,len:S.noteLen,note,vel:.9};sc.notes.push(n);S.selSet=new Set([n]);S.editClip=null;tapNote(note);paintNotes();touched();updSelbar()});
 
