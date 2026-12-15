@@ -2232,7 +2232,7 @@ $('#ibody').addEventListener('pointerdown',e=>{const t=cur();if(!t||t.mode!=='ke
  if(key){e.preventDefault();kh=+key.dataset.m;noteOn(kh,.85);key.setPointerCapture(e.pointerId);return}
  const nt=e.target.closest('.nt');if(!nt||!S.editSec)return;const sc=S.editSec,n=sc.notes[+nt.dataset.i];
  if(!S.selSet.has(n)){if(!S.psel)return; // tap first to select (Select tool: press selects and drags at once)
-  if(!S.multi)S.selSet=new Set();S.selSet.add(n);selSup=performance.now();for(const el of $$('.nt'))el.classList.toggle('sel',S.selSet.has(sc.notes[+el.dataset.i]));updDn()}
+  S.selSet=new Set([n]);selSup=performance.now();for(const el of $$('.nt'))el.classList.toggle('sel',S.selSet.has(sc.notes[+el.dataset.i]));updDn()}
  e.preventDefault();const els=[];for(const el of $$('.nt')){const o=sc.notes[+el.dataset.i];if(S.selSet.has(o))els.push({o,el,s0:o.step,n0:o.note,l0:o.len})}
  nd={t,sc,els,x:e.clientX,y:e.clientY,rs:!!e.target.closest('.rs'),moved:false,lo:Math.min(...els.map(x=>x.s0)),hi:Math.max(...els.map(x=>x.s0)),nlo:Math.min(...els.map(x=>x.n0)),nhi:Math.max(...els.map(x=>x.n0)),lastN:n.note,ref:n};nt.setPointerCapture(e.pointerId)});
 $('#ibody').addEventListener('pointermove',e=>{if(mq&&e.pointerId===mq.id){const g=$('#pgrid');if(!g)return mqEnd();const r=g.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(Math.abs(x-mq.x0)+Math.abs(y-mq.y0)>6)mq.moved=true;if(!mq.moved)return;if(!mq.el){mq.el=document.createElement('div');mq.el.className='mq';g.appendChild(mq.el)}
@@ -2242,7 +2242,7 @@ $('#ibody').addEventListener('pointermove',e=>{if(mq&&e.pointerId===mq.id){const
  else{const d=clamp(Math.round(dx/(S.prPps*S.snap))*S.snap,-nd.lo,nd.sc.len-1-nd.hi),dn=clamp(-Math.round(dy/S.rh),LO-nd.nlo,HI-nd.nhi);for(const x of nd.els){x.o.step=x.s0+d;x.o.note=x.n0+dn;x.el.style.left=x.o.step*S.prPps+'px';x.el.style.top=(HI-x.o.note)*S.rh+'px'}if(nd.ref.note!==nd.lastN){nd.lastN=nd.ref.note;tapNote(nd.lastN)}}});
 function endNd(){if(!nd)return;const {moved,rs,ref}=nd;nd=null;if(moved){sup=performance.now();if(rs)S.noteLen=ref.len;paintNotes();touched()}}
 $('#ibody').addEventListener('pointerup',e=>{if(kh!=null){noteOff(kh);kh=null}if(mq&&e.pointerId===mq.id){const m=mq,sc=S.editSec;mqEnd();if(m.moved&&sc){sup=performance.now();const s0=Math.min(m.x0,m.x1)/S.prPps,s1=Math.max(m.x0,m.x1)/S.prPps,n0=HI-Math.floor(Math.max(m.y0,m.y1)/S.rh),n1=HI-Math.floor(Math.min(m.y0,m.y1)/S.rh);
-  const hit=sc.notes.filter(n=>n.step<s1&&n.step+n.len>s0&&n.note>=n0&&n.note<=n1);if(!S.multi)S.selSet=new Set();hit.forEach(n=>S.selSet.add(n));paintNotes();updSelbar();toast(hit.length?`${hit.length} note${hit.length>1?'s':''} selected — drag one to move them`:'No notes in that box')}else if(sc&&!S.multi){S.selSet.clear();paintNotes();updSelbar()}sup=performance.now();return}endNd()});
+  const hit=sc.notes.filter(n=>n.step<s1&&n.step+n.len>s0&&n.note>=n0&&n.note<=n1);S.selSet=new Set();hit.forEach(n=>S.selSet.add(n));paintNotes();updSelbar();toast(hit.length?`${hit.length} note${hit.length>1?'s':''} selected — drag one to move them`:'No notes in that box')}else if(sc){S.selSet.clear();paintNotes();updSelbar()}sup=performance.now();return}endNd()});
 $('#ibody').addEventListener('pointercancel',()=>{if(kh!=null){noteOff(kh);kh=null}mqEnd();endNd()});
 $('#ibody').addEventListener('click',e=>{const t=cur(),sc=S.editSec;if(!t||t.mode!=='keys'||!sc||performance.now()-sup<250)return;
  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;
@@ -2250,8 +2250,8 @@ $('#ibody').addEventListener('click',e=>{const t=cur(),sc=S.editSec;if(!t||t.mod
   if(['nl','nr','nu','nd','ou','od'].includes(k))return noteAct(k);
   if(k==='dn'){sc.notes=sc.notes.filter(n=>!S.selSet.has(n));clearSel();paintNotes();touched();updSelbar()}
   if(k==='scx'){S.editSec=null;clearSel();renderInsp();renderArr();updSelbar()}return}
- const nt=e.target.closest('.nt');if(nt){if(performance.now()-selSup<800)return;return pick(sc.notes[+nt.dataset.i],t)}
- if(e.target.id!=='pgrid'&&e.target.id!=='pnotes')return;if(S.multi)return;if(!S.draw){S.selSet.clear();paintNotes();updSelbar();renderInsp();return}
+ const nt=e.target.closest('.nt');if(nt){if(performance.now()-selSup<800)return;const n=sc.notes[+nt.dataset.i];S.selSet=S.selSet.has(n)&&S.selSet.size===1?new Set():new Set([n]);S.editClip=null;S.sel=t.id;paintNotes();updSelbar();return}
+ if(e.target.id!=='pgrid'&&e.target.id!=='pnotes')return;if(!S.draw||S.psel||S.tmode==='sel'||sc.notes.some(n=>S.selSet.has(n))){S.selSet.clear();paintNotes();updSelbar();renderInsp();return}
  const r=$('#pgrid').getBoundingClientRect();const step=clamp(Math.floor((e.clientX-r.left)/S.prPps/S.snap)*S.snap,0,sc.len-1),note=clamp(HI-Math.floor((e.clientY-r.top)/S.rh),LO,HI);
  if(!lib.get(t.sampleId))return toast('Pick a sample for this track first');const n={step,len:S.noteLen,note,vel:.9};sc.notes.push(n);S.selSet=new Set([n]);S.editClip=null;tapNote(note);paintNotes();touched();updSelbar()});
 
