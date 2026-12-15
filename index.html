@@ -3109,6 +3109,21 @@ function melChordPick(cell){const t=padTrack('mel'),sc=padSec(),B=BAR(),barStart
   if(b.dataset.csplit!=null){const cur=(sc.chords||[]).find(c=>c.step<=cell.step&&c.step+c.len>cell.step);sc.chords=(sc.chords||[]).filter(c=>!(c.step<barStart+B&&c.step+c.len>barStart));
    if(isHalf){const nm=(cur||{}).name;if(nm)sc.chords.push({name:nm,step:barStart,len:B})}else if(cur){sc.chords.push({name:cur.name,step:barStart,len:B/2},{name:cur.name,step:barStart+B/2,len:B/2})}
    else{toast('Bar split — tap each half to set its chord')}sc.chords.sort((x,y)=>x.step-y.step);touched();closeSheet();renderInsp()}}}
+
+/* plain piano for listening to chords (Song chords, Key check): soft additive piano + a touch of room reverb */
+let PIANO=null;
+function pianoBus(){ensureCtx();if(PIANO&&PIANO.c===ctx)return PIANO;const c=ctx,out=c.createGain();out.gain.value=.9;const dry=c.createGain();dry.gain.value=.85;const wet=c.createGain();wet.gain.value=.32;
+ const rv=c.createConvolver(),len=Math.round(c.sampleRate*2.2),ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++){const t=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}rv.buffer=ir;
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;out.connect(lp);lp.connect(dry);lp.connect(rv);rv.connect(wet);dry.connect(c.destination);wet.connect(c.destination);
+ const re=[0,1,.55,.28,.16,.09,.05,.03],im=new Float32Array(re.length);const wave=c.createPeriodicWave(new Float32Array(re),im);return PIANO={c,out,wave}}
+function pianoNote(midi,t0,vel=.5,dur=1.6){const P=pianoBus(),c=P.c,f=440*Math.pow(2,(midi-69)/12),g=c.createGain(),o=c.createOscillator(),o2=c.createOscillator(),lp=c.createBiquadFilter();
+ o.setPeriodicWave(P.wave);o2.setPeriodicWave(P.wave);o.frequency.value=f;o2.frequency.value=f*1.0018;lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*9),t0);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*2.2),t0+dur);
+ const a=vel*.16*Math.pow(440/f,.25);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+.006);g.gain.exponentialRampToValueAtTime(a*.35,t0+.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(P.out);o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05)}
+function pianoChord(name){const p=parseChord(name);if(!p)return;ensureCtx();ctx.resume();const t0=ctx.currentTime+.02;
+ pianoNote(36+((p.bass+12-0)%12)+(p.bass<5?12:0),t0,.55,2.2);
+ let ns=p.ints.map(i=>p.root+i);const base=54;ns=ns.map(n=>{let m=n+48;while(m<base)m+=12;while(m>=base+12)m-=12;return m}).sort((a,b)=>a-b);
+ ns.forEach((m,i)=>pianoNote(m,t0+i*.012,.45,2))}
 function tapChord(name){const p=parseChord(name);if(!p)return;const t=padTrack('mel'),s=lib.get(t.sampleId);if(!s||S.playing)return;loadSample(s).then(()=>{ensureCtx();ctx.resume();const now=ctx.currentTime;for(const i of p.ints){const K=keyArgs(t,s,60+((p.root+i)%12)+(p.root+i>=12?0:0));voice(ctx,chainFor(t).input,s.buffer,now,{off:K.off,env:K.env,rate:K.rate,dur:Math.min(1.2,K.max),vel:.55,atk:K.atk,rel:.2})}})}
 
 
@@ -3401,7 +3416,7 @@ $('#libOther').addEventListener('click',e=>{if(LIBK!=='keychk')return;const b=e.
  if(b.id==='kcAdd'){const v=$('#kcT').value.trim();if(!v)return;const toks=v.split(/[\s,|]+/).filter(Boolean),bad=toks.filter(t=>!parseChord(t));KC.push(...toks.filter(t=>parseChord(t)));KCRES=null;renderKeyChk();if(bad.length)toast(`Didn’t recognise: ${bad.join(' ')}`);return}
  if(b.id==='kcClr'){KC=[];KCRES=null;KCR=null;return renderKeyChk()}
  if(b.id==='kcGo'){KCRES=keyCheck(KC);if(!KCRES.length)toast('No chords to check');return renderKeyChk()}
- if(b.id==='kcHear'){let i=0;const go=()=>{if(i>=KC.length)return;tapChord(KC[i++]);setTimeout(go,900)};return go()}
+ if(b.id==='kcHear'){let i=0;const go=()=>{if(i>=KC.length)return;pianoChord(KC[i++]);setTimeout(go,900)};return go()}
  if(b.dataset.kcset){S.key=b.dataset.kcset;save();renderInsp();renderTitle&&renderTitle();toast(`Song key set to ${kName(keyOf(S.key))}`)}},true);
 $('#libOther').addEventListener('keydown',e=>{if(e.target.id==='kcT'&&e.key==='Enter'){e.preventDefault();$('#kcAdd').click()}});
 function renderLibOther(){const box=$('#libOther'),k=LIBK;if(k==='keychk')return renderKeyChk();if(!db.on()){box.innerHTML='<p class="hint mlempty">Sign in to keep a library of melodies, rhythms, sections, presets and taste.</p>';return}
@@ -3436,7 +3451,7 @@ function tasteUse(t,si){const sec=tSecs(t)[si??tMain(t)];if(!sec)return;const pr
  sc.chords=seq;sc.prog=t.title;touched();MELVIEW='edit';openPage.keepEdit=true;openPage('melody');setTimeout(()=>{melEdit()},60);toast(`${sec.name} chords from “${t.title}” in your key (${kName(k)})`)}
 let THEAR=null;function tasteHear(t,btn,si){clearTimeout(THEAR);const wasOn=btn.classList.contains('on');$$('#libOther .tplay.on').forEach(x=>{x.classList.remove('on')});$$('#libOther .tch.lit').forEach(x=>x.classList.remove('lit'));if(wasOn)return;btn.classList.add('on');
  const prog=tSecs(t)[si]?.progression||[],row=btn.closest('.tmainplay')?btn.closest('.tcard').querySelector(`.tsec:not(.tmainplay)[data-si="${si}"]`):btn.closest('.tsec');let i=0;
- const go=()=>{if(i>=prog.length||!btn.isConnected||!btn.classList.contains('on')){btn.classList.remove('on');row?.querySelectorAll('.tch').forEach(x=>x.classList.remove('lit'));return}const p=prog[i++];tapChord(p.chord);row?.querySelectorAll('.tch').forEach(x=>x.classList.toggle('lit',+x.dataset.i===i-1));THEAR=setTimeout(go,Math.min(2400,(p.beats||4)*60000/(t.bpm||S.bpm)))};go()}
+ const go=()=>{if(i>=prog.length||!btn.isConnected||!btn.classList.contains('on')){btn.classList.remove('on');row?.querySelectorAll('.tch').forEach(x=>x.classList.remove('lit'));return}const p=prog[i++];pianoChord(p.chord);row?.querySelectorAll('.tch').forEach(x=>x.classList.toggle('lit',+x.dataset.i===i-1));THEAR=setTimeout(go,Math.min(2400,(p.beats||4)*60000/(t.bpm||S.bpm)))};go()}
 const PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function renderTaste(){const box=$('#libOther'),L=LIBM.tastes||[];
  const short=n=>String(n||'').split(/[,(;]/)[0].trim();
@@ -3467,7 +3482,7 @@ $('#lib').addEventListener('click',async e=>{const b=e.target.closest('#libSeg b
  if(card){const t=(LIBM.tastes||[]).find(x=>x.id===card.dataset.id);if(!t)return;
   const si=+(b.closest('.tsec')?.dataset.si??tMain(t));
   if(b.dataset.ttog!=null){TOPEN=TOPEN===t.id?null:t.id;renderTaste();const c=$(`#libOther .tcard[data-id="${t.id}"]`);if(TOPEN&&c)c.scrollIntoView({block:'nearest'});return}
- if(b.dataset.tchp!=null){tapChord(b.dataset.tchp);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),350);return}
+ if(b.dataset.tchp!=null){pianoChord(b.dataset.tchp);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),350);return}
   if(b.dataset.thear!=null)return tasteHear(t,b,si);
   if(b.dataset.tuse!=null)return tasteUse(t,si);
   if(b.dataset.tedit!=null){const secs=tSecs(t).map(x=>({...x,progression:[...x.progression]})),sec=secs[si];if(!sec)return;return askName(`${sec.name} chords (space separated)`,sec.progression.map(p=>p.chord).join(' '),async v=>{const ch=v.split(/[\s,–]+/).filter(Boolean);if(!ch.length)return;const beats=sec.progression[0]?.beats||4;
